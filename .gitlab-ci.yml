@@ -1,0 +1,50 @@
+image: node:latest # Use a docker image from https://hub.docker.com with latest Node.js already installed
+
+cache:
+  paths:
+    - node_modules/
+
+stages:
+  - build
+  - test
+  - deploy
+
+install:
+  stage: build 
+  script:
+    - npm install
+  artifacts: 
+    paths:
+      - node_modules
+
+prettier:
+  stage: test
+  script:
+    - npm ci
+    - npm run format
+
+typescript:
+  stage: test
+  script:
+    - npm run type-check
+
+test:
+  stage: test
+  script:
+    - npm run test:unit
+    - npm run test:coverage
+  artifacts:
+    when: always
+    paths:
+      - coverage/
+
+pages:
+  stage: deploy
+  script:
+    - mkdir -p public
+    - cp -r coverage public/coverage
+    - cp pages/index.html public/index.html
+  when: manual
+  artifacts:
+    paths:
+      - public
