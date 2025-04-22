@@ -31,7 +31,6 @@ typescript:
 test:
   stage: test
   script:
-    - npm run test:unit
     - npm run test:coverage
   artifacts:
     when: always
