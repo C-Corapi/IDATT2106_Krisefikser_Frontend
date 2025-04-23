@@ -21,36 +21,45 @@
   --vt-c-text-light-2: var(--vt-c-black-soft);
   --vt-c-text-dark-1: var(--vt-c-white);
   --vt-c-text-dark-2: var(--vt-c-white-soft);
+
+  --color-blue: rgb(27, 42, 65); /* Primær (FRA MAL) */
+  --color-orange: rgb(200, 85, 61); /* Sekundær (FRA MAL) */
+  --color-accent-1: rgb(244, 241, 236); /* Accent 1 (FRA MAL) */
+  --color-accent-2: rgb(229, 142, 38); /* Accent 2 (FRA MAL) */
+  --color-body-text:  rgb(61, 61, 61); /* Text (FRA MAL) */
 }
 
 /* semantic color variables for this project */
 :root {
-  --color-background: var(--vt-c-white);
-  --color-background-soft: var(--vt-c-white-soft);
+  --color-background: var(--color-accent-1);
+  --color-background-soft: var(--color-accent-1);
   --color-background-mute: var(--vt-c-white-mute);
 
   --color-border: var(--vt-c-divider-light-2);
   --color-border-hover: var(--vt-c-divider-light-1);
 
-  --color-heading: var(--vt-c-text-light-1);
-  --color-text: var(--vt-c-text-light-1);
-  --hover-brightness: var(--vt-c-white-hover-brightness);
+  --color-heading: var(--color-blue);
+  --color-text: var(--color-body-text);
+  --color-header-text: var(--color-accent-1);
+  
 
+  --hover-brightness: var(--vt-c-white-hover-brightness);
 
   --section-gap: 160px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-background: var(--vt-c-black);
+    --color-background: var(--color-blue);
     --color-background-soft: var(--vt-c-black-soft);
     --color-background-mute: var(--vt-c-black-mute);
 
     --color-border: var(--vt-c-divider-dark-2);
     --color-border-hover: var(--vt-c-divider-dark-1);
 
-    --color-heading: var(--vt-c-text-dark-1);
-    --color-text: var(--vt-c-text-dark-2);
+    --color-heading: var(--color-accent-1);
+    --color-text: var(--color-accent-1);
+    --color-header-text: var(--color-body-text);
     --hover-brightness: var(--vt-c-black-hover-brightness);
 
   }

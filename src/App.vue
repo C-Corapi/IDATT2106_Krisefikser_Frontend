@@ -17,6 +17,8 @@ import PageFooter from './components/PageFooter.vue'
 main {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  padding: 1rem;
   min-height: 100vh;
   padding: 1rem;
   align-items: center;

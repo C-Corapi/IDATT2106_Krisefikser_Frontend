@@ -170,7 +170,7 @@ const editItem = (id: number, type: 'users' | 'products') => {
 .item-list {
   list-style-type: none;
   padding: 0;
-  color: var(--color-text);
+  color: var(--color-heading);
 }
 
 .item {
@@ -192,7 +192,7 @@ const editItem = (id: number, type: 'users' | 'products') => {
   flex-direction: column; /* Changed to column to stack expiration and amount */
   align-items: flex-start; /* Align items to the left */
   font-size: 0.9rem;
-  color: var(--color-text);
+  color: var(--color-heading);
   gap: 0.5rem; /* Space between expiration and amount rows */
 }
 

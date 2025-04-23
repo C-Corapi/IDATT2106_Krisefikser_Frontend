@@ -186,7 +186,6 @@ label {
 /* Added error message styling */
 .error-message {
   color: #ff4d4d;
-  background-color: rgba(255, 77, 77, 0.1);
   border: 1px solid #ff4d4d;
   border-radius: 4px;
   padding: 10px 15px;
