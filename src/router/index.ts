@@ -20,6 +20,19 @@ const router = createRouter({
       name: 'beredskapslager',
       component: BeredLagerView,
     },
+
+    {
+      path: '/login',
+      name: 'login',
+
+      component: () => import('../views/LoginView.vue'),
+    },
+    {
+      path: '/register',
+      name: 'register',
+
+      component: () => import('../views/RegisterView.vue'),
+    },
   ],
 })
 
