@@ -1,0 +1,189 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+
+const props = defineProps({
+  modelValue: {
+    type: [String, Number],
+    default: '',
+  },
+  label: {
+    type: String,
+    required: true,
+  },
+  id: {
+    type: String,
+    required: true,
+  },
+  type: {
+    type: String,
+    default: 'text',
+  },
+  placeholder: {
+    type: String,
+    default: '',
+  },
+  required: {
+    type: Boolean,
+    default: false,
+  },
+  maxlength: {
+    type: Number,
+    default: null,
+  },
+  isValid: {
+    type: Boolean,
+    default: null,
+  },
+  min: {
+    type: [Number, String],
+    default: null,
+  },
+  step: {
+    type: [Number, String],
+    default: null,
+  },
+  helpText: {
+    type: String,
+    default: '',
+  },
+  showCharCount: {
+    type: Boolean,
+    default: false,
+  },
+  hidden: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+const emit = defineEmits(['update:modelValue']);
+
+const updateValue = (event: Event) => {
+  const target = event.target as HTMLInputElement;
+  const value = target.value;
+  emit('update:modelValue', value);
+};
+
+const inputClasses = computed(() => {
+  return {
+    'input-error': props.isValid === false,
+    'input-success': props.isValid === true,
+  };
+});
+
+const charCount = computed(() => {
+  if (typeof props.modelValue === 'string') {
+    return props.modelValue.length;
+  }
+  return 0;
+});
+</script>
+
+<template>
+  <div class="input-container">
+    <label :for="id">
+      {{ label }}
+      <span v-if="required" class="required">*</span>
+    </label>
+
+    <input
+      :id="id"
+      :type="type"
+      :value="modelValue"
+      :placeholder="placeholder"
+      :required="required"
+      :maxlength="maxlength"
+      :min="min"
+      :step="step"
+      :class="inputClasses"
+      @input="updateValue"
+    />
+
+    <div v-if="isValid !== null" class="validation-icon">
+      <span v-if="isValid" class="valid-icon">✓</span>
+      <span v-else class="invalid-icon">✗</span>
+    </div>
+
+
+    <small v-if="helpText" class="help-text">{{ helpText }}</small>
+  </div>
+</template>
+
+<style scoped>
+.input-container {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1.2rem;
+  position: relative;
+}
+
+.input-container label {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.required {
+  color: #e3342f;
+  margin-left: 2px;
+}
+
+.input-container input {
+  padding: 0.85rem 1.95rem 0.85rem 0.85rem ;
+  min-width: 300px;
+  width: 100%;
+  font-size: 1rem;
+  border: 1px solid #dae1e7;
+  border-radius: 6px;
+  transition: all 0.3s;
+  background-color: #f8fafc;
+  color: #3d4852;
+}
+
+.input-container input:focus {
+  border-color: #3490dc;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(52, 144, 220, 0.25);
+  background-color: #ffffff;
+}
+
+/* Input validation styles */
+.input-error {
+  border-color: #e74c3c !important;
+  background-color: rgba(231, 76, 60, 0.05);
+}
+
+.input-success {
+  border-color: #38c172 !important;
+  background-color: rgba(56, 193, 114, 0.05);
+}
+
+.validation-icon {
+  position: absolute;
+  right: 12px;
+  top: 42px;
+  font-size: 16px;
+  z-index: 2;
+}
+
+.valid-icon {
+  color: #38c172;
+}
+
+.invalid-icon {
+  color: #e3342f;
+}
+
+.character-count {
+  text-align: right;
+  margin-top: 4px;
+  color: #606f7b;
+  font-size: 0.85rem;
+}
+
+.help-text {
+  color: #606f7b;
+  margin-top: 4px;
+  font-size: 0.85rem;
+}
+</style>
