@@ -9,7 +9,4 @@ import BeredLager from '@/components/BeredLager.vue';
     <BeredLager />
   </main>
 </template>
-<style scoped>
-
-</style>
 

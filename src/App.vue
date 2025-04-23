@@ -63,11 +63,10 @@ header {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background-color: #ffffff;
   width: 100%;
   box-sizing: border-box; /* Include padding in width calculations */
   overflow-x: hidden; /* Prevent horizontal scrolling */
   overflow-y: hidden; /* Prevent vertical scrolling */
-
+  padding-top: 60px; /* Add padding to the top */
 }
 </style>
