@@ -9,11 +9,17 @@
   const usernameText = 'Username';
   const usernamePlaceholder = 'Enter your username';
 
+  const emailText = 'Email';
+  const emailPlaceholder = 'Enter your email';
+
+  const phoneText = 'Phone Number';
+  const phonePlaceholder = 'Enter your phone number';
+
   const passwordText = 'Password';
   const passwordPlaceholder = 'Enter your password';
 
-  const confirmPasswordText = 'Confirm Password';
-  const confirmPasswordPlaceholder = 'Re-enter your password to confirm';
+  const repeatPasswordText = 'Confirm Password';
+  const repeatPasswordPlaceholder = 'Re-enter your password to confirm';
 
   const registerButton = 'Register';
 
@@ -24,35 +30,61 @@
 
   const errorMessage = ref('');
   const username = ref('');
+  const email = ref('');
+  const phone_number = ref('');
   const password = ref('');
-  const token = ref<string | null>(null);
+  const repeatPassword = ref('');
+  const ROLE = 'user';
+
+
 
 
   const isUsernameValid = ref<boolean | undefined>(undefined);
   const isPasswordValid = ref<boolean | undefined>(undefined);
+  const isEmailValid = ref<boolean | undefined>(undefined);
+  const isPhoneNumberValid = ref<boolean | undefined>(undefined);
+  const isRepeatPasswordValid = ref<boolean | undefined>(undefined);
 
-  const validateUsername = (username: string): boolean => /^[a-zA-Z0-9._-]{3,20}$/.test(username);
-  const validatePassword = (password: string): boolean => /^[a-zA-Z0-9]{8,20}$/.test(password);
-  watch(password, (newValue) => {
-    isPasswordValid.value = validatePassword(newValue);
-  });
 
-  watch(username, (newValue) => {
-    isUsernameValid.value = validateUsername(newValue);
-  });
-
-  const routeToRegistration = () => {
+  const routeToLogin = () => {
     // Replace with your desired navigation logic
     router.push({ path: 'login' }); // Assuming you have a route named 'Register'
     console.log('Navigating to login page...');
   };
 
+  const validateUsername = (username: string): boolean => /^[a-zA-Z0-9._-]{3,30}$/.test(username);
+  const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length >= 6 && email.length <= 40;
+  const validatePhoneNumber = (phone: string): boolean => /^\d{8,10}$/.test(phone);
+  const validatePassword = (password: string): boolean => /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$/.test(password);
+  const validateRepeatPassword = (password: string, repeatPassword: string): boolean => password === repeatPassword;
+
+// Watchers for dynamic validation
+watch(username, (newValue) => {
+  isUsernameValid.value = validateUsername(newValue);
+});
+
+watch(email, (newValue) => {
+  isEmailValid.value = validateEmail(newValue);
+});
+
+watch(phone_number, (newValue) => {
+  isPhoneNumberValid.value = validatePhoneNumber(newValue);
+});
+watch(password, (newValue) => {
+  isPasswordValid.value = validatePassword(newValue);
+  isRepeatPasswordValid.value = validateRepeatPassword(newValue, repeatPassword.value);
+});
+
+watch(repeatPassword, (newValue) => {
+  isRepeatPasswordValid.value = validateRepeatPassword(password.value, newValue);
+});
+
   const authService = {
-    login: async (username: string, password: string) => {
+    register: async (username: string, email: string, phone_number: number, password: string, role: string, token: string) => {
       // Simulate an API call
       return new Promise<string>((resolve, reject) => {
         setTimeout(() => {
-          if (username === 'test' && password === 'password') {
+          if (username && email && phone_number && password && role) {
             resolve('mock-jwt-token');
           } else {
             reject(new Error('Invalid credentials'));
@@ -63,93 +95,133 @@
   };
 
 
-  const handleLogin = async () => {
-    try {
-      const response = await authService.login(username.value, password.value);
-      token.value = response ?? null; // Save the JWT token or assign null if undefined
-      console.log('Login successful, token:', token.value);
-      errorMessage.value = '';
-      // Redirect the user or store the token in sessionStorage/sessionStorage
-      if (token.value) {
-        sessionStorage.setItem('jwt', token.value);
-        await router.push({ path: '/' }); // Redirect to the home page or any other page
-      }
-    } catch (error) {
-      console.error('Login failed:', error);
-      errorMessage.value = 'Invalid username or password';
+  const handleRegister = async () => {
+  try {
+    console.log('Validation states:', {
+        isUsernameValid: isUsernameValid.value,
+        isEmailValid: isEmailValid.value,
+        isPhoneNumberValid: isPhoneNumberValid.value,
+        isPasswordValid: isPasswordValid.value,
+        isRepeatPasswordValid: isRepeatPasswordValid.value,
+      });
+
+    if (!isUsernameValid.value || !isEmailValid.value || !isPhoneNumberValid.value || !isPasswordValid.value || !isRepeatPasswordValid.value) {
+      errorMessage.value = 'Please fill in all fields correctly.';
+
+      return;
     }
-  };
+
+    const response = await authService.register(username.value, email.value, Number(phone_number.value), password.value, ROLE, '');
+    if (response) {
+      console.log('Registration successful:', response);
+      errorMessage.value = '';
+      sessionStorage.setItem('jwt', response);
+      await router.push('/');
+    } else {
+      errorMessage.value = 'Registration failed';
+    }
+  } catch (error) {
+    console.error('Error during registration:', error);
+    errorMessage.value = 'Registration failed';
+  }
+};
 
 
 </script>
 
 <template>
-  <div class="login_component">
-    <div class="header">
-      <h1>{{ title }}</h1>
-      <p>{{ description }}</p>
-    </div>
+  <div class="register-container">
+    <h1>{{ title }}</h1>
+    <p>{{ description }}</p>
 
     <!-- Error message display -->
     <div v-if="errorMessage" class="error-message">
       {{ errorMessage }}
     </div>
-    <div>
-      <form @submit.prevent="handleLogin">
-          <FormInput
-            id="username"
-            :label="usernameText"
-            :model-value="username"
-            :placeholder="usernamePlaceholder"
-            :required="true"
-            :is-valid="isUsernameValid"
-            @update:model-value="(value: string) => (username = value)"
-          />
+    <form @submit.prevent="handleRegister">
+      <FormInput
+      id="username"
+      :label="usernameText"
+      :model-value="username"
+      :placeholder="usernamePlaceholder"
+      :required="true"
+      :is-valid="isUsernameValid"
+      @update:model-value="(value) => (username = value)"
+    />
 
-          <FormInput
-            id="password"
-            :label="passwordText"
-            :model-value="password"
-            :placeholder="passwordPlaceholder"
-            :required="true"
-            :is-valid="isPasswordValid"
-            type="password"
-            @update:model-value="(value: string) => (password = value)"
-          />
-          <div>
-            <button type="submit" :style="{ marginTop: '50px' }">{{ registerButton }}</button>
-          </div>
-      </form>
-    </div>
-    <div class="registerContainer">
+    <FormInput
+      id="email"
+      :label="emailText"
+      :model-value="email"
+      :placeholder="emailPlaceholder"
+      :required="true"
+      :is-valid="isEmailValid"
+      @update:model-value="(value) => (email = value)"
+    />
+
+    <FormInput
+      id="phone_number"
+      :label="phoneText"
+      :model-value="phone_number"
+      :placeholder="phonePlaceholder"
+      :required="true"
+      :is-valid="isPhoneNumberValid"
+      @update:model-value="(value) => (phone_number = value)"
+    />
+
+    <FormInput
+      id="password"
+      :label="passwordText"
+      :model-value="password"
+      :placeholder="passwordPlaceholder"
+      :required="true"
+      :is-valid="isPasswordValid"
+      type="password"
+      @update:model-value="(value) => (password = value)"
+    />
+
+    <FormInput
+      id="repeatPassword"
+      :label="repeatPasswordText"
+      :model-value="repeatPassword"
+      :placeholder="repeatPasswordPlaceholder"
+      :required="true"
+      :is-valid="isRepeatPasswordValid"
+      type="password"
+      @update:model-value="(value) => (repeatPassword = value)"
+    />
+        <div>
+          <button type="submit" :style="{ marginTop: '50px' }">{{ registerButton }}</button>
+        </div>
+    </form>
+    <div class="card">
       <h3>{{ newUser }}</h3>
-      <button class="register" @click="routeToRegistration">{{ goToLogin }}</button>
+      <button class="register" @click="routeToLogin">{{ goToLogin }}</button>
     </div>
     </div>
 </template>
 
 <style scoped>
-.login_component {
+.register-container {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
 }
 
-.registerContainer {
+
+.card {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background-color: #E1F1F1;
   margin-top: 50px;
   border-radius: 10px;
   padding-left: 10px;
   padding-right: 10px;
   padding-bottom: 20px;
-  color: black;
 }
 
 h3 {
@@ -157,13 +229,6 @@ h3 {
   font-size: 24px;
 }
 
-.text_field {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  color: #181818;
-}
 
 #phone_number {
   width: 15vw;
@@ -179,7 +244,6 @@ form {
 }
 
 input {
-  background-color: #E1F1F1;
   width: 25vw;
   height: 4vh;
   border: none;
@@ -204,32 +268,5 @@ label {
   width: 80%;
   text-align: center;
   font-weight: 500;
-}
-
-h1 {
-  color: black;
-  font-size: 64px;
-  margin-bottom: 20px;
-}
-
-button {
-  width: 300px;
-  height: 50px;
-  background-color: #000000;
-  color: #ffffff;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 18px;
-  margin-top: 20px;
-}
-
-button:hover {
-  background-color: #000000;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-label {
-  margin-left: 0;
 }
 </style>
