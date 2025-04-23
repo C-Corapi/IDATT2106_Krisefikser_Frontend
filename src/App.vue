@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router'
 import HelloWorld from './components/HelloWorld.vue'
+import PageFooter from './components/PageFooter.vue'
+
 </script>
 
 <template>
@@ -16,8 +18,11 @@ import HelloWorld from './components/HelloWorld.vue'
       </nav>
     </div>
   </header>
-
   <RouterView />
+
+  <div>
+    <PageFooter/>
+  </div>
 </template>
 
 <style scoped>
