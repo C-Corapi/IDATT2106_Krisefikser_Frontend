@@ -60,7 +60,7 @@ header {
   right: 0;
   z-index: 1000;
   box-sizing: border-box;
-  background-color: var(--color-blue);
+  background-color: var(--color-heading);
 }
 
 .nav {
