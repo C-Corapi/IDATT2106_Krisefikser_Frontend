@@ -15,24 +15,52 @@ const isSignedIn = () => {
 </script>
 
 <template>
+  <header>
+  <img src="../assets/krisefikser.svg" alt="Logo" class="logo" />
   <nav class="home-container">
         <RouterLink to="/" class="nav-link">
           {{ home }}
         </RouterLink>
-      </nav>
-      <nav class="nav">
-          <RouterLink to="/info" class="nav-link"> <IconInfo/> {{ info }}</RouterLink>
+  </nav>
+  <nav class="nav">
+      <RouterLink to="/info" class="nav-link"> <IconInfo/> {{ info }}</RouterLink>
 
-          <RouterLink to="/map" class="nav-link"> <IconMap/> {{ map }}</RouterLink>
+      <RouterLink to="/map" class="nav-link"> <IconMap/> {{ map }}</RouterLink>
 
-          <RouterLink v-if="isSignedIn()" to="/user" class="nav-link"> <IconUser/> {{ user }}</RouterLink>
+      <RouterLink v-if="isSignedIn()" to="/user" class="nav-link"> <IconUser/> {{ user }}</RouterLink>
 
-          <RouterLink v-else to="/login" class="nav-link"> <IconUser/> {{ login }}  </RouterLink>
-      </nav>
+      <RouterLink v-else to="/login" class="nav-link"> <IconUser/> {{ login }}  </RouterLink>
+  </nav>
+  </header>
 </template>
 
 
 <style scoped>
+
+.logo{
+  height: 100%;
+  object-fit: contain; /* Ensure the logo scales proportionally without distortion */
+}
+
+header {
+  width: 100%;
+  min-height: 50px;
+  height: 70px;
+  max-height: 70px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0;
+  margin-top: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  box-sizing: border-box;
+}
 
 .nav {
   display: flex;
@@ -50,10 +78,8 @@ const isSignedIn = () => {
   display: flex;
   flex-direction: row;
   align-items: center;
-  color: #687F7F;
   text-decoration: none;
   padding: 20px 20px;
-  gap: 10px;
   transition: all 0.2s ease;
   font-size: 16px;
   position: relative;
@@ -67,21 +93,17 @@ const isSignedIn = () => {
   transform: translateX(-50%);
   width: 0;
   height: 2px;
-  background-color: #5DC1BD;
+  background-color: gray;
   transition: width 0.2s ease;
   pointer-events: none;
 }
 
-.nav-link:hover {
-  color: #5DC1BD;
-}
 
 .nav-link:hover:after {
-  width: 70%;
+  width: 100%;
 }
 
 .nav-link.router-link-active {
-  color: #5DC1BD;
   font-weight: 500;
 }
 
