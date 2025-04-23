@@ -2,6 +2,7 @@
 import { RouterView } from 'vue-router'
 import { RouterView } from 'vue-router'
 import Navigator from './components/Navigator.vue'
+import PageFooter from './components/PageFooter.vue'
 
 </script>
 
@@ -9,6 +10,7 @@ import Navigator from './components/Navigator.vue'
   <main>
     <Navigator />
     <RouterView />
+    <PageFooter />
   </main>
 </template>
 
