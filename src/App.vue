@@ -5,10 +5,16 @@ import Navigator from './components/Navigator.vue'
 </script>
 
 <template>
+  <main>
     <Navigator />
     <RouterView />
+  </main>
 </template>
 
-<style scoped>
-
+<style>
+main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
 </style>
