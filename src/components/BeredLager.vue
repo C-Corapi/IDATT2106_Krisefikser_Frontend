@@ -2,11 +2,14 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import IconClock from './icons/IconClock.vue';
+// Placeholder for quantity icon; replace with actual icon component
+// import IconQuantity from './icons/IconQuantity.vue';
 
 interface Item {
   id: number;
   label: string;
   expirationDate: string;
+  amount: number; // New property for item quantity
 }
 
 const users = ref<Item[]>([]);
@@ -17,17 +20,17 @@ const activeDropdown = ref<number | null>(null);
 
 onMounted(() => {
   users.value = [
-    { id: 1, label: 'Bønner', expirationDate: '2025-12-01' },
-    { id: 2, label: 'Ris', expirationDate: '2024-06-15' },
-    { id: 3, label: 'Kylling', expirationDate: '2024-11-20' },
-    { id: 4, label: 'Fisk', expirationDate: '2025-05-10' },
-    { id: 5, label: 'Kjøtt', expirationDate: '2026-08-30' },
-    { id: 6, label: 'Grønnsaker', expirationDate: '2024-09-25' },
-    { id: 7, label: 'Frukt', expirationDate: '2025-07-18' },
+    { id: 1, label: 'Bønner', expirationDate: '2025-12-01', amount: 10 },
+    { id: 2, label: 'Ris', expirationDate: '2024-06-15', amount: 5 },
+    { id: 3, label: 'Kylling', expirationDate: '2024-11-20', amount: 3 },
+    { id: 4, label: 'Fisk', expirationDate: '2025-05-10', amount: 2 },
+    { id: 5, label: 'Kjøtt', expirationDate: '2026-08-30', amount: 4 },
+    { id: 6, label: 'Grønnsaker', expirationDate: '2024-09-25', amount: 8 },
+    { id: 7, label: 'Frukt', expirationDate: '2025-07-18', amount: 6 },
   ];
 
   products.value = [
-    { id: 8, label: 'Brannslukningsaparat', expirationDate: '2027-01-01' },
+    { id: 8, label: 'Brannslukningsaparat', expirationDate: '2027-01-01', amount: 1 },
   ];
 });
 
@@ -46,22 +49,30 @@ const deleteItem = (id: number, type: 'users' | 'products') => {
   activeDropdown.value = null; // Close dropdown after action
 };
 
-// Handle EDIT action (example: prompt for new label and date)
+// Handle EDIT action (prompt for new label, date, and amount)
 const editItem = (id: number, type: 'users' | 'products') => {
   const newLabel = prompt('Enter new label:');
   const newDate = prompt('Enter new expiration date (YYYY-MM-DD):');
-  if (newLabel && newDate) {
+  const newAmount = prompt('Enter new amount:');
+  if (newLabel && newDate && newAmount) {
+    const amount = parseInt(newAmount);
+    if (isNaN(amount) || amount < 0) {
+      alert('Amount must be a non-negative number');
+      return;
+    }
     if (type === 'users') {
       const item = users.value.find(item => item.id === id);
       if (item) {
         item.label = newLabel;
         item.expirationDate = newDate;
+        item.amount = amount;
       }
     } else {
       const item = products.value.find(item => item.id === id);
       if (item) {
         item.label = newLabel;
         item.expirationDate = newDate;
+        item.amount = amount;
       }
     }
   }
@@ -80,6 +91,11 @@ const editItem = (id: number, type: 'users' | 'products') => {
             <div class="info-group">
               <IconClock class="icon" />
               <span class="item-text">{{ item.expirationDate }}</span>
+            </div>
+            <div class="info-group">
+              <!-- Replace with actual IconQuantity component when available -->
+              <span class="icon icon-quantity">📏</span>
+              <span class="item-text">{{ item.amount }} stk</span>
             </div>
             <div class="dropdown">
               <button class="dropdown-button" @click="toggleDropdown(item.id)">⋮</button>
@@ -101,6 +117,11 @@ const editItem = (id: number, type: 'users' | 'products') => {
             <div class="info-group">
               <IconClock class="icon" />
               <span class="item-text">{{ item.expirationDate }}</span>
+            </div>
+            <div class="info-group">
+              <!-- Replace with actual IconQuantity component when available -->
+              <span class="icon icon-quantity">📏</span>
+              <span class="item-text">{{ item.amount }} stk</span>
             </div>
             <div class="dropdown">
               <button class="dropdown-button" @click="toggleDropdown(item.id)">⋮</button>
@@ -164,20 +185,34 @@ const editItem = (id: number, type: 'users' | 'products') => {
 
 .item-info {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column; /* Changed to column to stack expiration and amount */
+  align-items: flex-start; /* Align items to the left */
   font-size: 0.9rem;
   color: var(--color-text);
+  gap: 0.5rem; /* Space between expiration and amount rows */
 }
 
 .info-group {
   display: flex;
   align-items: center;
-  gap: 0.5rem; 
+  gap: 0.5rem; /* Space between icon and text */
+}
+
+.icon {
+  /* Ensure consistent icon sizing */
+  width: 16px;
+  height: 16px;
+}
+
+.icon-quantity {
+  /* Placeholder styling for quantity icon */
+  font-size: 16px; /* Match icon size */
 }
 
 .dropdown {
-  position: relative;
+  position: absolute;
+  right: 0;
+  top: 0; /* Align with the top of item-info */
   display: inline-block;
 }
 
