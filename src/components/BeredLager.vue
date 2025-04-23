@@ -12,6 +12,9 @@ interface Item {
 const users = ref<Item[]>([]);
 const products = ref<Item[]>([]);
 
+// Track which item's dropdown is open
+const activeDropdown = ref<number | null>(null);
+
 onMounted(() => {
   users.value = [
     { id: 1, label: 'Bønner', expirationDate: '2025-12-01' },
@@ -24,9 +27,46 @@ onMounted(() => {
   ];
 
   products.value = [
-    { id: 1, label: 'Brannslukningsaparat', expirationDate: '2027-01-01' },
+    { id: 8, label: 'Brannslukningsaparat', expirationDate: '2027-01-01' },
   ];
 });
+
+// Toggle dropdown for a specific item
+const toggleDropdown = (id: number) => {
+  activeDropdown.value = activeDropdown.value === id ? null : id;
+};
+
+// Handle DELETE action
+const deleteItem = (id: number, type: 'users' | 'products') => {
+  if (type === 'users') {
+    users.value = users.value.filter(item => item.id !== id);
+  } else {
+    products.value = products.value.filter(item => item.id !== id);
+  }
+  activeDropdown.value = null; // Close dropdown after action
+};
+
+// Handle EDIT action (example: prompt for new label and date)
+const editItem = (id: number, type: 'users' | 'products') => {
+  const newLabel = prompt('Enter new label:');
+  const newDate = prompt('Enter new expiration date (YYYY-MM-DD):');
+  if (newLabel && newDate) {
+    if (type === 'users') {
+      const item = users.value.find(item => item.id === id);
+      if (item) {
+        item.label = newLabel;
+        item.expirationDate = newDate;
+      }
+    } else {
+      const item = products.value.find(item => item.id === id);
+      if (item) {
+        item.label = newLabel;
+        item.expirationDate = newDate;
+      }
+    }
+  }
+  activeDropdown.value = null; // Close dropdown after action
+};
 </script>
 
 <template>
@@ -34,11 +74,20 @@ onMounted(() => {
     <div class="column">
       <h1 class="section-title">Mat & Drikke</h1>
       <ul class="item-list">
-        <li v-for="(item, index) in users" :key="index" class="item">
+        <li v-for="(item, index) in users" :key="item.id" class="item">
           <div class="item-title">{{ item.label }}</div>
           <div class="item-info">
-            <span class="item-text">Utløpsdato: {{ item.expirationDate }}</span>
-            <IconClock class="icon" />
+            <div class="info-group">
+              <IconClock class="icon" />
+              <span class="item-text">{{ item.expirationDate }}</span>
+            </div>
+            <div class="dropdown">
+              <button class="dropdown-button" @click="toggleDropdown(item.id)">⋮</button>
+              <div v-if="activeDropdown === item.id" class="dropdown-menu">
+                <button class="dropdown-item" @click="editItem(item.id, 'users')">Endre</button>
+                <button class="dropdown-item" @click="deleteItem(item.id, 'users')">Slett</button>
+              </div>
+            </div>
           </div>
         </li>
       </ul>
@@ -46,11 +95,20 @@ onMounted(() => {
     <div class="column">
       <h1 class="section-title">Utstyr</h1>
       <ul class="item-list">
-        <li v-for="(item, index) in products" :key="index" class="item">
+        <li v-for="(item, index) in products" :key="item.id" class="item">
           <div class="item-title">{{ item.label }}</div>
           <div class="item-info">
-            <span class="item-text">Utløpsdato: {{ item.expirationDate }}</span>
-            <IconClock class="icon" />
+            <div class="info-group">
+              <IconClock class="icon" />
+              <span class="item-text">{{ item.expirationDate }}</span>
+            </div>
+            <div class="dropdown">
+              <button class="dropdown-button" @click="toggleDropdown(item.id)">⋮</button>
+              <div v-if="activeDropdown === item.id" class="dropdown-menu">
+                <button class="dropdown-item" @click="editItem(item.id, 'products')">Endre</button>
+                <button class="dropdown-item" @click="deleteItem(item.id, 'products')">Slett</button>
+              </div>
+            </div>
           </div>
         </li>
       </ul>
@@ -70,10 +128,10 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   width: 300px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--color-border);
   border-radius: 1rem;
   padding: 1rem;
-  background-color: #ffffff;
+  background-color: var(--color--background-soft);
 }
 
 .section-title {
@@ -81,19 +139,19 @@ onMounted(() => {
   text-align: left;
   font-weight: bold;
   margin-bottom: 1rem;
-  color: #000000;
+  color: var(--color-heading);
 }
 
 .item-list {
   list-style-type: none;
   padding: 0;
-  color: var(--text-color);
+  color: var(--color-text);
 }
 
 .item {
   font-size: 1rem;
   padding: 0.5rem;
-  border-bottom: 1px solid #ccc;
+  border-bottom: 1px solid var(--color-border);
   color: var(--color-heading);
 }
 
@@ -101,7 +159,7 @@ onMounted(() => {
   text-align: left;
   font-weight: bold;
   font-size: 1rem;
-  color: black;
+  color: var(--color-heading);
 }
 
 .item-info {
@@ -109,14 +167,52 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   font-size: 0.9rem;
-  color: gray;
+  color: var(--color-text);
 }
 
-.item-text {
-  flex: 1;
+.info-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem; 
 }
 
-.icon {
-  margin-left: 0.5rem;
+.dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.dropdown-button {
+  background: var(--color-background);
+  border: var(--color-border);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0.2rem 0.5rem;
+  color: var(--color-title);
+}
+
+.dropdown-menu {
+  position: absolute;
+  right: 0;
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+}
+
+.dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 1rem;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.dropdown-item:hover {
+  background-color: var(--color-background-soft);
 }
 </style>
