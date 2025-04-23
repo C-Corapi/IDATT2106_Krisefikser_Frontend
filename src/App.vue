@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
-import { RouterView } from 'vue-router'
 import Navigator from './components/Navigator.vue'
 
 </script>
@@ -16,6 +15,8 @@ import Navigator from './components/Navigator.vue'
 main {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  padding: 1rem;
   min-height: 100vh;
 }
 </style>

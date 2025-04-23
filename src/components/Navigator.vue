@@ -60,6 +60,7 @@ header {
   right: 0;
   z-index: 1000;
   box-sizing: border-box;
+  background-color: var(--color-blue);
 }
 
 .nav {
@@ -83,6 +84,7 @@ header {
   transition: all 0.2s ease;
   font-size: 16px;
   position: relative;
+  color: var(--color-header-text);
 }
 
 .nav-link:after {
