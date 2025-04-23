@@ -23,20 +23,22 @@
 
 <style scoped>
 .footer {
+  color: var(--color-text);
+  border-top: solid var(--color-border);
   width: 100%;
   padding: 2rem 1rem;
-  background-color: white;
-  border-top: 1px solid gray;
+  border-top: 1px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1rem;
-  font-family: 'Inter', sans-serif;
+  text-align: center;
 }
 
 .footer-title {
   font-weight: 800;
   font-size: 1rem;
+  color: var(--color-heading);
 }
 
 .footer-info {
@@ -45,8 +47,8 @@
   flex-direction: row;
   justify-content: center;
   gap: 5rem;
-  color: black;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
+  color: var(--color-text);
 }
 
 .footer-numbers {
@@ -54,6 +56,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+
 }
 
 .footer-links {
