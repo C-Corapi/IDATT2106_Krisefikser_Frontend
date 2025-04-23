@@ -84,6 +84,7 @@ const editItem = (id: number, type: 'users' | 'products') => {
   <div class="container">
     <div class="column">
       <h1 class="section-title">Mat & Drikke</h1>
+      <button class="button" @click="addItem">Legg til</button>
       <ul class="item-list">
         <li v-for="(item, index) in users" :key="item.id" class="item">
           <div class="item-title">{{ item.label }}</div>
@@ -93,7 +94,6 @@ const editItem = (id: number, type: 'users' | 'products') => {
               <span class="item-text">{{ item.expirationDate }}</span>
             </div>
             <div class="info-group">
-              <!-- Replace with actual IconQuantity component when available -->
               <span class="icon icon-quantity">📏</span>
               <span class="item-text">{{ item.amount }} stk</span>
             </div>
@@ -110,6 +110,7 @@ const editItem = (id: number, type: 'users' | 'products') => {
     </div>
     <div class="column">
       <h1 class="section-title">Utstyr</h1>
+      <button class="button" @click="addItem">Legg til</button>
       <ul class="item-list">
         <li v-for="(item, index) in products" :key="item.id" class="item">
           <div class="item-title">{{ item.label }}</div>
@@ -119,7 +120,6 @@ const editItem = (id: number, type: 'users' | 'products') => {
               <span class="item-text">{{ item.expirationDate }}</span>
             </div>
             <div class="info-group">
-              <!-- Replace with actual IconQuantity component when available -->
               <span class="icon icon-quantity">📏</span>
               <span class="item-text">{{ item.amount }} stk</span>
             </div>
@@ -143,6 +143,10 @@ const editItem = (id: number, type: 'users' | 'products') => {
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
   align-items: flex-start;
+}
+
+.button {
+  width: 100%;
 }
 
 .column {
