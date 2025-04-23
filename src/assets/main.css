@@ -1,31 +1,55 @@
 @import './base.css';
 
 #app {
-  max-width: 1280px;
-  margin: 0 auto;
   margin-top: 70px;
-  padding: 2rem;
   font-weight: normal;
+  width: 100vw;
 }
 
 a,
 .white {
   text-decoration: none;
-  color: white;
+  color: var(--color-text);
   transition: 0.4s;
   padding: 3px;
 }
 
+h1 {
+  color: var(--color-heading);
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+header{
+  background-color: var(--color-background-mute);
+}
+
+.card{
+  background-color: var(--color-background-mute);
+}
+
+button {
+  width: 300px;
+  height: 50px;
+  background-color: var(--color-background-soft);
+  color: var(--color-text);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 18px;
+  margin-top: 20px;
+}
+button:hover {
+  filter: brightness(var(--hover-brightness));
+}
+
 a:hover {
-  background-color: #959595;
+  filter: brightness(var(--hover-brightness));
 }
 
 @media (hover: hover) {
-  a:hover {
-    background-color: hsla(0, 0%, 29%, 0.2);
-  }
 
 }
+
 
 @media (min-width: 1024px) {
   body {

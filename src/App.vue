@@ -1,16 +1,23 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
+import { RouterView } from 'vue-router'
 import Navigator from './components/Navigator.vue'
 import PageFooter from './components/PageFooter.vue'
 
 </script>
 
 <template>
+  <main>
     <Navigator />
     <RouterView />
     <PageFooter />
+  </main>
 </template>
 
-<style scoped>
-
+<style>
+main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
 </style>

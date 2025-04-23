@@ -16,21 +16,21 @@ const isSignedIn = () => {
 
 <template>
   <header>
-  <img src="../assets/krisefikser.svg" alt="Logo" class="logo" />
-  <nav class="home-container">
-        <RouterLink to="/" class="nav-link">
-          {{ home }}
-        </RouterLink>
-  </nav>
-  <nav class="nav">
-      <RouterLink to="/info" class="nav-link"> <IconInfo/> {{ info }}</RouterLink>
+    <img src="../assets/krisefikser.svg" alt="Logo" class="logo" />
+    <nav class="home-container">
+          <RouterLink to="/" class="nav-link">
+            {{ home }}
+          </RouterLink>
+    </nav>
+    <nav class="nav">
+        <RouterLink to="/info" class="nav-link"> <IconInfo/> {{ info }}</RouterLink>
 
-      <RouterLink to="/map" class="nav-link"> <IconMap/> {{ map }}</RouterLink>
+        <RouterLink to="/map" class="nav-link"> <IconMap/> {{ map }}</RouterLink>
 
-      <RouterLink v-if="isSignedIn()" to="/user" class="nav-link"> <IconUser/> {{ user }}</RouterLink>
+        <RouterLink v-if="isSignedIn()" to="/user" class="nav-link"> <IconUser/> {{ user }}</RouterLink>
 
-      <RouterLink v-else to="/login" class="nav-link"> <IconUser/> {{ login }}  </RouterLink>
-  </nav>
+        <RouterLink v-else to="/login" class="nav-link"> <IconUser/> {{ login }}  </RouterLink>
+    </nav>
   </header>
 </template>
 

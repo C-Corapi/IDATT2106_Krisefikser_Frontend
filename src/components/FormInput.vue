@@ -80,7 +80,7 @@ const charCount = computed(() => {
 </script>
 
 <template>
-  <div class="form-group">
+  <div class="input-container">
     <label :for="id">
       {{ label }}
       <span v-if="required" class="required">*</span>
@@ -110,17 +110,16 @@ const charCount = computed(() => {
 </template>
 
 <style scoped>
-.form-group {
+.input-container {
   display: flex;
   flex-direction: column;
   margin-top: 1.2rem;
   position: relative;
 }
 
-.form-group label {
+.input-container label {
   margin-bottom: 0.5rem;
   font-weight: 600;
-  color: #3d4852;
   font-size: 0.95rem;
 }
 
@@ -129,9 +128,9 @@ const charCount = computed(() => {
   margin-left: 2px;
 }
 
-.form-group input {
+.input-container input {
   padding: 0.85rem 1.95rem 0.85rem 0.85rem ;
-  min-width: 220px;
+  min-width: 300px;
   width: 100%;
   font-size: 1rem;
   border: 1px solid #dae1e7;
@@ -141,7 +140,7 @@ const charCount = computed(() => {
   color: #3d4852;
 }
 
-.form-group input:focus {
+.input-container input:focus {
   border-color: #3490dc;
   outline: none;
   box-shadow: 0 0 0 3px rgba(52, 144, 220, 0.25);

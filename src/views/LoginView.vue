@@ -82,10 +82,8 @@
 
 <template>
   <div class="login-container">
-    <div class="header">
-      <h1>{{ title }}</h1>
-      <p>{{ description }}</p>
-    </div>
+    <h1>{{ title }}</h1>
+    <p>{{ description }}</p>
 
     <!-- Error message display -->
     <div v-if="errorMessage" class="error-message">
@@ -115,13 +113,14 @@
           />
           <div class="forgottenPassword">
             <label for="forgottenPassword">Forgot your password?</label>
+
           </div>
           <div>
             <button type="submit" :style="{ marginTop: '50px' }">{{ loginButton }}</button>
           </div>
       </form>
     </div>
-    <div class="registerContainer">
+    <div class="card">
       <h3>{{ newUser }}</h3>
       <button class="register" @click="routeToRegistration">{{ goToRegister }}</button>
     </div>
@@ -129,6 +128,7 @@
 </template>
 
 <style scoped>
+
 .login-container {
   display: flex;
   flex-direction: column;
@@ -139,7 +139,7 @@
 
 }
 
-.registerContainer {
+.card {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -156,13 +156,6 @@ h3 {
   font-size: 24px;
 }
 
-.text_field {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  color: #181818;
-}
 
 #phone_number {
   width: 15vw;
@@ -204,30 +197,4 @@ label {
   font-weight: 500;
 }
 
-h1 {
-  color: black;
-  font-size: 64px;
-  margin-bottom: 20px;
-}
-
-button {
-  width: 300px;
-  height: 50px;
-  background-color: #000000;
-  color: #ffffff;
-  border: none;
-  border-radius: 10px;
-  cursor: pointer;
-  font-size: 18px;
-  margin-top: 20px;
-}
-
-button:hover {
-  background-color: #000000;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-label {
-  margin-left: 0;
-}
 </style>
