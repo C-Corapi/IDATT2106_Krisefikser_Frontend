@@ -17,6 +17,7 @@ defineProps<{
 <style scoped>
 .card-container {
   display: flex;
+  width: 20rem;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -48,5 +49,6 @@ defineProps<{
 }
 .card-description {
   color: var(--color-blue);
+  text-align: center;
 }
 </style>

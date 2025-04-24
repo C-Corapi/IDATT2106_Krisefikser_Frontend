@@ -22,6 +22,8 @@ import InformationCard from '@/components/InformationCard.vue'
         description="Hva kan du gjøre etter en krise?"
         link="/after"
       />
+    </div>
+    <div class="cards-wrapper">
       <InformationCard
         title="Ta en beredskapsquiz"
         description="Test kunnskapen din!"
