@@ -60,14 +60,27 @@ const markerCategoryFilters = ref({
   HJEM: true,
   SYKEHUS: true,
   MØTE_PUNKT: true,
-  BRANNSTASJON: true
+  BRANNSTASJON: true,
+  TILFLUKSROM: true,
+  HJERTESTARTER: true,
+  BENSIN_STASJON: true,
+  MAT_STASJON: true,
+  VANN_STASJON: true,
+  INFORMASJONSENTER: true,
+  UTSTYRSSENTRAL: true,
 });
 
 const eventTypeFilters = ref({
   OVERSVØMMELSE: true,
-  BRANN: true,
   JORDSKJELV: true,
-  ATOMUHELL: true
+  BRANN: true,
+  ATOMUHELL: true,
+  ORKAN: true,
+  SKOGSBRANN: true,
+  JORDSKRED: true,
+  BOMBING: true,
+  STRØMBRUDD: true,
+  SYKDOMSUTBRUDD: true,
 });
 
 const filteredMarkers = computed(() =>
@@ -158,7 +171,8 @@ onMounted(async () => {
   padding: 1.5rem;
   flex-shrink: 0;
   max-width: 100%;
-  overflow: auto;
+  overflow-y: auto;
+  max-height: 80vh; /* Set a maximum height for the sidebar */
 }
 
 
@@ -169,9 +183,9 @@ onMounted(async () => {
 }
 
 h2 {
-  margin-top: 1rem;
   font-size: 1.5rem;
-  margin-bottom: 1reM;
+  margin-bottom: 1rem;
+  margin-top: 1rem;
 }
 
 .filter-item {
