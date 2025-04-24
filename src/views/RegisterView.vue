@@ -179,19 +179,10 @@ watch(repeatPassword, (newValue) => {
       :placeholder="passwordPlaceholder"
       :required="true"
       :is-valid="isPasswordValid"
+      :requirements="passwordRequirements"
       type="password"
       @update:model-value="(value) => (password = value)"
     />
-    <!-- Display password requirements -->
-    <ul class="requirements">
-      <li
-        v-for="(requirement, index) in passwordRequirements"
-        :key="index"
-        :class="{ valid: requirement.isValid, invalid: !requirement.isValid }"
-      >
-        {{ requirement.text }}
-      </li>
-    </ul>
 
     <FormInput
       id="repeatPassword"
@@ -216,24 +207,6 @@ watch(repeatPassword, (newValue) => {
 
 <style scoped>
 
-.requirements {
-  list-style: none;
-  padding: 0;
-  margin: 10px 0;
-  font-size: 0.9rem;
-}
-
-.requirements li {
-  margin: 5px 0;
-}
-
-.requirements li.valid {
-  color: green;
-}
-
-.requirements li.invalid {
-  color: red;
-}
 .register-container {
   display: flex;
   flex-direction: column;
