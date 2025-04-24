@@ -30,7 +30,7 @@ onMounted(() => {
   ];
 
   products.value = [
-    { id: 8, label: 'Brannslukningsaparat', expirationDate: '2027-01-01', amount: 1, unit: 'null'},
+    { id: 8, label: 'Brannslukningsaparat', expirationDate: '2027-01-01', amount: 1, unit: 'stk' },
   ];
 });
 
@@ -44,7 +44,6 @@ const addItem = (type: 'users' | 'products') => {
   const label = prompt('Enter item label:');
   const expirationDate = prompt('Enter expiration date (YYYY-MM-DD):');
   const amountInput = prompt('Enter amount:');
-  const unit = prompt('Enter unit (e.g., kg, liters):') || 'unit'; 
 
   if (label && expirationDate && amountInput) {
     const amount = parseInt(amountInput);
@@ -58,7 +57,7 @@ const addItem = (type: 'users' | 'products') => {
       label,
       expirationDate,
       amount,
-      unit
+      unit: ''
     };
 
     if (type === 'users') {
