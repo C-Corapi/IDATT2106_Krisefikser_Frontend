@@ -33,6 +33,24 @@ const router = createRouter({
 
       component: () => import('../views/RegisterView.vue'),
     },
+    {
+      path: '/before',
+      name: 'before',
+
+      component: () => import('../views/BeforeInfoView.vue'),
+    },
+    {
+      path: '/during',
+      name: 'during',
+
+      component: () => import('../views/DuringInfoView.vue'),
+    },
+    {
+      path: '/after',
+      name: 'after',
+
+      component: () => import('../views/AfterInfoView.vue'),
+    },
   ],
 })
 
