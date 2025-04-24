@@ -22,16 +22,16 @@ const fetchMarkers = async (): Promise<Marker[]> => {
           name: 'Marker One',
           latitude: 59.91,
           longitude: 10.75,
-          category: 'radiation',
-          description: 'Radiation hotspot'
+          category: 'Husstand',
+          description: 'Per og pål'
         },
         {
           id: 2,
           name: 'Marker Two',
           latitude: 60.39,
           longitude: 5.32,
-          category: 'flooding',
-          description: 'Flooded area'
+          category: 'Husstand 2',
+          description: 'Espen askeladd'
         }
       ])
     }, 500)
@@ -57,8 +57,8 @@ const fetchEvents = async (): Promise<Event[]> => {
       resolve([
         {
           eventId: 101,
+          eventType: 'Radiation',
           description: 'Nuclear spill event',
-          eventType: 'radiation',
           latitude: 59.92,
           longitude: 10.76,
           radius: 2,
@@ -68,8 +68,8 @@ const fetchEvents = async (): Promise<Event[]> => {
         },
         {
           eventId: 102,
+          eventType: 'Flooding',
           description: 'Severe flooding in Bergen',
-          eventType: 'flooding',
           latitude: 60.4,
           longitude: 5.3,
           radius: 5,

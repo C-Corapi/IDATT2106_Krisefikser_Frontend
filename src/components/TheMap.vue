@@ -102,6 +102,29 @@ const closeOverlay = () => {
         :icon="createMapIcon('event', event.eventType)"
         @click="showOverlay(event, 'event')"
       />
+      <!-- Overlay shown when an item is selected -->
+      <div v-if="selectedItem" class="overlay" @click.self="closeOverlay">
+        <div class="overlay-content">
+          <template v-if="selectedType === 'marker'">
+            <h3>{{ (selectedItem as Marker).name }}</h3>
+            <p><strong>Category:</strong> {{ (selectedItem as Marker).category }}</p>
+            <p><strong>Description:</strong> {{ (selectedItem as Marker).description }}</p>
+            <p><strong>Latitude:</strong> {{ (selectedItem as Marker).latitude }}</p>
+            <p><strong>Longitude:</strong> {{ (selectedItem as Marker).longitude }}</p>
+          </template>
+          <template v-else-if="selectedType === 'event'">
+            <h3>{{ (selectedItem as Event).eventType }}</h3>
+            <p><strong>Description:</strong> {{ (selectedItem as Event).description }}</p>
+            <p><strong>Crisis Level:</strong> {{ (selectedItem as Event).crisisLevel }}</p>
+            <p><strong>Radius:</strong> {{ (selectedItem as Event).radius }} km</p>
+            <p><strong>Start:</strong> {{ new Date((selectedItem as Event).startTime).toLocaleString() }}</p>
+            <p><strong>End:</strong> {{ new Date((selectedItem as Event).endTime).toLocaleString() }}</p>
+            <p><strong>Latitude:</strong> {{ (selectedItem as Event).latitude }}</p>
+            <p><strong>Longitude:</strong> {{ (selectedItem as Event).longitude }}</p>
+          </template>
+          <button class="close-button" @click="closeOverlay">✕</button>
+        </div>
+      </div>
     </LMap>
   </div>
 </template>
