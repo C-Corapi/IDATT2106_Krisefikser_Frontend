@@ -53,21 +53,19 @@ const markers = ref<Marker[]>([]);
 const events = ref<Event[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
-const showMarkers = ref(true);
-const showEvents = ref(true);
 
+// Visibility controls for sidebar filters
+const menuSelection = ref({
+  markers: true,  // Controls visibility of marker filters
+  events: true,   // Controls visibility of event filters
+});
+
+// Filter categories and event types
 const markerCategoryFilters = ref({
   HJEM: true,
   SYKEHUS: true,
   MØTEPUNKT: true,
   BRANNSTASJON: true,
-  TILFLUKSROM: true,
-  HJERTESTARTER: true,
-  BENSINSTASJON: true,
-  MATSTASJON: true,
-  VANNSTASJON: true,
-  INFORMASJONSENTER: true,
-  UTSTYRSSENTRAL: true,
 });
 
 const eventTypeFilters = ref({
@@ -75,24 +73,14 @@ const eventTypeFilters = ref({
   JORDSKJELV: true,
   BRANN: true,
   ATOMUHELL: true,
-  ORKAN: true,
-  SKOGSBRANN: true,
-  JORDSKRED: true,
-  BOMBING: true,
-  STRØMBRUDD: true,
-  SYKDOMSUTBRUDD: true,
 });
 
 const filteredMarkers = computed(() =>
-  showMarkers.value
-    ? markers.value.filter(marker => markerCategoryFilters.value[marker.category])
-    : []
+  markers.value.filter(marker => markerCategoryFilters.value[marker.category])
 );
 
 const filteredEvents = computed(() =>
-  showEvents.value
-    ? events.value.filter(event => eventTypeFilters.value[event.eventType])
-    : []
+  events.value.filter(event => eventTypeFilters.value[event.eventType])
 );
 
 const formatLabel = (label: string) => {
@@ -102,7 +90,6 @@ const formatLabel = (label: string) => {
     .replace(/^\w/, char => char.toUpperCase()) // Capitalize the first letter of the first word only
     .replace(/\s\w/g, match => match.toUpperCase()); // Capitalize the first letter after every space
 };
-
 
 onMounted(async () => {
   try {
@@ -122,24 +109,34 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="map-wrapper">
+  <div class="container">
     <aside class="sidebar">
-      <h2>Filters</h2>
-      <div v-for="(enabled, category) in markerCategoryFilters" :key="category" class="filter-item">
-        <label class="toggle-label">
-          <input type="checkbox" v-model="markerCategoryFilters[category]" class="toggle-input" />
-          <span class="toggle-slider"></span>
-          {{ formatLabel(category) }}
-        </label>
+      <!-- Buttons for toggling visibility of filter sections -->
+      <div class="sidebar-nav">
+        <button @click="menuSelection.markers = !menuSelection.markers" :class="{ active: menuSelection.markers }" class="sidebar-btn">Nøkkelsteder</button>
+        <button @click="menuSelection.events = !menuSelection.events" :class="{ active: menuSelection.events }" class="sidebar-btn">Faretilstander</button>
       </div>
 
-      <h2>Event Types</h2>
-      <div v-for="(enabled, type) in eventTypeFilters" :key="type" class="filter-item">
-        <label class="toggle-label">
-          <input type="checkbox" v-model="eventTypeFilters[type]" class="toggle-input" />
-          <span class="toggle-slider"></span>
-          {{ formatLabel(type) }}
-        </label>
+      <div class="sidebar-toggle">
+        <!-- Nøkkelsteder section -->
+        <h2 v-if="menuSelection.markers">Nøkkelsteder</h2>
+        <div v-for="(enabled, category) in markerCategoryFilters" :key="category" class="filter-item" v-if="menuSelection.markers">
+          <label class="toggle-label">
+            <input type="checkbox" v-model="markerCategoryFilters[category]" class="toggle-input" />
+            <span class="toggle-slider"></span>
+            {{ formatLabel(category) }}
+          </label>
+        </div>
+
+        <!-- Faretilstander section -->
+        <h2 v-if="menuSelection.events">Faretilstander</h2>
+        <div v-for="(enabled, type) in eventTypeFilters" :key="type" class="filter-item" v-if="menuSelection.events">
+          <label class="toggle-label">
+            <input type="checkbox" v-model="eventTypeFilters[type]" class="toggle-input" />
+            <span class="toggle-slider"></span>
+            {{ formatLabel(type) }}
+          </label>
+        </div>
       </div>
     </aside>
 
@@ -151,45 +148,75 @@ onMounted(async () => {
   </div>
 </template>
 
+
 <style scoped>
-.map-wrapper {
+.container {
   display: grid;
   grid-template-columns: auto 1fr; /* Sidebar auto width, Map fills remaining space */
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding-top: 1rem;
   padding-right: 1rem;
+  padding-top: 1rem;
 }
 
 .sidebar {
-  width: auto; /* Allow the sidebar to adjust based on content */
-  min-width: 200px; /* Minimum width for the sidebar */
+  width: auto;
+  min-width: 200px;
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 1.5rem;
+  border-right: #ccc;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
   flex-shrink: 0;
   max-width: 100%;
   overflow-y: auto;
-  max-height: 80vh; /* Set a maximum height for the sidebar */
+  max-height: 80vh;
 }
 
+.sidebar-nav {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #ccc;
+}
 
-.map-area {
+.sidebar-btn {
   width: 100%;
-  height: 100%;
-  position: relative;
+  padding: 10px;
+  border: none;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.sidebar-toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+.sidebar-btn.active {
+  background-color: #4caf50; /* Green background when active */
+  color: white;
+}
+
+.sidebar-btn.inactive {
+  background-color: #ccc; /* Gray background when inactive */
+  color: #666;
 }
 
 h2 {
   font-size: 1.5rem;
-  margin-bottom: 1rem;
-  margin-top: 1rem;
 }
 
 .filter-item {
-  margin-bottom: 1rem;
+  margin-bottom: 0.5rem;
 }
 
 .toggle-label {
@@ -231,22 +258,5 @@ h2 {
 
 .toggle-input:checked + .toggle-slider::before {
   transform: translateX(20px);
-}
-
-.loading,
-.error {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 1.2rem;
-  text-align: center;
-}
-
-.error {
-  color: red;
-  padding: 20px;
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 10px;
 }
 </style>
