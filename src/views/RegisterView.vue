@@ -7,7 +7,7 @@
 
 
   const title = 'Sign Up';
-  const description = 'Please enter your credentials to sign in.';
+  const description = 'Please enter required information to sign up.';
   const firstNameText = 'First Name';
   const firstNamePlaceholder = 'Enter your first name';
 
@@ -45,6 +45,12 @@
   const isPasswordValid = ref<boolean | undefined>(undefined);
   const isEmailValid = ref<boolean | undefined>(undefined);
   const isRepeatPasswordValid = ref<boolean | undefined>(undefined);
+  const passwordRequirements = ref([
+    { text: '', isValid: false },
+    { text: '', isValid: false },
+    { text: '', isValid: false },
+    { text: '', isValid: false }
+  ]);
 
 
   const routeToLogin = () => {
@@ -53,10 +59,16 @@
     console.log('Navigating to login page...');
   };
 
-  const validateFirstName = (firstName: string): boolean => /^[a-zA-Z]+(?: [a-zA-Z]+)*$/.test(firstName);
-  const validateLastName = (lastName: string): boolean => /^[a-zA-Z]+(?:[-' ]?[a-zA-Z]+)*$/.test(lastName);
-  const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length >= 6 && email.length <= 40;
-  const validatePassword = (password: string): boolean => /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$/.test(password);
+  const validateFirstName = (firstName: string): boolean => /^[a-zA-Z]+(?: [a-zA-Z]+)*$/.test(firstName.trim());
+  const validateLastName = (lastName: string): boolean => /^[a-zA-Z]+(?:[-' ]?[a-zA-Z]+)*$/.test(lastName.trim());
+  const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && email.length >= 6 && email.length <= 40;
+  const validatePassword = (password: string) => { passwordRequirements.value = [
+      { text: 'At least 8 characters', isValid: password.length >= 8 },
+      { text: 'At most 20 characters', isValid: password.length <= 20 },
+      { text: 'Contains at least one lowercase letter', isValid: /[a-z]/.test(password) },
+      { text: 'Contains at least one number', isValid: /[0-9]/.test(password) }
+    ];
+  };
   const validateRepeatPassword = (password: string, repeatPassword: string): boolean => password === repeatPassword;
 
 // Watchers for dynamic validation
@@ -72,9 +84,10 @@ watch(email, (newValue) => {
   isEmailValid.value = validateEmail(newValue);
 });
 
+// Watcher for password input
 watch(password, (newValue) => {
-  isPasswordValid.value = validatePassword(newValue);
-  isRepeatPasswordValid.value = validateRepeatPassword(newValue, repeatPassword.value);
+  validatePassword(newValue);
+  isPasswordValid.value = passwordRequirements.value.every((req) => req.isValid);
 });
 
 watch(repeatPassword, (newValue) => {
@@ -167,6 +180,16 @@ watch(repeatPassword, (newValue) => {
       type="password"
       @update:model-value="(value) => (password = value)"
     />
+    <!-- Display password requirements -->
+    <ul class="requirements">
+      <li
+        v-for="(requirement, index) in passwordRequirements"
+        :key="index"
+        :class="{ valid: requirement.isValid, invalid: !requirement.isValid }"
+      >
+        {{ requirement.text }}
+      </li>
+    </ul>
 
     <FormInput
       id="repeatPassword"
@@ -190,6 +213,25 @@ watch(repeatPassword, (newValue) => {
 </template>
 
 <style scoped>
+
+.requirements {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  font-size: 0.9rem;
+}
+
+.requirements li {
+  margin: 5px 0;
+}
+
+.requirements li.valid {
+  color: green;
+}
+
+.requirements li.invalid {
+  color: red;
+}
 .register-container {
   display: flex;
   flex-direction: column;

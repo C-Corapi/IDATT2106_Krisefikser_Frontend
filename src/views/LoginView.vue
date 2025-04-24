@@ -29,7 +29,7 @@
   const isPasswordValid = ref<boolean | undefined>(undefined);
 
   const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length >= 6 && email.length <= 40;
-  const validatePassword = (password: string): boolean => /^[a-zA-Z0-9]{8,20}$/.test(password);
+  const validatePassword = (password: string): boolean => /^[a-zA-Z0-9@#$!%^&*\-_]{8,20}$/.test(password);
 
   watch(password, (newValue) => {
     isPasswordValid.value = validatePassword(newValue);
