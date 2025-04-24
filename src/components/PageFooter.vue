@@ -24,15 +24,16 @@
 <style scoped>
 .footer {
   color: var(--color-text);
-  border-top: solid var(--color-border);
+  border-top: 1px solid var(--color-border);
+
   width: 100%;
   padding: 2rem 1rem;
-  border-top: 1px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1rem;
   text-align: center;
+  margin-top: auto; /* Push the footer to the bottom */
 }
 
 .footer-title {

@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router'
+import IconMap from './icons/IconMap.vue'
+import IconInfo from './icons/IconInfo.vue'
+import IconUser from './icons/IconUser.vue'
+
 
 const home = 'Home'
 const info = 'Information'
@@ -16,7 +20,7 @@ const isSignedIn = () => {
 
 <template>
   <header>
-    <img src="../assets/krisefikser.svg" alt="Logo" class="logo" />
+    <img src="../assets/krisefikser.svg" alt="Logo" class="logo"/>
     <nav class="home-container">
           <RouterLink to="/" class="nav-link">
             {{ home }}
