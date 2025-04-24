@@ -2,12 +2,13 @@
   import { ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/FormInput.vue';
+  import { login } from '@/api/authentication';
 
 
   const title = 'Login';
   const description = 'Please enter your credentials to sign in.';
-  const usernameText = 'Username';
-  const usernamePlaceholder = 'Enter your username';
+  const emailText = 'Email';
+  const emailPlaceholder = 'Enter your email';
 
   const passwordText = 'Password';
   const passwordPlaceholder = 'Enter your password';
@@ -20,22 +21,22 @@
   const router = useRouter();
 
   const errorMessage = ref('');
-  const username = ref('');
+  const email = ref('');
   const password = ref('');
-  const token = ref<string | null>(null);
 
 
-  const isUsernameValid = ref<boolean | undefined>(undefined);
+  const isEmailValid = ref<boolean | undefined>(undefined);
   const isPasswordValid = ref<boolean | undefined>(undefined);
 
-  const validateUsername = (username: string): boolean => /^[a-zA-Z0-9._-]{3,20}$/.test(username);
+  const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length >= 6 && email.length <= 40;
   const validatePassword = (password: string): boolean => /^[a-zA-Z0-9]{8,20}$/.test(password);
+
   watch(password, (newValue) => {
     isPasswordValid.value = validatePassword(newValue);
   });
 
-  watch(username, (newValue) => {
-    isUsernameValid.value = validateUsername(newValue);
+  watch(email, (newValue) => {
+    isEmailValid.value = validateEmail(newValue);
   });
 
   const routeToRegistration = () => {
@@ -44,36 +45,14 @@
     console.log('Navigating to registration page...');
   };
 
-  const authService = {
-    login: async (username: string, password: string) => {
-      // Simulate an API call
-      return new Promise<string>((resolve, reject) => {
-        setTimeout(() => {
-          if (username === 'test' && password === 'password') {
-            resolve('mock-jwt-token');
-          } else {
-            reject(new Error('Invalid credentials'));
-          }
-        }, 1000);
-      });
-    },
-  };
-
 
   const handleLogin = async () => {
     try {
-      const response = await authService.login(username.value, password.value);
-      token.value = response ?? null; // Save the JWT token or assign null if undefined
-      console.log('Login successful, token:', token.value);
+      await login(email.value, password.value);
       errorMessage.value = '';
-      // Redirect the user or store the token in sessionStorage/sessionStorage
-      if (token.value) {
-        sessionStorage.setItem('jwt', token.value);
-        await router.push({ path: '/' }); // Redirect to the home page or any other page
-      }
     } catch (error) {
       console.error('Login failed:', error);
-      errorMessage.value = 'Invalid username or password';
+      errorMessage.value = 'Invalid email or password';
     }
   };
 
@@ -92,13 +71,13 @@
     <div>
       <form @submit.prevent="handleLogin">
           <FormInput
-            id="username"
-            :label="usernameText"
-            :model-value="username"
-            :placeholder="usernamePlaceholder"
+            id="email"
+            :label="emailText"
+            :model-value="email"
+            :placeholder="emailPlaceholder"
             :required="true"
-            :is-valid="isUsernameValid"
-            @update:model-value="(value: string) => (username = value)"
+            :is-valid="isEmailValid"
+            @update:model-value="(value) => (email = value)"
           />
 
           <FormInput
@@ -185,15 +164,6 @@ label {
 }
 
 /* Added error message styling */
-.error-message {
-  color: #ff4d4d;
-  border: 1px solid #ff4d4d;
-  border-radius: 4px;
-  padding: 10px 15px;
-  margin: 10px 0;
-  width: 80%;
-  text-align: center;
-  font-weight: 500;
-}
+
 
 </style>

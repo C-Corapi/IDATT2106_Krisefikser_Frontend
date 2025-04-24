@@ -2,18 +2,20 @@
   import { ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/FormInput.vue';
+  import { register } from '@/api/authentication';
+  import type { RegisterRequest } from '@/types/dto/RegisterRequest';
 
 
   const title = 'Sign Up';
   const description = 'Please enter your credentials to sign in.';
-  const usernameText = 'Username';
-  const usernamePlaceholder = 'Enter your username';
+  const firstNameText = 'First Name';
+  const firstNamePlaceholder = 'Enter your first name';
+
+  const lastNameText = 'Last Name';
+  const lastNamePlaceholder = 'Enter your last name';
 
   const emailText = 'Email';
   const emailPlaceholder = 'Enter your email';
-
-  const phoneText = 'Phone Number';
-  const phonePlaceholder = 'Enter your phone number';
 
   const passwordText = 'Password';
   const passwordPlaceholder = 'Enter your password';
@@ -29,20 +31,19 @@
   const router = useRouter();
 
   const errorMessage = ref('');
-  const username = ref('');
+  const firstName = ref('');
+  const lastName = ref('');
   const email = ref('');
-  const phone_number = ref('');
   const password = ref('');
   const repeatPassword = ref('');
-  const ROLE = 'user';
 
 
 
 
-  const isUsernameValid = ref<boolean | undefined>(undefined);
+  const isFirstNameValid = ref<boolean | undefined>(undefined);
+  const isLastNameValid = ref<boolean | undefined>(undefined);
   const isPasswordValid = ref<boolean | undefined>(undefined);
   const isEmailValid = ref<boolean | undefined>(undefined);
-  const isPhoneNumberValid = ref<boolean | undefined>(undefined);
   const isRepeatPasswordValid = ref<boolean | undefined>(undefined);
 
 
@@ -52,24 +53,25 @@
     console.log('Navigating to login page...');
   };
 
-  const validateUsername = (username: string): boolean => /^[a-zA-Z0-9._-]{3,30}$/.test(username);
+  const validateFirstName = (firstName: string): boolean => /^[a-zA-Z]+(?: [a-zA-Z]+)*$/.test(firstName);
+  const validateLastName = (lastName: string): boolean => /^[a-zA-Z]+(?:[-' ]?[a-zA-Z]+)*$/.test(lastName);
   const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length >= 6 && email.length <= 40;
-  const validatePhoneNumber = (phone: string): boolean => /^\d{8,10}$/.test(phone);
   const validatePassword = (password: string): boolean => /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,20}$/.test(password);
   const validateRepeatPassword = (password: string, repeatPassword: string): boolean => password === repeatPassword;
 
 // Watchers for dynamic validation
-watch(username, (newValue) => {
-  isUsernameValid.value = validateUsername(newValue);
+watch(firstName, (newValue) => {
+  isFirstNameValid.value = validateFirstName(newValue);
+});
+
+watch(lastName, (newValue) => {
+  isLastNameValid.value = validateLastName(newValue);
 });
 
 watch(email, (newValue) => {
   isEmailValid.value = validateEmail(newValue);
 });
 
-watch(phone_number, (newValue) => {
-  isPhoneNumberValid.value = validatePhoneNumber(newValue);
-});
 watch(password, (newValue) => {
   isPasswordValid.value = validatePassword(newValue);
   isRepeatPasswordValid.value = validateRepeatPassword(newValue, repeatPassword.value);
@@ -79,47 +81,32 @@ watch(repeatPassword, (newValue) => {
   isRepeatPasswordValid.value = validateRepeatPassword(password.value, newValue);
 });
 
-  const authService = {
-    register: async (username: string, email: string, phone_number: number, password: string, role: string, token: string) => {
-      // Simulate an API call
-      return new Promise<string>((resolve, reject) => {
-        setTimeout(() => {
-          if (username && email && phone_number && password && role) {
-            resolve('mock-jwt-token');
-          } else {
-            reject(new Error('Invalid credentials'));
-          }
-        }, 1000);
-      });
-    },
-  };
 
 
   const handleRegister = async () => {
   try {
     console.log('Validation states:', {
-        isUsernameValid: isUsernameValid.value,
+        isFirstNameValid: isFirstNameValid.value,
+        isLastNameValid: isLastNameValid.value,
         isEmailValid: isEmailValid.value,
-        isPhoneNumberValid: isPhoneNumberValid.value,
         isPasswordValid: isPasswordValid.value,
         isRepeatPasswordValid: isRepeatPasswordValid.value,
       });
 
-    if (!isUsernameValid.value || !isEmailValid.value || !isPhoneNumberValid.value || !isPasswordValid.value || !isRepeatPasswordValid.value) {
+    if (!isFirstNameValid.value || !isLastNameValid || !isEmailValid.value || !isPasswordValid.value || !isRepeatPasswordValid.value) {
       errorMessage.value = 'Please fill in all fields correctly.';
-
       return;
     }
 
-    const response = await authService.register(username.value, email.value, Number(phone_number.value), password.value, ROLE, '');
-    if (response) {
-      console.log('Registration successful:', response);
-      errorMessage.value = '';
-      sessionStorage.setItem('jwt', response);
-      await router.push('/');
-    } else {
-      errorMessage.value = 'Registration failed';
-    }
+    const registerRequest: RegisterRequest = {
+      firstName: firstName.value,
+      lastName: lastName.value,
+      email: email.value,
+      password: password.value,
+    };
+
+    await register(registerRequest);
+
   } catch (error) {
     console.error('Error during registration:', error);
     errorMessage.value = 'Registration failed';
@@ -140,13 +127,23 @@ watch(repeatPassword, (newValue) => {
     </div>
     <form @submit.prevent="handleRegister">
       <FormInput
-      id="username"
-      :label="usernameText"
-      :model-value="username"
-      :placeholder="usernamePlaceholder"
+      id="first_name"
+      :label="firstNameText"
+      :model-value="firstName"
+      :placeholder="firstNamePlaceholder"
       :required="true"
-      :is-valid="isUsernameValid"
-      @update:model-value="(value) => (username = value)"
+      :is-valid="isFirstNameValid"
+      @update:model-value="(value) => (firstName = value)"
+    />
+
+    <FormInput
+      id="last_name"
+      :label="lastNameText"
+      :model-value="lastName"
+      :placeholder="lastNamePlaceholder"
+      :required="true"
+      :is-valid="isLastNameValid"
+      @update:model-value="(value) => (lastName = value)"
     />
 
     <FormInput
@@ -159,15 +156,6 @@ watch(repeatPassword, (newValue) => {
       @update:model-value="(value) => (email = value)"
     />
 
-    <FormInput
-      id="phone_number"
-      :label="phoneText"
-      :model-value="phone_number"
-      :placeholder="phonePlaceholder"
-      :required="true"
-      :is-valid="isPhoneNumberValid"
-      @update:model-value="(value) => (phone_number = value)"
-    />
 
     <FormInput
       id="password"
