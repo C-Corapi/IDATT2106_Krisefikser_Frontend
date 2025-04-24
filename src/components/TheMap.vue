@@ -16,10 +16,12 @@ interface Marker {
   description: string;
 }
 
+type EventCategoryKey = keyof typeof mapIcons;
+
 interface Event {
   eventId: number;
   description: string;
-  eventType: 'Flooding' | 'Fire' | 'Earthquake' | 'Radiation';
+  eventType: EventCategoryKey;
   latitude: number;
   longitude: number;
   radius: number;
@@ -58,43 +60,22 @@ const createMapIcon = async (
 
   let iconHtml: string;
 
-  // Check if it's a marker and we have the key in mapIcons
-  if (type === 'marker' && key in mapIcons) {
+  // Try to find the component for the key directly
+  if (key in mapIcons) {
     const vnode = h(mapIcons[key as keyof typeof mapIcons]);
     iconHtml = await renderToString(vnode);
-  } else if (type === 'event') {
-    // For event types, handle based on the event type
-    switch (key) {
-      case 'Fire':
-        iconHtml = await renderToString(h(mapIcons.Fire));
-        break;
-      case 'Flooding':
-        iconHtml = await renderToString(h(mapIcons.Flooding));
-        break;
-      case 'Earthquake':
-        iconHtml = await renderToString(h(mapIcons.Earthquake));
-        break;
-      case 'Radiation':
-        iconHtml = await renderToString(h(mapIcons.Radiation));
-        break;
-      default:
-        iconHtml = `<img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" width="40" height="40" />`;
-    }
   } else {
-    // Default case for other icons
+    // Fallback icon if not found
     iconHtml = `<img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" width="40" height="40" />`;
   }
 
-  // Return the icon
-  const icon = new L.DivIcon({
+  return new L.DivIcon({
     html: iconHtml,
     className: '',
     iconSize,
     iconAnchor,
     popupAnchor: [0, -40],
   }) as unknown as L.Icon<L.IconOptions>;
-
-  return icon;
 };
 
 // Reactive map icon storage for markers and events
@@ -169,14 +150,14 @@ const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
       <div v-if="selectedItem" class="overlay" @click.self="closeOverlay">
         <div class="overlay-content">
           <template v-if="selectedType === 'marker'">
-            <h3>{{ (selectedItem as Marker).name }}</h3>
+            <h2>{{ (selectedItem as Marker).name }}</h2>
             <p><strong>Category:</strong> {{ (selectedItem as Marker).category }}</p>
             <p><strong>Description:</strong> {{ (selectedItem as Marker).description }}</p>
             <p><strong>Latitude:</strong> {{ (selectedItem as Marker).latitude }}</p>
             <p><strong>Longitude:</strong> {{ (selectedItem as Marker).longitude }}</p>
           </template>
           <template v-else-if="selectedType === 'event'">
-            <h3>{{ (selectedItem as Event).eventType }}</h3>
+            <h2>{{ (selectedItem as Event).eventType }}</h2>
             <p><strong>Description:</strong> {{ (selectedItem as Event).description }}</p>
             <p><strong>Crisis Level:</strong> {{ (selectedItem as Event).crisisLevel }}</p>
             <p><strong>Radius:</strong> {{ (selectedItem as Event).radius }} km</p>
@@ -195,7 +176,7 @@ const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
 <style scoped>
 .map-container {
   width: 100%;
-  height: 85%;
+  height: 100%;
   aspect-ratio: 16/9;
   border-radius: 10px;
   overflow: hidden;
@@ -220,7 +201,7 @@ const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
   width: 300px;
   max-height: 80%;
   overflow-y: auto;
-  background: white;
+  background: var(--color-accent-2);
   padding: 1rem;
   border-radius: 10px;
 }
