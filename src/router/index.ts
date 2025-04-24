@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
-import StorageView from '../views/StorageView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -16,9 +15,9 @@ const router = createRouter({
       component: () => import('../views/AboutView.vue'),
     },
     {
-      path: '/beredskapslager',
-      name: 'beredskapslager',
-      component: StorageView,
+      path: '/storage',
+      name: 'storage',
+      component: () => import('../views/StorageView.vue'),
     },
 
     {
@@ -50,6 +49,12 @@ const router = createRouter({
       name: 'after',
 
       component: () => import('../views/AfterInfoView.vue'),
+    },
+    {
+      path: '/map',
+      name: 'map',
+
+      component: () => import('@/views/MapView.vue')
     },
   ],
 })
