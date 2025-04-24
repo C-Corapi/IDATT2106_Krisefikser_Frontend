@@ -19,19 +19,23 @@ h1 {
   font-size: 64px;
   margin-bottom: 20px;
 }
+
+h3 {
+  color: var(--color-header-text);
+}
 header{
   background-color: var(--color-background-mute);
 }
 
 .card{
-  background-color: var(--color-accent-1);
+  background-color: var(--color-heading);
 }
 
 button {
   width: 300px;
   height: 50px;
   background-color: var(--color-orange);
-  color: var(--color-text);
+  color: var(--color-accent-1);
   border: none;
   border-radius: 10px;
   cursor: pointer;

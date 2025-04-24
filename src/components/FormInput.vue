@@ -133,7 +133,7 @@ const charCount = computed(() => {
   min-width: 300px;
   width: 100%;
   font-size: 1rem;
-  border: 1px solid #dae1e7;
+  border: 1px solid var(--color-accent-2);
   border-radius: 6px;
   transition: all 0.3s;
   background-color: #f8fafc;
