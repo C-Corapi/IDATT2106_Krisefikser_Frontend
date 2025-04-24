@@ -4,8 +4,10 @@ import InformationCard from '@/components/InformationCard.vue'
 
 <template>
   <main>
-    <h1>Hjem</h1>
-    <h3>Lær om beredskap</h3>
+    <div class="intro">
+      <h1>Hjem</h1>
+      <h3>Lær om beredskap</h3>
+    </div>
     <div class="cards-wrapper">
       <InformationCard
         title="Før en krisesituasjon"
@@ -34,6 +36,16 @@ import InformationCard from '@/components/InformationCard.vue'
 </template>
 
 <style scoped>
+.intro {
+  text-align: center;
+  margin-top: 2rem;
+}
+
+.intro h3 {
+  font-size: 1.3rem;
+  color: var(--color-blue);
+}
+
 .cards-wrapper {
   display: flex;
   flex-direction: row;

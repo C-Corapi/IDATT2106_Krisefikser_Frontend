@@ -1,0 +1,225 @@
+<script setup lang="ts">
+import { ref, onMounted, computed } from 'vue';
+import TheMap from '../components/TheMap.vue';
+
+interface Marker {
+  id: number;
+  name: string;
+  latitude: number;
+  longitude: number;
+  category: 'home' | 'hospital' | 'meeting_point' | 'firestation';
+  description: string;
+}
+
+interface Event {
+  eventId: number;
+  description: string;
+  eventType: 'Flooding' | 'Fire' | 'Earthquake' | 'Radiation';
+  latitude: number;
+  longitude: number;
+  radius: number;
+  crisisLevel: number;
+  startTime: number;
+  endTime: number;
+}
+
+const fetchMarkers = async (): Promise<Marker[]> => {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      resolve([
+        { id: 1, name: 'Husstanden til Per', latitude: 63.43, longitude: 10.39, category: 'home', description: 'Per og Pål' },
+        { id: 2, name: 'Trondheim Hospital', latitude: 63.425, longitude: 10.395, category: 'hospital', description: 'Main medical facility' },
+        { id: 3, name: 'Meeting Point', latitude: 63.427, longitude: 10.385, category: 'meeting_point', description: 'Emergency gathering location' },
+        { id: 4, name: 'Trondheim Fire Station', latitude: 63.429, longitude: 10.38, category: 'firestation', description: 'Firefighting unit' }
+      ]);
+    }, 500);
+  });
+};
+
+const fetchEvents = async (): Promise<Event[]> => {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      resolve([
+        { eventId: 101, eventType: 'Radiation', description: 'Nuclear spill event', latitude: 63.431, longitude: 10.391, radius: 2, crisisLevel: 3, startTime: Date.now(), endTime: Date.now() + 100000 },
+        { eventId: 102, eventType: 'Flooding', description: 'Severe flooding in Trondheim', latitude: 63.433, longitude: 10.393, radius: 5, crisisLevel: 2, startTime: Date.now(), endTime: Date.now() + 200000 },
+        { eventId: 103, eventType: 'Fire', description: 'Forest fire near Trondheim', latitude: 63.434, longitude: 10.388, radius: 3, crisisLevel: 4, startTime: Date.now(), endTime: Date.now() + 300000 },
+        { eventId: 104, eventType: 'Earthquake', description: 'Minor earthquake detected', latitude: 63.436, longitude: 10.386, radius: 1, crisisLevel: 1, startTime: Date.now(), endTime: Date.now() + 400000 }
+      ]);
+    }, 500);
+  });
+};
+
+const markers = ref<Marker[]>([]);
+const events = ref<Event[]>([]);
+const loading = ref(false);
+const error = ref<string | null>(null);
+const showMarkers = ref(true);
+const showEvents = ref(true);
+
+const markerCategoryFilters = ref({
+  home: true,
+  hospital: true,
+  meeting_point: true,
+  firestation: true
+});
+
+const eventTypeFilters = ref({
+  Flooding: true,
+  Fire: true,
+  Earthquake: true,
+  Radiation: true
+});
+
+const filteredMarkers = computed(() =>
+  showMarkers.value
+    ? markers.value.filter(marker => markerCategoryFilters.value[marker.category])
+    : []
+);
+
+const filteredEvents = computed(() =>
+  showEvents.value
+    ? events.value.filter(event => eventTypeFilters.value[event.eventType])
+    : []
+);
+
+const formatLabel = (label: string) => {
+  return label
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, char => char.toUpperCase());
+};
+
+
+onMounted(async () => {
+  try {
+    loading.value = true;
+    const [fetchedMarkers, fetchedEvents] = await Promise.all([
+      fetchMarkers(),
+      fetchEvents()
+    ]);
+    markers.value = fetchedMarkers;
+    events.value = fetchedEvents;
+  } catch (err: any) {
+    error.value = err.message;
+  } finally {
+    loading.value = false;
+  }
+});
+</script>
+
+<template>
+  <div class="map-wrapper">
+    <aside class="sidebar">
+      <h3>Filters</h3>
+      <div v-for="(enabled, category) in markerCategoryFilters" :key="category" class="filter-item">
+        <label class="toggle-label">
+          <input type="checkbox" v-model="markerCategoryFilters[category]" class="toggle-input" />
+          <span class="toggle-slider"></span>
+          {{ formatLabel(category) }}
+        </label>
+      </div>
+
+      <h3>Event Types</h3>
+      <div v-for="(enabled, type) in eventTypeFilters" :key="type" class="filter-item">
+        <label class="toggle-label">
+          <input type="checkbox" v-model="eventTypeFilters[type]" class="toggle-input" />
+          <span class="toggle-slider"></span>
+          {{ type }}
+        </label>
+      </div>
+    </aside>
+
+    <main class="map-area">
+      <div v-if="loading" class="loading">Loading map...</div>
+      <div v-else-if="error" class="error">{{ error }}</div>
+      <TheMap v-else :markers="filteredMarkers" :events="filteredEvents" />
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.map-wrapper {
+  display: grid;
+  grid-template-columns: 200px 0.7fr; /* Sidebar fixed, Map fills remaining */
+}
+
+.sidebar {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+}
+
+.map-area {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+h3 {
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+}
+
+.filter-item {
+  margin-bottom: 1rem;
+}
+
+.toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.toggle-input {
+  display: none;
+}
+
+.toggle-slider {
+  position: relative;
+  width: 40px;
+  height: 20px;
+  background: #ccc;
+  border-radius: 20px;
+  transition: background 0.3s;
+}
+
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.3s;
+}
+
+.toggle-input:checked + .toggle-slider {
+  background: #4caf50;
+}
+
+.toggle-input:checked + .toggle-slider::before {
+  transform: translateX(20px);
+}
+
+.loading,
+.error {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.error {
+  color: red;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 10px;
+}
+</style>
