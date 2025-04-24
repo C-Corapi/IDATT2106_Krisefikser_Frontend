@@ -20,5 +20,7 @@ main {
   align-items: center;
   padding: 1rem;
   min-height: 100vh;
+  padding: 1rem;
+  align-items: center;
 }
 </style>
