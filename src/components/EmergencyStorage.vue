@@ -79,6 +79,46 @@ const getTotalAmount = (item: Item): number => {
   return item.batches.reduce((sum, b) => sum + b.amount, 0);
 };
 
+const checklistSections = [
+  {
+    title: "Mat og Vann",
+    items: [
+      "Rent drikkevann lagret på kanner eller flasker (20L per person).",
+      "Mat som tåler lagring i romtemperatur (nok til 7 dager).",
+      "Grill, kokeapparat eller stormkjøkken.",
+      "Ekstra gassbeholder eller brennstoff.",
+      "Mat og vann til kjæledyr.",
+      "Litt kontanter og flere betalingskort."
+    ]
+  },
+  {
+    title: "Informasjon",
+    items: [
+      "DAB-radio som går på batterier, sveiv eller solceller.",
+      "Batterier og ladet batteribank.",
+      "Liste på papir med viktige telefonnummer som for eksempel nødnummer, legevakt, veterinær, familie, venner og naboer."
+    ]
+  },
+  {
+    title: "Varme og Lys",
+    items: [
+      "Varme klær og pledd, dyner eller soveposer.",
+      "Fyrstikker og stearinlys.",
+      "Ved – hvis du har vedovn eller peis.",
+      "Gass- eller parafinovn som er beregnet for innendørs bruk.",
+      "Avtale om overnatting.",
+      "Lommelykter eller hodelykter som går på batterier, sveiv eller solceller."
+    ]
+  },
+  {
+    title: "Legemidler og Hygiene",
+    items: [
+      "Legemidler og førstehjelpsutstyr.",
+      "Jodtabletter (gjelder barn og voksne under 40 år, gravide og ammende).",
+      "Hygieneartikler som våtservietter, håndsprit, bleier, toalettpapir, bind og tamponger."
+    ]
+  }
+];
 
 onMounted(() => {
   foodItems.value = [
@@ -164,6 +204,20 @@ onMounted(() => {
         </li>
       </ul>
     </div>
+    <div class="column">
+      <h1 class="section-title">Sjekkliste</h1>
+        <div class="checklist">
+          <div v-for="(section, index) in checklistSections" :key="index">
+            <h3>{{ section.title }}</h3>
+            <ul class="checklist-items">
+              <li v-for="(item, i) in section.items" :key="i">
+                <input type="checkbox" :id="'item' + index + '-' + i" />
+                <label :for="'item' + index + '-' + i">{{ item }}</label>
+              </li>
+            </ul>
+          </div>
+        </div>
+    </div>
 
     <StorageItemModal
       :item="selectedItem"
@@ -179,24 +233,23 @@ onMounted(() => {
 
 <style scoped>
 .container {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
+  display: flex;
+  flex-direction: row;
   align-items: flex-start;
-}
-
-.button {
-  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 4rem;
 }
 
 .column {
   display: flex;
   flex-direction: column;
-  width: 300px;
+  margin: 1rem;
+  width: 33%;
   border: 1px solid var(--color-border, #ccc);
   border-radius: 1rem;
   padding: 1rem;
-  background-color: var(--color--background-soft, #f5f5f5);
+  background-color: var(--color-background-soft, #f5f5f5);
 }
 
 .section-title {
@@ -232,5 +285,37 @@ onMounted(() => {
 .expiry-alert {
   color: red;
   font-size: 0.8rem;
+}
+
+.button {
+  width: 100%;
+}
+
+.checklist {
+  margin-top: 0.5rem;
+}
+
+.checklist h3 {
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-orange);
+}
+
+.checklist-items {
+  list-style-type: none;
+  padding-left: 0;
+  margin-top: 0.5rem;
+}
+
+.checklist-items li {
+  color: var(--color-blue);
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+}
+
+.checklist input[type="checkbox"] {
+  margin-right: 0.5rem;
 }
 </style>

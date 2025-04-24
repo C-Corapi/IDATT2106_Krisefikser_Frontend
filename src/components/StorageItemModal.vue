@@ -143,6 +143,7 @@ const saveItem = async () => {
   max-width: 90%;
   text-align: center;
   color: var(--color-text);
+  margin: 0 auto;
 }
 
 .modal-title {
