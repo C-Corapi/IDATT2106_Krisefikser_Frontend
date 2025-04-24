@@ -16,10 +16,12 @@ interface Marker {
   description: string;
 }
 
+type EventCategoryKey = keyof typeof mapIcons;
+
 interface Event {
   eventId: number;
   description: string;
-  eventType: 'Flooding' | 'Fire' | 'Earthquake' | 'Radiation';
+  eventType: EventCategoryKey;
   latitude: number;
   longitude: number;
   radius: number;
@@ -58,43 +60,22 @@ const createMapIcon = async (
 
   let iconHtml: string;
 
-  // Check if it's a marker and we have the key in mapIcons
-  if (type === 'marker' && key in mapIcons) {
+  // Try to find the component for the key directly
+  if (key in mapIcons) {
     const vnode = h(mapIcons[key as keyof typeof mapIcons]);
     iconHtml = await renderToString(vnode);
-  } else if (type === 'event') {
-    // For event types, handle based on the event type
-    switch (key) {
-      case 'Fire':
-        iconHtml = await renderToString(h(mapIcons.Fire));
-        break;
-      case 'Flooding':
-        iconHtml = await renderToString(h(mapIcons.Flooding));
-        break;
-      case 'Earthquake':
-        iconHtml = await renderToString(h(mapIcons.Earthquake));
-        break;
-      case 'Radiation':
-        iconHtml = await renderToString(h(mapIcons.Radiation));
-        break;
-      default:
-        iconHtml = `<img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" width="40" height="40" />`;
-    }
   } else {
-    // Default case for other icons
+    // Fallback icon if not found
     iconHtml = `<img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" width="40" height="40" />`;
   }
 
-  // Return the icon
-  const icon = new L.DivIcon({
+  return new L.DivIcon({
     html: iconHtml,
     className: '',
     iconSize,
     iconAnchor,
     popupAnchor: [0, -40],
   }) as unknown as L.Icon<L.IconOptions>;
-
-  return icon;
 };
 
 // Reactive map icon storage for markers and events
