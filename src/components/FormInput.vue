@@ -26,6 +26,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  requirements: {
+    type: Array as () => Array<{ text: string; isValid: boolean }>,
+    default: () => [],
+    required: false,
+  },
   maxlength: {
     type: Number,
     default: null,
@@ -107,9 +112,38 @@ const charCount = computed(() => {
 
     <small v-if="helpText" class="help-text">{{ helpText }}</small>
   </div>
+  <!-- Display password requirements -->
+  <ul class="requirements">
+      <li
+        v-for="(requirement, index) in requirements"
+        :key="index"
+        :class="{ valid: requirement.isValid, invalid: !requirement.isValid }"
+      >
+        {{ requirement.text }}
+      </li>
+    </ul>
 </template>
 
 <style scoped>
+
+.requirements {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  font-size: 0.9rem;
+}
+
+.requirements li {
+  margin: 5px 0;
+}
+
+.requirements li.valid {
+  color: green;
+}
+
+.requirements li.invalid {
+  color: red;
+}
 .input-container {
   display: flex;
   flex-direction: column;
@@ -133,7 +167,7 @@ const charCount = computed(() => {
   min-width: 300px;
   width: 100%;
   font-size: 1rem;
-  border: 1px solid #dae1e7;
+  border: 1px solid var(--color-accent-2);
   border-radius: 6px;
   transition: all 0.3s;
   background-color: #f8fafc;
