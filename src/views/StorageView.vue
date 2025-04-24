@@ -1,12 +1,11 @@
 <script setup lang="ts">
-// BeredLagerView.vue
-import BeredLager from '@/components/BeredLager.vue';
+import EmergencyStorage from '@/components/EmergencyStorage.vue';
 
 </script>
 
 <template>
   <main>
-    <BeredLager />
+    <EmergencyStorage />
   </main>
 </template>
 
