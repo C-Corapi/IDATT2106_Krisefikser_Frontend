@@ -120,7 +120,7 @@ watch(repeatPassword, (newValue) => {
 
     await register(registerRequest);
     errorMessage.value = '';
-    router.push({ path: 'home'});
+    router.push({ path: '/'});
 
   } catch (error) {
     console.error('Error during registration:', error);

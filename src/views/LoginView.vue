@@ -50,7 +50,7 @@
     try {
       await login(email.value, password.value);
       errorMessage.value = '';
-      router.push({ path: 'home' });
+      router.push({ path: '/' });
     } catch (error) {
       console.error('Login failed:', error);
       errorMessage.value = 'Invalid email or password';
