@@ -1,75 +1,137 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { LMap, LTileLayer, LMarker } from '@vue-leaflet/vue-leaflet'
-import 'leaflet/dist/leaflet.css'
-import L from 'leaflet'
+import { ref, onMounted, computed, h } from 'vue';
+import { renderToString } from 'vue/server-renderer';
+import L from 'leaflet';
+import { LMap, LTileLayer, LMarker } from '@vue-leaflet/vue-leaflet';
+import 'leaflet/dist/leaflet.css';
+import { iconComponents as mapIcons } from './composables/useMapIcons.ts';
 
+// Interfaces for Marker and Event
 interface Marker {
-  id: number
-  name: string
-  latitude: number
-  longitude: number
-  category: string
-  description: string
+  id: number;
+  name: string;
+  latitude: number;
+  longitude: number;
+  category: keyof typeof mapIcons;
+  description: string;
 }
 
 interface Event {
-  eventId: number
-  description: string
-  eventType: string
-  latitude: number
-  longitude: number
-  radius: number
-  crisisLevel: number
-  startTime: number
-  endTime: number
+  eventId: number;
+  description: string;
+  eventType: 'Flooding' | 'Fire' | 'Earthquake' | 'Radiation';
+  latitude: number;
+  longitude: number;
+  radius: number;
+  crisisLevel: number;
+  startTime: number;
+  endTime: number;
 }
 
+// Props
 const props = defineProps<{
-  markers: Marker[]
-  events: Event[]
-  zoom?: number
-  center?: [number, number]
-}>()
+  markers: Marker[];
+  events: Event[];
+  zoom?: number;
+  center?: [number, number];
+}>();
 
-const selectedItem = ref<Marker | Event | null>(null)
-const selectedType = ref<'marker' | 'event' | null>(null)
-const isMounted = ref(false)
+// Reactive variables
+const selectedItem = ref<Marker | Event | null>(null);
+const selectedType = ref<'marker' | 'event' | null>(null);
+const isMounted = ref(false);
 
 onMounted(() => {
-  isMounted.value = true
-})
+  isMounted.value = true;
+});
 
-// Create marker icons
-const createMapIcon = (type: 'marker' | 'event', categoryOrType: string) => {
-  const iconSize: [number, number] = [40, 40]
-  const iconAnchor: [number, number] = [20, 40]
+// Types for Leaflet Icon
+type LeafletAnyIcon = L.Icon | L.DivIcon;
 
-  const icons = {
-    marker: 'https://cdn-icons-png.flaticon.com/512/616/616408.png',
-    event: 'https://cdn-icons-png.flaticon.com/512/564/564619.png',
+// Function to create map icons dynamically based on type (marker or event)
+const createMapIcon = async (
+  type: 'marker' | 'event',
+  key: string
+): Promise<L.Icon<L.IconOptions>> => {
+  const iconSize: [number, number] = [40, 40];
+  const iconAnchor: [number, number] = [20, 40];
+
+  let iconHtml: string;
+
+  // Check if it's a marker and we have the key in mapIcons
+  if (type === 'marker' && key in mapIcons) {
+    const vnode = h(mapIcons[key as keyof typeof mapIcons]);
+    iconHtml = await renderToString(vnode);
+  } else if (type === 'event') {
+    // For event types, handle based on the event type
+    switch (key) {
+      case 'Fire':
+        iconHtml = await renderToString(h(mapIcons.Fire));
+        break;
+      case 'Flooding':
+        iconHtml = await renderToString(h(mapIcons.Flooding));
+        break;
+      case 'Earthquake':
+        iconHtml = await renderToString(h(mapIcons.Earthquake));
+        break;
+      case 'Radiation':
+        iconHtml = await renderToString(h(mapIcons.Radiation));
+        break;
+      default:
+        iconHtml = `<img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" width="40" height="40" />`;
+    }
+  } else {
+    // Default case for other icons
+    iconHtml = `<img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" width="40" height="40" />`;
   }
 
-  const iconUrl = icons[type]
-
-  return L.icon({
-    iconUrl,
+  // Return the icon
+  const icon = new L.DivIcon({
+    html: iconHtml,
+    className: '',
     iconSize,
     iconAnchor,
     popupAnchor: [0, -40],
-    className: `${type}-icon`,
-  })
-}
+  }) as unknown as L.Icon<L.IconOptions>;
 
+  return icon;
+};
+
+// Reactive map icon storage for markers and events
+const markerIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
+const eventIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
+
+// Mount event and marker icons
+onMounted(async () => {
+  // Setup marker icons
+  for (const marker of props.markers) {
+    if (!markerIcons.value[marker.category]) {
+      markerIcons.value[marker.category] = await createMapIcon('marker', marker.category);
+    }
+  }
+
+  // Setup event icons based on event types
+  for (const event of props.events) {
+    if (!eventIcons.value[event.eventType]) {
+      eventIcons.value[event.eventType] = await createMapIcon('event', event.eventType);
+    }
+  }
+});
+
+// Method to show overlay for either marker or event
 const showOverlay = (item: Marker | Event, type: 'marker' | 'event') => {
-  selectedItem.value = item
-  selectedType.value = type
-}
+  selectedItem.value = item;
+  selectedType.value = type;
+};
 
+// Close overlay
 const closeOverlay = () => {
-  selectedItem.value = null
-  selectedType.value = null
-}
+  selectedItem.value = null;
+  selectedType.value = null;
+};
+
+// Only show event markers if icon is ready
+const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
 </script>
 
 <template>
@@ -85,24 +147,26 @@ const closeOverlay = () => {
         attribution="© OpenStreetMap contributors"
       />
 
-      <!-- Marker icons -->
+      <!-- Markers for each category -->
       <LMarker
         v-for="marker in props.markers"
         :key="'marker-' + marker.id"
         :lat-lng="[marker.latitude, marker.longitude]"
-        :icon="createMapIcon('marker', marker.category)"
+        :icon="markerIcons[marker.category]"
         @click="showOverlay(marker, 'marker')"
       />
 
-      <!-- Event icons -->
+      <!-- Event markers -->
       <LMarker
+        v-if="showEvents"
         v-for="event in props.events"
         :key="'event-' + event.eventId"
         :lat-lng="[event.latitude, event.longitude]"
-        :icon="createMapIcon('event', event.eventType)"
+        :icon="eventIcons[event.eventType]"
         @click="showOverlay(event, 'event')"
       />
-      <!-- Overlay shown when an item is selected -->
+
+      <!-- Overlay to show selected item details -->
       <div v-if="selectedItem" class="overlay" @click.self="closeOverlay">
         <div class="overlay-content">
           <template v-if="selectedType === 'marker'">
@@ -131,8 +195,9 @@ const closeOverlay = () => {
 
 <style scoped>
 .map-container {
-  width: 1000px;
-  height: 700px;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1/1;
   border-radius: 10px;
   overflow: hidden;
   position: relative;
