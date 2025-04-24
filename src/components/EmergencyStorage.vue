@@ -1,181 +1,179 @@
-<!-- src/components/BeredLager.vue -->
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
-import IconClock from './icons/IconClock.vue';
-// Placeholder for quantity icon; replace with actual icon component
-// import IconQuantity from './icons/IconQuantity.vue';
+import StorageItemModal from './StorageItemModal.vue';
+
+interface Batch {
+  id: number;
+  expirationDate: string;
+  amount: number;
+}
 
 interface Item {
   id: number;
   label: string;
-  expirationDate: string;
-  amount: number;
   unit: string;
+  batches: Batch[];
 }
 
-const users = ref<Item[]>([]);
-const products = ref<Item[]>([]);
+type Mode = 'view' | 'create';
 
-// Track which item's dropdown is open
-const activeDropdown = ref<number | null>(null);
+const foodItems = ref<Item[]>([]);
+const equipmentItems = ref<Item[]>([]);
+
+const selectedItem = ref<Item | null>(null);
+const modalMode = ref<Mode>('view');
+const currentList = ref<'users' | 'products'>('users');
+
+const openModal = (item: Item) => {
+  selectedItem.value = item;
+  modalMode.value = 'view';
+};
+const closeModal = () => {
+  selectedItem.value = null;
+};
+
+const openNewItemModal = (type: 'users' | 'products') => {
+  selectedItem.value = {
+    id: -1,
+    label: '',
+    unit: 'kg',
+    batches: []
+  };
+  modalMode.value = 'create';
+  currentList.value = type;
+};
+
+const handleDeleteItem = () => {
+  if (!selectedItem.value) return;
+  const list = currentList.value === 'users' ? foodItems : equipmentItems;
+  list.value = list.value.filter(i => i.id !== selectedItem.value!.id);
+  closeModal();
+};
+
+const handleUpdateItem = (updated: Item) => {
+  selectedItem.value = updated;
+};
+
+const handleSaveItem = (payload: Omit<Item, 'id'>) => {
+  const list = currentList.value === 'users' ? foodItems : equipmentItems;
+  const newId = Math.max(0, ...list.value.map(i => i.id)) + 1;
+  list.value.push({ id: newId, ...payload });
+  closeModal();
+};
+
+const getSoonestExpiry = (item: Item): string | null => {
+  if (item.batches.length === 0) return null;
+  return item.batches.reduce((earliest, b) =>
+    new Date(b.expirationDate) < new Date(earliest.expirationDate) ? b : earliest
+  ).expirationDate;
+};
+
+const isExpiringSoon = (dateStr: string): boolean => {
+  const today = new Date();
+  const expiry = new Date(dateStr);
+  const diff = (expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24);
+  return diff <= 7 && diff >= 0;
+};
+
+const getTotalAmount = (item: Item): number => {
+  return item.batches.reduce((sum, b) => sum + b.amount, 0);
+};
+
 
 onMounted(() => {
-  users.value = [
-    { id: 1, label: 'Bønner', expirationDate: '2025-12-01', amount: 10, unit: 'kg' },
-    { id: 2, label: 'Ris', expirationDate: '2024-06-15', amount: 5, unit: 'kg' },
-    { id: 3, label: 'Kylling', expirationDate: '2024-11-20', amount: 3, unit: 'kg' },
-    { id: 4, label: 'Fisk', expirationDate: '2025-05-10', amount: 2, unit: 'kg' },
-    { id: 5, label: 'Kjøtt', expirationDate: '2026-08-30', amount: 4, unit: 'kg' },
-    { id: 6, label: 'Grønnsaker', expirationDate: '2024-09-25', amount: 8, unit: 'kg' },
+  foodItems.value = [
+    {
+      id: 1, label: 'Bønner', unit: 'kg',
+      batches: [
+        { id: 1, expirationDate: '2025-04-27', amount: 10 },
+        { id: 2, expirationDate: '2024-04-28', amount: 3 }
+      ]
+    },
+    {
+      id: 2, label: 'Ris', unit: 'kg',
+      batches: [
+        { id: 1, expirationDate: '2024-06-15', amount: 5 }
+      ]
+    },
+    {
+      id: 3, label: 'Hermetiske tomater', unit: 'stk',
+      batches: [
+        { id: 1, expirationDate: '2024-12-01', amount: 6 },
+        { id: 2, expirationDate: '2025-01-10', amount: 4 }
+      ]
+    },
+    {
+      id: 4, label: 'Makrell i tomat', unit: 'stk',
+      batches: [
+        { id: 1, expirationDate: '2025-05-10', amount: 12 },
+        { id: 2, expirationDate: '2026-01-15', amount: 8 }
+      ]
+    }
   ];
 
-  products.value = [
-    { id: 8, label: 'Brannslukningsaparat', expirationDate: '2027-01-01', amount: 1, unit: 'stk' },
+  equipmentItems.value = [
+    {
+      id: 8, label: 'Brannslukningsapparat', unit: 'stk',
+      batches: [
+        { id: 1, expirationDate: '2027-01-01', amount: 1 }
+      ]
+    },
+    {
+      id: 9, label: 'Førstehjelpsskrin', unit: 'stk',
+      batches: [
+        { id: 1, expirationDate: '2026-08-12', amount: 1 }
+      ]
+    },
+    {
+      id: 10, label: 'Batterier AA', unit: 'stk',
+      batches: [
+        { id: 1, expirationDate: '2024-05-01', amount: 8 },
+        { id: 2, expirationDate: '2025-07-01', amount: 12 }
+      ]
+    }
   ];
 });
 
-// Generate a unique ID for new items
-const generateUniqueId = (items: Item[]): number => {
-  return items.length > 0 ? Math.max(...items.map(item => item.id)) + 1 : 1;
-};
-
-// Add a new item to the specified list
-const addItem = (type: 'users' | 'products') => {
-  const label = prompt('Enter item label:');
-  const expirationDate = prompt('Enter expiration date (YYYY-MM-DD):');
-  const amountInput = prompt('Enter amount:');
-
-  if (label && expirationDate && amountInput) {
-    const amount = parseInt(amountInput);
-    if (isNaN(amount) || amount < 0) {
-      alert('Amount must be a non-negative number');
-      return;
-    }
-
-    const newItem: Item = {
-      id: generateUniqueId(type === 'users' ? users.value : products.value),
-      label,
-      expirationDate,
-      amount,
-      unit: ''
-    };
-
-    if (type === 'users') {
-      users.value.push(newItem);
-    } else {
-      products.value.push(newItem);
-    }
-  }
-};
-
-// Toggle dropdown for a specific item
-const toggleDropdown = (id: number) => {
-  activeDropdown.value = activeDropdown.value === id ? null : id;
-};
-
-// Handle DELETE action
-const deleteItem = (id: number, type: 'users' | 'products') => {
-  if (type === 'users') {
-    users.value = users.value.filter(item => item.id !== id);
-  } else {
-    products.value = products.value.filter(item => item.id !== id);
-  }
-  activeDropdown.value = null;
-};
-
-// Handle EDIT action
-const editItem = (id: number, type: 'users' | 'products') => {
-  const newLabel = prompt('Enter new label:');
-  const newDate = prompt('Enter new expiration date (YYYY-MM-DD):');
-  const newAmount = prompt('Enter new amount:');
-  if (newLabel && newDate && newAmount) {
-    const amount = parseInt(newAmount);
-    if (isNaN(amount) || amount < 0) {
-      alert('Amount must be a non-negative number');
-      return;
-    }
-    if (type === 'users') {
-      const item = users.value.find(item => item.id === id);
-      if (item) {
-        item.label = newLabel;
-        item.expirationDate = newDate;
-        item.amount = amount;
-      }
-    } else {
-      const item = products.value.find(item => item.id === id);
-      if (item) {
-        item.label = newLabel;
-        item.expirationDate = newDate;
-        item.amount = amount;
-      }
-    }
-  }
-  activeDropdown.value = null;
-};
 </script>
 
 <template>
   <div class="container">
     <div class="column">
       <h1 class="section-title">Mat & Drikke</h1>
-      <button class="button" @click="addItem('users')">Legg til</button>
+      <button class="button" @click="openNewItemModal('users')">Legg til ny</button>
       <ul class="item-list">
-        <li v-for="item in users" :key="item.id" class="item">
-          <div class="item-title">{{ item.label }}</div>
-          <div class="item-info">
-            <div class="info-group">
-              <div class="info-content">
-                <IconClock class="icon" />
-                <span class="item-text">{{ item.expirationDate }}</span>
-              </div>
-            </div>
-            <div class="info-group">
-              <div class="info-content">
-                <span class="icon icon-quantity">📏</span>
-                <span class="item-text">{{ item.amount }} {{ item.unit }}</span>
-              </div>
-              <div class="dropdown">
-                <button class="dropdown-button" @click="toggleDropdown(item.id)">⋮</button>
-                <div v-if="activeDropdown === item.id" class="dropdown-menu">
-                  <button class="dropdown-item" @click="editItem(item.id, 'users')">Endre</button>
-                  <button class="dropdown-item" @click="deleteItem(item.id, 'users')">Slett</button>
-                </div>
-              </div>
-            </div>
+        <li v-for="item in foodItems" :key="item.id" class="item" @click="openModal(item)">
+          <div class="item-title">{{ item.label }} </div>
+          <div class="item-amount">{{ getTotalAmount(item) }} {{item.unit}}</div>
+          <div v-if="getSoonestExpiry(item) && isExpiringSoon(getSoonestExpiry(item)!)" class="expiry-alert">
+            Må byttes ut, utløpsdato: {{ getSoonestExpiry(item) }}
           </div>
         </li>
       </ul>
     </div>
     <div class="column">
       <h1 class="section-title">Utstyr</h1>
-      <button class="button" @click="addItem('products')">Legg til</button>
+      <button class="button" @click="openNewItemModal('products')">Legg til ny</button>
       <ul class="item-list">
-        <li v-for="item in products" :key="item.id" class="item">
+        <li v-for="item in equipmentItems" :key="item.id" class="item" @click="openModal(item)">
           <div class="item-title">{{ item.label }}</div>
-          <div class="item-info">
-            <div class="info-group">
-              <div class="info-content">
-                <IconClock class="icon" />
-                <span class="item-text">{{ item.expirationDate }}</span>
-              </div>
-            </div>
-            <div class="info-group">
-              <div class="info-content">
-                <span class="icon icon-quantity">📏</span>
-                <span class="item-text">{{ item.amount }} {{ item.unit }}</span>
-              </div>
-              <div class="dropdown">
-                <button class="dropdown-button" @click="toggleDropdown(item.id)">⋮</button>
-                <div v-if="activeDropdown === item.id" class="dropdown-menu">
-                  <button class="dropdown-item" @click="editItem(item.id, 'products')">Endre</button>
-                  <button class="dropdown-item" @click="deleteItem(item.id, 'products')">Slett</button>
-                </div>
-              </div>
-            </div>
+          <div class="item-amount">{{ getTotalAmount(item) }} {{item.unit}}</div>
+          <div v-if="getSoonestExpiry(item) && isExpiringSoon(getSoonestExpiry(item)!)" class="expiry-alert">
+            Må byttes ut, utløpsdato: {{ getSoonestExpiry(item) }}
           </div>
         </li>
       </ul>
     </div>
+
+    <StorageItemModal
+      :item="selectedItem"
+      :mode="modalMode"
+      @close="closeModal"
+      @delete-item="handleDeleteItem"
+      @save-item="handleSaveItem"
+      @update:item="handleUpdateItem"
+    />
+
   </div>
 </template>
 
@@ -221,6 +219,7 @@ const editItem = (id: number, type: 'users' | 'products') => {
   border-bottom: 1px solid var(--color-border, #ccc);
   color: var(--color-heading, #333);
   position: relative;
+  cursor: pointer;
 }
 
 .item-title {
@@ -230,81 +229,8 @@ const editItem = (id: number, type: 'users' | 'products') => {
   color: var(--color-heading, #333);
 }
 
-.item-info {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  font-size: 0.9rem;
-  color: var(--color-heading, #333);
-}
-
-.info-group {
-  display: grid;
-  grid-template-columns: 1fr auto; /* First column for icon+text, second for button */
-  width: 100%;
-  align-items: center;
-}
-
-.info-content {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem; /* Space between icon and text */
-}
-
-.icon {
-  width: 16px;
-  height: 16px;
-}
-
-.icon-quantity {
-  font-size: 16px;
-}
-
-.dropdown {
-  display: inline-flex;
-  align-items: center;
-}
-
-.dropdown-button {
-  background: var(--color-background, #fff);
-  border: 1px solid var(--color-border, #ccc);
-  font-size: 0.9rem;
-  cursor: pointer;
-  padding: 0.2rem 0.4rem;
-  color: var(--color-text, #333);
-  border-radius: 3px;
-  line-height: 1;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.dropdown-menu {
-  position: absolute;
-  right: 0;
-  top: 100%;
-  background-color: var(--color-background, #fff);
-  border: 1px solid var(--color-border, #ccc);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-  z-index: 10;
-  min-width: 100px;
-}
-
-.dropdown-item {
-  display: block;
-  width: 100%;
-  padding: 0.5rem 1rem;
-  background: none;
-  border: none;
-  text-align: left;
-  cursor: pointer;
-  font-size: 0.9rem;
-  color: var(--color-text, #333);
-}
-
-.dropdown-item:hover {
-  background-color: var(--color-background-soft, #f0f0f0);
+.expiry-alert {
+  color: red;
+  font-size: 0.8rem;
 }
 </style>

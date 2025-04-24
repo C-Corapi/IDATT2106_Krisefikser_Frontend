@@ -16,8 +16,8 @@ const router = createRouter({
       component: () => import('../views/AboutView.vue'),
     },
     {
-      path: '/beredskapslager',
-      name: 'beredskapslager',
+      path: '/storage',
+      name: 'storage',
       component: StorageView,
     },
 
