@@ -46,14 +46,14 @@ export const iconComponents = {
   // Lokasjoner
   HJEM: IconBase('🏠', 'rgb(255, 255, 255)'),
   SYKEHUS: IconBase('🏥', 'rgb(255, 255, 255)'),
-  MØTE_PUNKT: IconBase('📍', 'rgb(255, 255, 255)'),
+  MØTEPUNKT: IconBase('📍', 'rgb(255, 255, 255)'),
   BRANNSTASJON: IconBase('🚒', 'rgb(255, 255, 255)'),
 
   // Nye lokasjonsikoner
   TILFLUKSROM: IconBase('🏚️', 'rgb(255, 255, 255)'),
   HJERTESTARTER: IconBase('❤️', 'rgb(255, 255, 255)'),
-  BENSIN_STASJON: IconBase('⛽', 'rgb(255, 255, 255)'),
-  VANN_STASJON: IconBase('💧', 'rgb(255, 255, 255)'),
+  BENSINSTASJON: IconBase('⛽', 'rgb(255, 255, 255)'),
+  VANNSTASJON: IconBase('💧', 'rgb(255, 255, 255)'),
   MAT_STASJON: IconBase('🍞', 'rgb(255, 255, 255)'),
   INFORMASJON: IconBase('ℹ️', 'rgb(255, 255, 255)'),
   UTSTYRSSENTRAL: IconBase('🧰', 'rgb(255, 255, 255)'),

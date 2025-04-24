@@ -7,7 +7,7 @@ interface Marker {
   name: string;
   latitude: number;
   longitude: number;
-  category: 'HJEM' | 'SYKEHUS' | 'MØTE_PUNKT' | 'BRANNSTASJON';
+  category: 'HJEM' | 'SYKEHUS' | 'MØTEPUNKT' | 'BRANNSTASJON';
   description: string;
 }
 
@@ -29,7 +29,7 @@ const fetchMarkers = async (): Promise<Marker[]> => {
       resolve([
         { id: 1, name: 'Husstanden til Per', latitude: 63.43, longitude: 10.39, category: 'HJEM', description: 'Per og Pål' },
         { id: 2, name: 'Trondheim Hospital', latitude: 63.425, longitude: 10.395, category: 'SYKEHUS', description: 'Main medical facility' },
-        { id: 3, name: 'Meeting Point', latitude: 63.427, longitude: 10.385, category: 'MØTE_PUNKT', description: 'Emergency gathering location' },
+        { id: 3, name: 'Meeting Point', latitude: 63.427, longitude: 10.385, category: 'MØTEPUNKT', description: 'Emergency gathering location' },
         { id: 4, name: 'Trondheim Fire Station', latitude: 63.429, longitude: 10.38, category: 'BRANNSTASJON', description: 'Firefighting unit' }
       ]);
     }, 500);
@@ -59,13 +59,13 @@ const showEvents = ref(true);
 const markerCategoryFilters = ref({
   HJEM: true,
   SYKEHUS: true,
-  MØTE_PUNKT: true,
+  MØTEPUNKT: true,
   BRANNSTASJON: true,
   TILFLUKSROM: true,
   HJERTESTARTER: true,
-  BENSIN_STASJON: true,
-  MAT_STASJON: true,
-  VANN_STASJON: true,
+  BENSINSTASJON: true,
+  MATSTASJON: true,
+  VANNSTASJON: true,
   INFORMASJONSENTER: true,
   UTSTYRSSENTRAL: true,
 });
