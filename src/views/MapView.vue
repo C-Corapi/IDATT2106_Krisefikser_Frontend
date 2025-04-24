@@ -2,6 +2,10 @@
 import { ref, onMounted, computed } from 'vue';
 import TheMap from '../components/TheMap.vue';
 
+// MISSING ICONS: SHELTER, HJERTESTARTER, FUEL SUPPLY, WATER SUPPLY, FOOD SUPPLY, INFORMATION, UTSTYRSSENTRAL
+
+// FLOOD, RADIATION, EARTHQUAKE, FIRE
+
 interface Marker {
   id: number;
   name: string;
@@ -109,7 +113,7 @@ onMounted(async () => {
 <template>
   <div class="map-wrapper">
     <aside class="sidebar">
-      <h3>Filters</h3>
+      <h2>Filters</h2>
       <div v-for="(enabled, category) in markerCategoryFilters" :key="category" class="filter-item">
         <label class="toggle-label">
           <input type="checkbox" v-model="markerCategoryFilters[category]" class="toggle-input" />
@@ -118,7 +122,7 @@ onMounted(async () => {
         </label>
       </div>
 
-      <h3>Event Types</h3>
+      <h2>Event Types</h2>
       <div v-for="(enabled, type) in eventTypeFilters" :key="type" class="filter-item">
         <label class="toggle-label">
           <input type="checkbox" v-model="eventTypeFilters[type]" class="toggle-input" />
@@ -139,7 +143,11 @@ onMounted(async () => {
 <style scoped>
 .map-wrapper {
   display: grid;
-  grid-template-columns: 200px 0.7fr; /* Sidebar fixed, Map fills remaining */
+  grid-template-columns: 200px 0.95fr; /* Sidebar fixed, Map fills remaining */
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-top: 1rem;
 }
 
 .sidebar {
@@ -156,9 +164,10 @@ onMounted(async () => {
   position: relative;
 }
 
-h3 {
-  margin-bottom: 1rem;
-  font-size: 1.25rem;
+h2 {
+  margin-top: 1rem;
+  font-size: 1.5rem;
+  margin-bottom: 1reM;
 }
 
 .filter-item {
