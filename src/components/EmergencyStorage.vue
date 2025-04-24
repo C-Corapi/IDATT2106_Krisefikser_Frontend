@@ -30,7 +30,7 @@ onMounted(() => {
   ];
 
   products.value = [
-    { id: 8, label: 'Brannslukningsaparat', expirationDate: '2027-01-01', amount: 1 },
+    { id: 8, label: 'Brannslukningsaparat', expirationDate: '2027-01-01', amount: 1, unit: 'stk' },
   ];
 });
 
@@ -57,6 +57,7 @@ const addItem = (type: 'users' | 'products') => {
       label,
       expirationDate,
       amount,
+      unit: ''
     };
 
     if (type === 'users') {

@@ -5,7 +5,7 @@ import type { RegisterRequest } from '@/types/dto/RegisterRequest.ts'
 import type { AuthResponse } from '@/types/dto/AuthResponse.ts'
 import {errorHandler} from '@/api/errorHandler.ts'
 
-const authClient = axios.create({
+export const authClient = axios.create({
   baseURL: 'http://localhost:8080/auth',
   headers: { 'Content-Type': 'application/json' },
   withCredentials: true,
