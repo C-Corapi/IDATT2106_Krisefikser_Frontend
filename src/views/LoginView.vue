@@ -50,6 +50,7 @@
     try {
       await login(email.value, password.value);
       errorMessage.value = '';
+      router.push({ path: 'home' });
     } catch (error) {
       console.error('Login failed:', error);
       errorMessage.value = 'Invalid email or password';
@@ -164,6 +165,16 @@ label {
 }
 
 /* Added error message styling */
-
+.error-message {
+  color: #ff4d4d;
+  background-color: rgba(255, 77, 77, 0.1);
+  border: 1px solid #ff4d4d;
+  border-radius: 4px;
+  padding: 10px 15px;
+  margin: 10px 0;
+  width: 80%;
+  text-align: center;
+  font-weight: 500;
+}
 
 </style>

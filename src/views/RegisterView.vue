@@ -106,7 +106,7 @@ watch(repeatPassword, (newValue) => {
         isRepeatPasswordValid: isRepeatPasswordValid.value,
       });
 
-    if (!isFirstNameValid.value || !isLastNameValid || !isEmailValid.value || !isPasswordValid.value || !isRepeatPasswordValid.value) {
+    if (!isFirstNameValid.value || !isLastNameValid.value || !isEmailValid.value || !isPasswordValid.value || !isRepeatPasswordValid.value) {
       errorMessage.value = 'Please fill in all fields correctly.';
       return;
     }
@@ -119,6 +119,8 @@ watch(repeatPassword, (newValue) => {
     };
 
     await register(registerRequest);
+    errorMessage.value = '';
+    router.push({ path: 'home'});
 
   } catch (error) {
     console.error('Error during registration:', error);
