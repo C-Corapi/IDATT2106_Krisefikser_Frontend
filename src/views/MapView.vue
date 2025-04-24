@@ -2,7 +2,6 @@
 import { ref, onMounted, computed } from 'vue';
 import TheMap from '../components/TheMap.vue';
 
-// Dummy fetch for markers
 interface Marker {
   id: number;
   name: string;
@@ -12,48 +11,6 @@ interface Marker {
   description: string;
 }
 
-const fetchMarkers = async (): Promise<Marker[]> => {
-  return new Promise(resolve => {
-    setTimeout(() => {
-      resolve([
-        {
-          id: 1,
-          name: 'Husstanden til Per',
-          latitude: 59.91,
-          longitude: 10.75,
-          category: 'home',
-          description: 'Per og Pål'
-        },
-        {
-          id: 2,
-          name: 'City Hospital',
-          latitude: 60.39,
-          longitude: 5.32,
-          category: 'hospital',
-          description: 'Main medical facility'
-        },
-        {
-          id: 3,
-          name: 'Rendezvous Point',
-          latitude: 60.40,
-          longitude: 5.33,
-          category: 'meeting_point',
-          description: 'Emergency gathering location'
-        },
-        {
-          id: 4,
-          name: 'Bergen Fire Station',
-          latitude: 60.41,
-          longitude: 5.34,
-          category: 'firestation',
-          description: 'Firefighting unit'
-        }
-      ]);
-    }, 500);
-  });
-};
-
-// Dummy fetch for events
 interface Event {
   eventId: number;
   description: string;
@@ -66,38 +23,32 @@ interface Event {
   endTime: number;
 }
 
-const fetchEvents = async (): Promise<Event[]> => {
+const fetchMarkers = async (): Promise<Marker[]> => {
   return new Promise(resolve => {
     setTimeout(() => {
       resolve([
-        {
-          eventId: 101,
-          eventType: 'Radiation',
-          description: 'Nuclear spill event',
-          latitude: 59.92,
-          longitude: 10.76,
-          radius: 2,
-          crisisLevel: 3,
-          startTime: Date.now(),
-          endTime: Date.now() + 100000
-        },
-        {
-          eventId: 102,
-          eventType: 'Flooding',
-          description: 'Severe flooding in Bergen',
-          latitude: 60.4,
-          longitude: 5.3,
-          radius: 5,
-          crisisLevel: 2,
-          startTime: Date.now(),
-          endTime: Date.now() + 200000
-        }
+        { id: 1, name: 'Husstanden til Per', latitude: 63.43, longitude: 10.39, category: 'home', description: 'Per og Pål' },
+        { id: 2, name: 'Trondheim Hospital', latitude: 63.425, longitude: 10.395, category: 'hospital', description: 'Main medical facility' },
+        { id: 3, name: 'Meeting Point', latitude: 63.427, longitude: 10.385, category: 'meeting_point', description: 'Emergency gathering location' },
+        { id: 4, name: 'Trondheim Fire Station', latitude: 63.429, longitude: 10.38, category: 'firestation', description: 'Firefighting unit' }
       ]);
     }, 500);
   });
 };
 
-// State
+const fetchEvents = async (): Promise<Event[]> => {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      resolve([
+        { eventId: 101, eventType: 'Radiation', description: 'Nuclear spill event', latitude: 63.431, longitude: 10.391, radius: 2, crisisLevel: 3, startTime: Date.now(), endTime: Date.now() + 100000 },
+        { eventId: 102, eventType: 'Flooding', description: 'Severe flooding in Trondheim', latitude: 63.433, longitude: 10.393, radius: 5, crisisLevel: 2, startTime: Date.now(), endTime: Date.now() + 200000 },
+        { eventId: 103, eventType: 'Fire', description: 'Forest fire near Trondheim', latitude: 63.434, longitude: 10.388, radius: 3, crisisLevel: 4, startTime: Date.now(), endTime: Date.now() + 300000 },
+        { eventId: 104, eventType: 'Earthquake', description: 'Minor earthquake detected', latitude: 63.436, longitude: 10.386, radius: 1, crisisLevel: 1, startTime: Date.now(), endTime: Date.now() + 400000 }
+      ]);
+    }, 500);
+  });
+};
+
 const markers = ref<Marker[]>([]);
 const events = ref<Event[]>([]);
 const loading = ref(false);
@@ -105,8 +56,38 @@ const error = ref<string | null>(null);
 const showMarkers = ref(true);
 const showEvents = ref(true);
 
-const filteredMarkers = computed(() => (showMarkers.value ? markers.value : []));
-const filteredEvents = computed(() => (showEvents.value ? events.value : []));
+const markerCategoryFilters = ref({
+  home: true,
+  hospital: true,
+  meeting_point: true,
+  firestation: true
+});
+
+const eventTypeFilters = ref({
+  Flooding: true,
+  Fire: true,
+  Earthquake: true,
+  Radiation: true
+});
+
+const filteredMarkers = computed(() =>
+  showMarkers.value
+    ? markers.value.filter(marker => markerCategoryFilters.value[marker.category])
+    : []
+);
+
+const filteredEvents = computed(() =>
+  showEvents.value
+    ? events.value.filter(event => eventTypeFilters.value[event.eventType])
+    : []
+);
+
+const formatLabel = (label: string) => {
+  return label
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, char => char.toUpperCase());
+};
+
 
 onMounted(async () => {
   try {
@@ -117,8 +98,6 @@ onMounted(async () => {
     ]);
     markers.value = fetchedMarkers;
     events.value = fetchedEvents;
-    console.log('Markers:', markers.value);
-    console.log('Events:', events.value);
   } catch (err: any) {
     error.value = err.message;
   } finally {
@@ -129,52 +108,57 @@ onMounted(async () => {
 
 <template>
   <div class="map-wrapper">
-    <!-- Sidebar -->
-    <div class="sidebar">
-      <h3>Filter</h3>
-      <div class="filter-item">
+    <aside class="sidebar">
+      <h3>Filters</h3>
+      <div v-for="(enabled, category) in markerCategoryFilters" :key="category" class="filter-item">
         <label class="toggle-label">
-          <input type="checkbox" v-model="showMarkers" class="toggle-input" />
+          <input type="checkbox" v-model="markerCategoryFilters[category]" class="toggle-input" />
           <span class="toggle-slider"></span>
-          Show Markers
+          {{ formatLabel(category) }}
         </label>
       </div>
-      <div class="filter-item">
-        <label class="toggle-label">
-          <input type="checkbox" v-model="showEvents" class="toggle-input" />
-          <span class="toggle-slider"></span>
-          Show Events
-        </label>
-      </div>
-    </div>
 
-    <!-- Map -->
-    <div class="map-area">
+      <h3>Event Types</h3>
+      <div v-for="(enabled, type) in eventTypeFilters" :key="type" class="filter-item">
+        <label class="toggle-label">
+          <input type="checkbox" v-model="eventTypeFilters[type]" class="toggle-input" />
+          <span class="toggle-slider"></span>
+          {{ type }}
+        </label>
+      </div>
+    </aside>
+
+    <main class="map-area">
       <div v-if="loading" class="loading">Loading map...</div>
       <div v-else-if="error" class="error">{{ error }}</div>
       <TheMap v-else :markers="filteredMarkers" :events="filteredEvents" />
-    </div>
+    </main>
   </div>
 </template>
 
 <style scoped>
 .map-wrapper {
-  display: flex;
-  height: 100vh;
+  display: grid;
+  grid-template-columns: 200px 0.7fr; /* Sidebar fixed, Map fills remaining */
 }
 
 .sidebar {
-  padding: 1rem;
-  background: #f8f8f8;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  width: 200px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+}
+
+.map-area {
+  width: 100%;
+  height: 100%;
+  position: relative;
 }
 
 h3 {
-  margin: 0 0 1rem;
-  font-size: 1.2rem;
-  color: #333;
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
 }
 
 .filter-item {
@@ -186,7 +170,6 @@ h3 {
   align-items: center;
   gap: 0.5rem;
   font-size: 1rem;
-  color: #333;
   cursor: pointer;
 }
 
@@ -223,29 +206,20 @@ h3 {
   transform: translateX(20px);
 }
 
-.map-area {
-  flex: 1;
-  position: relative;
-}
-
-.loading {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 1.2rem;
-  color: #333;
-}
-
+.loading,
 .error {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  color: red;
+  font-size: 1.2rem;
   text-align: center;
+}
+
+.error {
+  color: red;
   padding: 20px;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 10px;
 }
 </style>

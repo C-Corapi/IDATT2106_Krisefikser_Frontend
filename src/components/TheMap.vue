@@ -138,10 +138,9 @@ const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
   <div class="map-container">
     <LMap
       v-if="isMounted"
-      :zoom="props.zoom || 5"
-      :center="props.center || [59.91, 10.75]"
-      style="height: 100%; width: 100%"
-    >
+      :zoom="props.zoom || 14"
+      :center="props.center || [63.43, 10.39]"
+      >
       <LTileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution="© OpenStreetMap contributors"
@@ -196,11 +195,10 @@ const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
 <style scoped>
 .map-container {
   width: 100%;
-  height: 100%;
-  aspect-ratio: 1/1;
+  height: 85%;
+  aspect-ratio: 16/9;
   border-radius: 10px;
   overflow: hidden;
-  position: relative;
 }
 
 .overlay {
