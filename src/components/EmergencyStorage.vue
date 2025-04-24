@@ -81,7 +81,7 @@ const getTotalAmount = (item: Item): number => {
 
 const checklistSections = [
   {
-    title: "Mat og Vann",
+    title: "Mat og Drikke",
     items: [
       "Rent drikkevann lagret på kanner eller flasker (20L per person).",
       "Mat som tåler lagring i romtemperatur (nok til 7 dager).",
@@ -100,22 +100,21 @@ const checklistSections = [
     ]
   },
   {
+    title: "Legemidler og Hygiene",
+    items: [
+      "Legemidler og førstehjelpsutstyr.",
+      "Jodtabletter (gjelder barn og voksne under 40 år, gravide og ammende).",
+      "Hygieneartikler som våtservietter, håndsprit, bleier, toalettpapir, bind og tamponger."
+    ]
+  },
+  {
     title: "Varme og Lys",
     items: [
       "Varme klær og pledd, dyner eller soveposer.",
       "Fyrstikker og stearinlys.",
       "Ved – hvis du har vedovn eller peis.",
       "Gass- eller parafinovn som er beregnet for innendørs bruk.",
-      "Avtale om overnatting.",
       "Lommelykter eller hodelykter som går på batterier, sveiv eller solceller."
-    ]
-  },
-  {
-    title: "Legemidler og Hygiene",
-    items: [
-      "Legemidler og førstehjelpsutstyr.",
-      "Jodtabletter (gjelder barn og voksne under 40 år, gravide og ammende).",
-      "Hygieneartikler som våtservietter, håndsprit, bleier, toalettpapir, bind og tamponger."
     ]
   }
 ];
