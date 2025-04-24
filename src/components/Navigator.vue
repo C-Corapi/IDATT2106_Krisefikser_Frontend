@@ -16,7 +16,7 @@ const isSignedIn = () => {
 
 <template>
   <header>
-    <img src="../assets/krisefikser.svg" alt="Logo" class="logo" />
+    <img src="../assets/logo.svg" alt="Logo" class="logo" />
     <nav class="home-container">
           <RouterLink to="/" class="nav-link">
             {{ home }}
