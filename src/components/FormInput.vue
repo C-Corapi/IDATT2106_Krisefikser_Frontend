@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import InputVisibility  from '@/components/InputVisibility.vue';
 
 const props = defineProps({
   modelValue: {
@@ -62,11 +63,17 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['update:modelValue']);
+const inputType = ref(props.type);
 
 const updateValue = (event: Event) => {
   const target = event.target as HTMLInputElement;
   const value = target.value;
   emit('update:modelValue', value);
+};
+
+const updateType = (newType: string) => {
+  console.log(newType)
+  inputType.value = newType;
 };
 
 const inputClasses = computed(() => {
@@ -90,10 +97,10 @@ const charCount = computed(() => {
       {{ label }}
       <span v-if="required" class="required">*</span>
     </label>
+    <div class="input-wrapper">
 
     <input
-      :id="id"
-      :type="type"
+      :type="inputType"
       :value="modelValue"
       :placeholder="placeholder"
       :required="required"
@@ -104,14 +111,21 @@ const charCount = computed(() => {
       @input="updateValue"
     />
 
+    <InputVisibility v-if="type === 'password'"
+    :type="inputType" @update:type="updateType"/>
+
+  </div>
+
+
     <div v-if="isValid !== null" class="validation-icon">
       <span v-if="isValid" class="valid-icon">✓</span>
       <span v-else class="invalid-icon">✗</span>
     </div>
+    </div>
+
 
 
     <small v-if="helpText" class="help-text">{{ helpText }}</small>
-  </div>
   <!-- Display password requirements -->
   <ul class="requirements">
       <li
@@ -125,6 +139,11 @@ const charCount = computed(() => {
 </template>
 
 <style scoped>
+
+.input-wrapper {
+  position: relative;
+  width: 100%;
+}
 
 .requirements {
   list-style: none;
@@ -144,6 +163,7 @@ const charCount = computed(() => {
 .requirements li.invalid {
   color: red;
 }
+
 .input-container {
   display: flex;
   flex-direction: column;
@@ -194,7 +214,7 @@ const charCount = computed(() => {
 
 .validation-icon {
   position: absolute;
-  right: 12px;
+  right: -18px;
   top: 42px;
   font-size: 16px;
   z-index: 2;
