@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import InputVisability from '@/components/InputVisability.vue';
+import InputVisibility  from '@/components/InputVisibility.vue';
 
 const props = defineProps({
   modelValue: {
@@ -111,7 +111,7 @@ const charCount = computed(() => {
       @input="updateValue"
     />
 
-    <InputVisability v-if="type === 'password'"
+    <InputVisibility v-if="type === 'password'"
     :type="inputType" @update:type="updateType"/>
 
   </div>

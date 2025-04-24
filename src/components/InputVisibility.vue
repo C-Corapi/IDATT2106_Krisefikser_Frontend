@@ -1,6 +1,6 @@
-<script setup land="ts">
+<script setup lang="ts">
 
-import { computed, ref} from 'vue';
+import { ref} from 'vue';
 import IconEye from '@/components/icons/IconEye.vue';
 import IconEyeSlash from '@/components/icons/IconEyeSlash.vue';
 
@@ -11,6 +11,7 @@ const props = defineProps({
   type: {
     type: String,
     default: 'password',
+    required: true,
   },
 });
 
