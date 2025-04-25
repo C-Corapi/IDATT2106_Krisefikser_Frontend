@@ -56,6 +56,12 @@ const router = createRouter({
 
       component: () => import('@/views/MapView.vue')
     },
+    {
+      path: '/privacy',
+      name: 'privacy',
+
+      component: () => import('@/views/PrivacyAgreementView.vue')
+    },
   ],
 })
 
