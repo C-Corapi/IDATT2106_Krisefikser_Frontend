@@ -18,8 +18,6 @@ interface Marker {
   latitude: number;
   longitude: number;
   category: MarkerCategory;
-  householdId?: number;
-  emergencyGroupId?: number;
 }
 
 interface Event {
@@ -154,7 +152,10 @@ onMounted(async () => {
 
     <main class="map-area">
       <div v-if="loading" class="loading">Loading map...</div>
-      <div v-else-if="error" class="error">{{ error }}</div>
+      <div v-else-if="error" class="error">
+        <p>{{ error }}</p>
+        <!-- The map is still rendered even if there's an error -->
+      </div>
       <TheMap v-else :markers="filteredMarkers" :events="filteredEvents" />
     </main>
   </div>

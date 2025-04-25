@@ -27,7 +27,7 @@ const IconBase = (emoji: string, background: string) =>
   );
 
 export const iconComponents = {
-  // Hendelser
+  // EVENTS
   BRANN: IconBase('🔥', 'rgb(209, 0, 0)'),
   OVERSVØMMELSE: IconBase('🌊', 'rgb(209, 0, 0)'),
   JORDSKJELV: IconBase('🌍', 'rgb(209, 0, 0)'),
@@ -43,18 +43,16 @@ export const iconComponents = {
   BROKOLLAPS: IconBase('🌉', 'rgb(209, 0, 0)'),
   SYKDOMSUTBRUDD: IconBase('🦠', 'rgb(209, 0, 0)'),
 
-  // Lokasjoner
+  // MARKERS
   HJEM: IconBase('🏠', 'rgb(255, 255, 255)'),
   SYKEHUS: IconBase('🏥', 'rgb(255, 255, 255)'),
   MØTEPUNKT: IconBase('📍', 'rgb(255, 255, 255)'),
   BRANNSTASJON: IconBase('🚒', 'rgb(255, 255, 255)'),
-
-  // Nye lokasjonsikoner
   TILFLUKSROM: IconBase('🏚️', 'rgb(255, 255, 255)'),
   HJERTESTARTER: IconBase('❤️', 'rgb(255, 255, 255)'),
-  BENSINSTASJON: IconBase('⛽', 'rgb(255, 255, 255)'),
+  DRIVSTOFF: IconBase('⛽', 'rgb(255, 255, 255)'),
   VANNSTASJON: IconBase('💧', 'rgb(255, 255, 255)'),
-  MAT_STASJON: IconBase('🍞', 'rgb(255, 255, 255)'),
+  MATSTASJON: IconBase('🍞', 'rgb(255, 255, 255)'),
   INFORMASJON: IconBase('ℹ️', 'rgb(255, 255, 255)'),
   UTSTYRSSENTRAL: IconBase('🧰', 'rgb(255, 255, 255)'),
 };

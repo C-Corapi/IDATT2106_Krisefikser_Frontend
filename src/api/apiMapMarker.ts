@@ -10,6 +10,13 @@ enum MarkerCategory {
   SYKEHUS = 'SYKEHUS',
   MØTEPUNKT = 'MØTEPUNKT',
   BRANNSTASJON = 'BRANNSTASJON',
+  TILFLUKTSROM = 'TILFLUKTSROM',
+  HJERTESTARTER = 'HJERTESTARTER',
+  DRIVSTOFF = 'DRIVSTOFF',
+  VANNSTASJON = 'VANNSTASJON',
+  MATSTASJON = 'MATSTASJON',
+  INFORMASJON = 'INFORMASJON',
+  UTSTYRSENTRAL = 'UTSTYRSENTRAL'
 }
 
 export interface Marker {
@@ -19,8 +26,6 @@ export interface Marker {
   latitude: number;
   longitude: number;
   category: MarkerCategory;
-  householdId?: number;
-  emergencyGroupId?: number;
 }
 
 // Get a marker by its ID
