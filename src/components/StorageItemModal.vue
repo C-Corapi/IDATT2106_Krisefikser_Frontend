@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import type { PropType } from 'vue';
-import { CircleX, Trash2, Pencil, Plus } from 'lucide-vue-next';
+import { CircleX, Trash2, Pencil, Save } from 'lucide-vue-next';
 
 interface Batch {
   id: number;
@@ -24,31 +24,35 @@ const props = defineProps({
 
 const emit = defineEmits(['close', 'delete-item', 'save-item', 'update:item']);
 
-const newBatch = ref<Batch>({ expirationDate: '', amount: 0 });
+const localLabel = ref('');
+watch(
+  () => props.item?.label,
+  (newVal) => {
+    if (newVal) localLabel.value = newVal;
+  },
+  { immediate: true }
+);
+
+const cancelEditBatch = () => {
+  editingBatchId.value = null;
+  editedAmount.value = null;
+};
+
+
+const newBatch = ref<Omit<Batch, 'id'>>({ expirationDate: '', amount: 0 });
 const validationMessage = ref('');
 const hasTriedToAdd = ref(false);
 const editingBatchId = ref<number | null>(null);
 const editedAmount = ref<number | null>(null);
 
-const isValidBatch = (batch: Batch) =>
+const isValidBatch = (batch: Omit<Batch, 'id'>) =>
   batch.expirationDate.trim() !== '' && batch.amount > 0;
 
 const getUpdatedItem = (batches: Batch[]) => ({
   ...props.item!,
+  label: localLabel.value,
   batches
 });
-
-const preparePayload = () => ({
-  label: props.item!.label,
-  unit: props.item!.unit,
-  batches: props.item!.batches.map(({ expirationDate, amount }) => ({ expirationDate, amount }))
-});
-
-const saveItem = () => {
-  if (!props.item) return;
-  emit('save-item', preparePayload());
-  emit('close');
-};
 
 const addBatch = () => {
   if (!props.item) return;
@@ -92,7 +96,6 @@ const saveEditedBatch = () => {
   editedAmount.value = null;
 };
 
-
 const deleteBatch = (id: number) => {
   if (!props.item) return;
   const updated = props.item.batches.filter(b => b.id !== id);
@@ -115,7 +118,7 @@ const deleteBatch = (id: number) => {
 
       <!-- CREATE MODE -->
       <div v-if="mode === 'create'">
-        <select v-model="item.label" class="input">
+        <select v-model="localLabel" class="input">
           <option
             v-for="item in availableItems"
             :key="item.label"
@@ -148,7 +151,7 @@ const deleteBatch = (id: number) => {
             </div>
 
             <button class="button" @click="addBatch">
-              <Plus :size="40" />
+              <Pencil :size="40" />
             </button>
           </div>
         </div>
@@ -161,15 +164,40 @@ const deleteBatch = (id: number) => {
           :key="batch.id"
           class="batch-display"
         >
-          <div>
-            Mengde: {{ batch.amount }} {{ props.item.unit }}
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <template v-if="editingBatchId === batch.id">
+              <input
+                type="number"
+                v-model.number="editedAmount"
+                min="0"
+                class="input"
+                style="width: 5rem;"
+              />
+            </template>
+            <template v-else>
+              Mengde: {{ batch.amount }} {{ props.item.unit }}
+            </template>
+
+            <span>Utløper: {{ batch.expirationDate }}</span>
           </div>
+
           <div>
-            Utløper: {{ batch.expirationDate }}
+            <template v-if="editingBatchId === batch.id">
+              <button class="button" @click="saveEditedBatch" title="Lagre">
+                <Save :size="24" />
+              </button>
+              <button class="button" @click="cancelEditBatch" title="Avbryt">
+                <CircleX :size="24" />
+              </button>
+            </template>
+
+            <template v-else>
+              <button class="button" @click="editBatch(batch)">
+                <Pencil :size="40" />
+              </button>
+            </template>
           </div>
-          <button class="button" @click="editBatch()">
-            <Pencil :size="40" />
-          </button>
+
           <button class="button" @click="deleteBatch(batch.id)">
             <Trash2 :size="40" />
           </button>
@@ -198,7 +226,7 @@ const deleteBatch = (id: number) => {
             </div>
 
             <button class="button" @click="addBatch">
-              <Plus :size="40" />
+              <Pencil :size="40" />
             </button>
           </div>
 
@@ -281,7 +309,7 @@ const deleteBatch = (id: number) => {
 }
 
 .button:hover {
- color: var(--color-border-hover);
+  color: var(--color-border-hover);
 }
 
 .validation-message {
