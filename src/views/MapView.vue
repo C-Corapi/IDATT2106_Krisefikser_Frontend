@@ -1,14 +1,25 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import TheMap from '../components/TheMap.vue';
+import { getAllMarkers } from '../api/apiMapMarker';
+
+/**
+ * This component is responsible for displaying a map with markers and events.
+ *
+ * See defined icons in @link src/composables/useMapIcons.ts
+ * See defined enums in @link src/api/apiMapMarker.ts
+ */
+type MarkerCategory = 'HJEM' | 'SYKEHUS' | 'MØTEPUNKT' | 'BRANNSTASJON';
 
 interface Marker {
   id: number;
   name: string;
+  description: string;
   latitude: number;
   longitude: number;
-  category: 'HJEM' | 'SYKEHUS' | 'MØTEPUNKT' | 'BRANNSTASJON';
-  description: string;
+  category: MarkerCategory;
+  householdId?: number;
+  emergencyGroupId?: number;
 }
 
 interface Event {
@@ -22,7 +33,7 @@ interface Event {
   startTime: number;
   endTime: number;
 }
-
+/** TEST DATA
 const fetchMarkers = async (): Promise<Marker[]> => {
   return new Promise(resolve => {
     setTimeout(() => {
@@ -35,6 +46,7 @@ const fetchMarkers = async (): Promise<Marker[]> => {
     }, 500);
   });
 };
+ */
 
 const fetchEvents = async (): Promise<Event[]> => {
   return new Promise(resolve => {
@@ -76,7 +88,7 @@ const eventTypeFilters = ref({
 });
 
 const filteredMarkers = computed(() =>
-  markers.value.filter(marker => markerCategoryFilters.value[marker.category])
+  markers.value.filter(marker => Object.keys(markerCategoryFilters.value).includes(marker.category))
 );
 
 const filteredEvents = computed(() =>
@@ -95,7 +107,7 @@ onMounted(async () => {
   try {
     loading.value = true;
     const [fetchedMarkers, fetchedEvents] = await Promise.all([
-      fetchMarkers(),
+      getAllMarkers(),
       fetchEvents()
     ]);
     markers.value = fetchedMarkers;
