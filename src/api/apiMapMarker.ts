@@ -1,24 +1,23 @@
 import axios from 'axios';
 import type { AxiosResponse } from 'axios';
+// USE THIS apiClient.post() for protected endpoints import { apiClient } from '@/api/apiClient.ts';
 
 // ----------------MARKER API----------------
 const BASE_URL = 'http://localhost:8080/marker';
 
 // Interface to represent the structure of a marker
-enum MarkerCategory {
-  HJEM = 'HJEM',
-  MØTESTED = 'MØTESTED',
-  SYKEHUS = 'SYKEHUS',
-  TILFLUKTSROM = 'TILFLUKTSROM',
-  BRANNSTASJON = 'BRANNSTASJON',
-  HJERTESTARTER = 'HJERTESTARTER',
-  DRIVSTOFF = 'DRIVSTOFF',
-  VANNSTASJON = 'VANNFYLLING',
-  MATSTASJON = 'MAT',
-  INFORMASJON = 'INFORMASJON',
-  UTSTYRSENTRAL = 'UTSTYRSENTRAL'
-}
-
+export type MarkerCategory =
+  | "HJEM"
+  | "MØTESTED"
+  | "SYKEHUS"
+  | "TILFLUKSROM"
+  | "BRANNSTASJON"
+  | "HJERTESTARTER"
+  | "DRIVSTOFF"
+  | "VANNSTASJON"
+  | "MATSTASJON"
+  | "INFORMASJON"
+  | "UTSTYRSSENTRAL";
 export interface Marker {
   id: number;
   name: string;
@@ -98,6 +97,3 @@ export const addMarker = async (markerDto: Marker): Promise<string> => {
   }
 };
 // ----------------END OF MARKER API----------------
-
-
-

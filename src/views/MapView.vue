@@ -2,14 +2,7 @@
 import { ref, onMounted, computed } from 'vue';
 import TheMap from '../components/TheMap.vue';
 import { getAllMarkers } from '../api/apiMapMarker';
-
-/**
- * This component is responsible for displaying a map with markers and events.
- *
- * See defined icons in @link src/composables/useMapIcons.ts
- * See defined enums in @link src/api/apiMapMarker.ts
- */
-type MarkerCategory = 'HJEM' | 'SYKEHUS' | 'MØTEPUNKT' | 'BRANNSTASJON';
+import type { MarkerCategory } from '../api/apiMapMarker';
 
 interface Marker {
   id: number;
@@ -31,21 +24,8 @@ interface Event {
   startTime: number;
   endTime: number;
 }
-/** TEST DATA
-const fetchMarkers = async (): Promise<Marker[]> => {
-  return new Promise(resolve => {
-    setTimeout(() => {
-      resolve([
-        { id: 1, name: 'Husstanden til Per', latitude: 63.43, longitude: 10.39, category: 'HJEM', description: 'Per og Pål' },
-        { id: 2, name: 'Trondheim Hospital', latitude: 63.425, longitude: 10.395, category: 'SYKEHUS', description: 'Main medical facility' },
-        { id: 3, name: 'Meeting Point', latitude: 63.427, longitude: 10.385, category: 'MØTEPUNKT', description: 'Emergency gathering location' },
-        { id: 4, name: 'Trondheim Fire Station', latitude: 63.429, longitude: 10.38, category: 'BRANNSTASJON', description: 'Firefighting unit' }
-      ]);
-    }, 500);
-  });
-};
- */
 
+// Sample event fetching logic
 const fetchEvents = async (): Promise<Event[]> => {
   return new Promise(resolve => {
     setTimeout(() => {
@@ -70,12 +50,20 @@ const menuSelection = ref({
   events: true,   // Controls visibility of event filters
 });
 
-// Filter categories and event types
-const markerCategoryFilters = ref({
+// Filter categories and event types (now as strings)
+const markerCategoryFilters = ref<Record<string, boolean>>({
   HJEM: true,
+  MØTESTED: true,
   SYKEHUS: true,
-  MØTEPUNKT: true,
+  TILFLUKTSROM: true,
   BRANNSTASJON: true,
+  HJERTESTARTER: true,
+  DRIVSTOFF: true,
+  VANNSTASJON: true,
+  MAT: true,
+  INFORMASJON: true,
+  UTSTYRSENTRAL: true,
+  POLITISTASJON: true,
 });
 
 const eventTypeFilters = ref({
@@ -86,7 +74,7 @@ const eventTypeFilters = ref({
 });
 
 const filteredMarkers = computed(() =>
-  markers.value.filter(marker => Object.keys(markerCategoryFilters.value).includes(marker.category))
+  markers.value.filter(marker => markerCategoryFilters.value[marker.category])
 );
 
 const filteredEvents = computed(() =>
@@ -95,21 +83,22 @@ const filteredEvents = computed(() =>
 
 const formatLabel = (label: string) => {
   return label
-    .toLowerCase() // Convert the whole label to lowercase
-    .replace(/_/g, ' ') // Replace underscores with spaces
-    .replace(/^\w/, char => char.toUpperCase()) // Capitalize the first letter of the first word only
-    .replace(/\s\w/g, match => match.toUpperCase()); // Capitalize the first letter after every space
+    .toLowerCase()
+    .replace(/_/g, ' ')
+    .replace(/^\w/, char => char.toUpperCase())
+    .replace(/\s\w/g, match => match.toUpperCase());
 };
 
 onMounted(async () => {
   try {
     loading.value = true;
     const [fetchedMarkers, fetchedEvents] = await Promise.all([
-      getAllMarkers(),
-      fetchEvents()
+      getAllMarkers(),  // Fetch markers from the backend
+      fetchEvents()     // Fetch events using the mock function
     ]);
-    markers.value = fetchedMarkers;
-    events.value = fetchedEvents;
+
+    markers.value = fetchedMarkers;  // Assign markers from API to the ref
+    events.value = fetchedEvents;    // Assign fetched events to ref
   } catch (err: any) {
     error.value = err.message;
   } finally {
