@@ -1,105 +1,103 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
-import type { PropType } from 'vue';
+import { computed, onMounted, ref } from 'vue'
 import { CircleX, Trash2, Pencil, Save } from 'lucide-vue-next';
+import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';
+import type { Item } from '@/types/Item.ts'
+import type { NewItem } from '@/types/dto/NewItem.ts'
+import type { ItemType } from '@/types/ItemType.ts'
+import { addItem, deleteItem, getAllItemsOfType, getAllItemTypes } from '@/api/storage.ts'
 
-interface Batch {
-  id: number;
-  expirationDate: string;
-  amount: number;
-}
+const items = ref<Item[]>([{
+  id: 1,
+  expirationDate: new Date(),
+  amount: 4,
+}])
+const itemTypes = ref<ItemType[]>([{name: 'Bønner', unit: 'kg'}])
 
-interface Item {
-  id: number;
-  label: string;
-  unit: string;
-  batches: Batch[];
-}
+type ViewProps = {
+  mode: 'view';
+  item: ItemThumbnail;
+};
 
-const props = defineProps({
-  item: Object as PropType<Item | null>,
-  mode: String as PropType<'view' | 'create'>,
-  availableItems: Array as PropType<{ label: string; unit: string }[]>
-});
+type CreateProps = {
+  mode: 'create';
+  item: NewItem;
+};
 
-const emit = defineEmits(['close', 'delete-item', 'save-item', 'update:item']);
+const props = defineProps<ViewProps | CreateProps>();
+
+onMounted( async () => {
+  if (props.item?.type && props.mode === 'view') {
+    items.value = await getAllItemsOfType(props.item.type);
+  }
+  if (props.mode === 'create') {
+    itemTypes.value = await getAllItemTypes();
+  }
+  if (props.mode === 'view') {
+    localLabel.value = props.item?.type;
+  }
+})
+
+const emit = defineEmits(['close', 'delete-item', 'update:item']);
 
 const localLabel = ref('');
-watch(
-  () => props.item?.label,
-  (newVal) => {
-    if (newVal) localLabel.value = newVal;
-  },
-  { immediate: true }
-);
 
 const cancelEditBatch = () => {
   editingBatchId.value = null;
   editedAmount.value = null;
 };
 
-
-const newBatch = ref<Omit<Batch, 'id'>>({ expirationDate: '', amount: 0 });
+const newItem = ref<NewItem>({ expirationDate: '', amount: 0, type: props.item?.type ?? ''});
 const validationMessage = ref('');
 const hasTriedToAdd = ref(false);
 const editingBatchId = ref<number | null>(null);
 const editedAmount = ref<number | null>(null);
-
-const isValidBatch = (batch: Omit<Batch, 'id'>) =>
-  batch.expirationDate.trim() !== '' && batch.amount > 0;
-
-const getUpdatedItem = (batches: Batch[]) => ({
-  ...props.item!,
-  label: localLabel.value,
-  batches
+const currentType = computed(() => {
+  return itemTypes.value.find((item) => item.name === localLabel.value);
 });
 
-const addBatch = () => {
+const isValidItem = (item: NewItem) =>
+  item.expirationDate.trim() !== '' && item.amount > 0;
+
+const handleAddItem = async () => {
   if (!props.item) return;
+  if (!newItem.value) return;
   hasTriedToAdd.value = true;
 
-  if (!isValidBatch(newBatch.value)) {
+  if (!isValidItem(newItem.value)) {
     validationMessage.value = 'Fyll ut både utløpsdato og gyldig mengde.';
     return;
   }
 
+  await addItem(newItem.value);
   validationMessage.value = '';
-  const batches = [...props.item.batches];
-  const existing = batches.find(b => b.expirationDate === newBatch.value.expirationDate);
 
-  if (existing) {
-    existing.amount += newBatch.value.amount;
-  } else {
-    const newId = Math.max(0, ...batches.map(b => b.id)) + 1;
-    batches.push({ id: newId, ...newBatch.value });
-  }
-
-  emit('update:item', getUpdatedItem(batches));
-  newBatch.value = { expirationDate: '', amount: 0 };
+  emit('update:item');
+  newItem.value = { expirationDate: '', amount: 0, type: props.item.type };
   hasTriedToAdd.value = false;
 };
 
-const editBatch = (batch: Batch) => {
-  editingBatchId.value = batch.id;
-  editedAmount.value = batch.amount;
+const editItem = (item: Item) => {
+  editingBatchId.value = item.id;
+  editedAmount.value = item.amount;
 };
 
 const saveEditedBatch = () => {
   if (!props.item || editingBatchId.value === null || editedAmount.value === null) return;
 
-  const batches = props.item.batches.map((b) =>
-    b.id === editingBatchId.value ? { ...b, amount: editedAmount.value! } : b
-  );
+  // update items list
+  // update item endpoint
 
-  emit('update:item', getUpdatedItem(batches));
+  emit('update:item');
   editingBatchId.value = null;
   editedAmount.value = null;
 };
 
-const deleteBatch = (id: number) => {
+const handleDeleteItem = async (id: number) => {
   if (!props.item) return;
-  const updated = props.item.batches.filter(b => b.id !== id);
-  emit('update:item', getUpdatedItem(updated));
+  await deleteItem(id);
+  delete items.value[id];
+  emit('update:item');
 };
 </script>
 
@@ -113,18 +111,18 @@ const deleteBatch = (id: number) => {
       </div>
 
       <h2 class="modal-title">
-        {{ mode === 'create' ? 'Nytt element' : props.item.label }}
+        {{ mode === 'create' ? 'Nytt element' : props.item.type }}
       </h2>
 
       <!-- CREATE MODE -->
       <div v-if="mode === 'create'">
         <select v-model="localLabel" class="input">
           <option
-            v-for="item in availableItems"
-            :key="item.label"
-            :value="item.label"
+            v-for="item in itemTypes"
+            :key="item.name"
+            :value="item.name"
           >
-            Element: {{ item.label }}
+            {{ item.name }}
           </option>
         </select>
 
@@ -133,24 +131,24 @@ const deleteBatch = (id: number) => {
             <div class="input-wrapper">
               <label for="amount">Mengde</label>
               <input
-                v-model.number="newBatch.amount"
+                v-model.number="newItem.amount"
                 type="number"
                 min="0"
                 class="input"
               />
-              <span>{{ props.item.unit }}</span>
+              <span>{{ currentType?.unit ?? '' }}</span>
             </div>
 
             <div class="input-wrapper">
               <label for="date">Utløpsdato</label>
               <input
-                v-model="newBatch.expirationDate"
+                v-model="newItem.expirationDate"
                 type="date"
                 class="input"
               />
             </div>
 
-            <button class="button" @click="addBatch">
+            <button class="button" @click="handleAddItem">
               <Save :size="40" />
             </button>
           </div>
@@ -160,7 +158,7 @@ const deleteBatch = (id: number) => {
       <!-- VIEW MODE -->
       <div v-if="mode === 'view'">
         <div
-          v-for="batch in props.item.batches"
+          v-for="batch in items"
           :key="batch.id"
           class="batch-display"
         >
@@ -178,7 +176,7 @@ const deleteBatch = (id: number) => {
               Mengde: {{ batch.amount }} {{ props.item.unit }}
             </template>
 
-            <span>Utløper: {{ batch.expirationDate }}</span>
+            <span>Utløper: {{ `${batch.expirationDate.getDay()}/${batch.expirationDate.getMonth()}/${batch.expirationDate.getFullYear()}`}}</span>
           </div>
 
           <div>
@@ -192,13 +190,13 @@ const deleteBatch = (id: number) => {
             </template>
 
             <template v-else>
-              <button class="button" @click="editBatch(batch)">
+              <button class="button" @click="editItem(batch)">
                 <Pencil :size="40" />
               </button>
             </template>
           </div>
 
-          <button class="button" @click="deleteBatch(batch.id)">
+          <button class="button" @click="handleDeleteItem(batch.id)">
             <Trash2 :size="40" />
           </button>
         </div>
@@ -208,7 +206,7 @@ const deleteBatch = (id: number) => {
             <div class="input-wrapper">
               <label for="amount">Mengde: </label>
               <input
-                v-model.number="newBatch.amount"
+                v-model.number="newItem.amount"
                 type="number"
                 min="0"
                 class="input"
@@ -219,13 +217,13 @@ const deleteBatch = (id: number) => {
             <div class="input-wrapper">
               <label for="date">Utløper: </label>
               <input
-                v-model="newBatch.expirationDate"
+                v-model="newItem.expirationDate"
                 type="date"
                 class="input"
               />
             </div>
 
-            <button class="button" @click="addBatch">
+            <button class="button" @click="handleAddItem">
               <Save :size="40" />
             </button>
           </div>

@@ -1,83 +1,58 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import StorageItemModal from './StorageItemModal.vue';
-
-interface Batch {
-  id: number;
-  expirationDate: string;
-  amount: number;
-}
-
-interface Item {
-  id: number;
-  label: string;
-  unit: string;
-  batches: Batch[];
-}
+import { ItemCategory } from '@/types/ItemCategory.ts'
+import type { ItemThumbnail } from '@/types/ItemThumbnail.ts'
+import type { NewItem } from '@/types/dto/NewItem.ts'
+import { deleteAllItemsOfType, getAllItemsByType } from '@/api/storage.ts'
 
 type Mode = 'view' | 'create';
 
-const foodItems = ref<Item[]>([]);
-const equipmentItems = ref<Item[]>([]);
-
-const selectedItem = ref<Item | null>(null);
+const categoryMap = ref<Map<ItemCategory, ItemThumbnail[]>>(new Map())
+const selectedItem = ref<ItemThumbnail | null | NewItem>(null);
 const modalMode = ref<Mode>('view');
-const currentList = ref<'users' | 'products'>('users');
 
-const openModal = (item: Item) => {
+const openModal = (item: ItemThumbnail) => {
   selectedItem.value = item;
   modalMode.value = 'view';
 };
+
 const closeModal = () => {
   selectedItem.value = null;
 };
 
-const openNewItemModal = (type: 'users' | 'products') => {
+const openNewItemModal = () => {
   selectedItem.value = {
-    id: -1,
-    label: '',
-    unit: 'kg',
-    batches: []
-  };
+    type: '',
+    amount: 0,
+    expirationDate: '',
+  }
   modalMode.value = 'create';
-  currentList.value = type;
 };
 
-const handleDeleteItem = () => {
-  if (!selectedItem.value) return;
-  const list = currentList.value === 'users' ? foodItems : equipmentItems;
-  list.value = list.value.filter(i => i.id !== selectedItem.value!.id);
+const handleDeleteItem = async () => {
+  if (selectedItem.value) {
+    await deleteAllItemsOfType(selectedItem.value.type);
+  }
   closeModal();
 };
 
-const handleUpdateItem = (updated: Item) => {
+const handleUpdateItem = async (updated: ItemThumbnail) => {
+  categoryMap.value = groupItemsByCategory(await getAllItemsByType())
   selectedItem.value = updated;
 };
 
-const handleSaveItem = (payload: Omit<Item, 'id'>) => {
-  const list = currentList.value === 'users' ? foodItems : equipmentItems;
-  const newId = Math.max(0, ...list.value.map(i => i.id)) + 1;
-  list.value.push({ id: newId, ...payload });
-  closeModal();
-};
+function groupItemsByCategory(items: ItemThumbnail[]): Map<ItemCategory, ItemThumbnail[]> {
+  const categoryMap = new Map<ItemCategory, ItemThumbnail[]>();
 
-const getSoonestExpiry = (item: Item): string | null => {
-  if (item.batches.length === 0) return null;
-  return item.batches.reduce((earliest, b) =>
-    new Date(b.expirationDate) < new Date(earliest.expirationDate) ? b : earliest
-  ).expirationDate;
-};
+  for (const item of items) {
+    const categoryItems = categoryMap.get(item.category) ?? [];
+    categoryItems.push(item);
+    categoryMap.set(item.category, categoryItems);
+  }
 
-const isExpiringSoon = (dateStr: string): boolean => {
-  const today = new Date();
-  const expiry = new Date(dateStr);
-  const diff = (expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24);
-  return diff <= 7 && diff >= 0;
-};
-
-const getTotalAmount = (item: Item): number => {
-  return item.batches.reduce((sum, b) => sum + b.amount, 0);
-};
+  return categoryMap;
+}
 
 const checklistSections = [
   {
@@ -120,57 +95,33 @@ const checklistSections = [
 ];
 
 onMounted(() => {
-  foodItems.value = [
+  const items: ItemThumbnail[] = [
     {
-      id: 1, label: 'Bønner', unit: 'kg',
-      batches: [
-        { id: 1, expirationDate: '2025-04-27', amount: 10 },
-        { id: 2, expirationDate: '2024-04-28', amount: 3 }
-      ]
+      type: 'Eplejuice',
+      amount: 2,
+      unit: 'liter',
+      category: ItemCategory.MAT_OG_DRIKKE,
     },
     {
-      id: 2, label: 'Ris', unit: 'kg',
-      batches: [
-        { id: 1, expirationDate: '2024-06-15', amount: 5 }
-      ]
+      type: 'Brød',
+      amount: 1,
+      unit: 'stk',
+      category: ItemCategory.MAT_OG_DRIKKE,
     },
     {
-      id: 3, label: 'Hermetiske tomater', unit: 'stk',
-      batches: [
-        { id: 1, expirationDate: '2024-12-01', amount: 6 },
-        { id: 2, expirationDate: '2025-01-10', amount: 4 }
-      ]
+      type: 'Kokeapparat',
+      amount: 1,
+      unit: 'stk',
+      category: ItemCategory.UTSTYR,
     },
     {
-      id: 4, label: 'Makrell i tomat', unit: 'stk',
-      batches: [
-        { id: 1, expirationDate: '2025-05-10', amount: 12 },
-        { id: 2, expirationDate: '2026-01-15', amount: 8 }
-      ]
-    }
+      type: 'Vannflaske',
+      amount: 3,
+      unit: 'stk',
+      category: ItemCategory.UTSTYR,
+    },
   ];
-
-  equipmentItems.value = [
-    {
-      id: 8, label: 'Brannslukningsapparat', unit: 'stk',
-      batches: [
-        { id: 1, expirationDate: '2027-01-01', amount: 1 }
-      ]
-    },
-    {
-      id: 9, label: 'Førstehjelpsskrin', unit: 'stk',
-      batches: [
-        { id: 1, expirationDate: '2026-08-12', amount: 1 }
-      ]
-    },
-    {
-      id: 10, label: 'Batterier AA', unit: 'stk',
-      batches: [
-        { id: 1, expirationDate: '2024-05-01', amount: 8 },
-        { id: 2, expirationDate: '2025-07-01', amount: 12 }
-      ]
-    }
-  ];
+  categoryMap.value = groupItemsByCategory(items);
 });
 
 </script>
@@ -179,27 +130,21 @@ onMounted(() => {
   <div class="container">
     <div class="column">
       <h1 class="section-title">Mat & Drikke</h1>
-      <button class="button" @click="openNewItemModal('users')">Legg til ny</button>
+      <button class="button" @click="openNewItemModal()">Legg til ny</button>
       <ul class="item-list">
-        <li v-for="item in foodItems" :key="item.id" class="item" @click="openModal(item)">
-          <div class="item-title">{{ item.label }} </div>
-          <div class="item-amount">{{ getTotalAmount(item) }} {{item.unit}}</div>
-          <div v-if="getSoonestExpiry(item) && isExpiringSoon(getSoonestExpiry(item)!)" class="expiry-alert">
-            Må byttes ut, utløpsdato: {{ getSoonestExpiry(item) }}
-          </div>
+        <li v-for="item in categoryMap.get(ItemCategory.MAT_OG_DRIKKE)" class="item" @click="openModal(item)">
+          <div class="item-title">{{ item.type }} </div>
+          <div class="item-amount">{{ item.amount }} {{item.unit}}</div>
         </li>
       </ul>
     </div>
     <div class="column">
       <h1 class="section-title">Utstyr</h1>
-      <button class="button" @click="openNewItemModal('products')">Legg til ny</button>
+      <button class="button" @click="openNewItemModal()">Legg til ny</button>
       <ul class="item-list">
-        <li v-for="item in equipmentItems" :key="item.id" class="item" @click="openModal(item)">
-          <div class="item-title">{{ item.label }}</div>
-          <div class="item-amount">{{ getTotalAmount(item) }} {{item.unit}}</div>
-          <div v-if="getSoonestExpiry(item) && isExpiringSoon(getSoonestExpiry(item)!)" class="expiry-alert">
-            Må byttes ut, utløpsdato: {{ getSoonestExpiry(item) }}
-          </div>
+        <li v-for="item in categoryMap.get(ItemCategory.UTSTYR)" class="item" @click="openModal(item)">
+          <div class="item-title">{{ item.type }}</div>
+          <div class="item-amount">{{ item.amount }} {{item.unit}}</div>
         </li>
       </ul>
     </div>
@@ -223,7 +168,6 @@ onMounted(() => {
       :mode="modalMode"
       @close="closeModal"
       @delete-item="handleDeleteItem"
-      @save-item="handleSaveItem"
       @update:item="handleUpdateItem"
     />
 
