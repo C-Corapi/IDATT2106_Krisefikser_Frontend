@@ -8,7 +8,6 @@ import InformationCard from '@/components/InformationCard.vue'
   <main>
     <div class="intro">
       <h1>Din profil</h1>
-      <h3>Lær om beredskap</h3>
     </div>
     <div class="cards-wrapper">
       <InformationCard
@@ -17,9 +16,9 @@ import InformationCard from '@/components/InformationCard.vue'
         link="/preparedness"
       />
       <InformationCard
-        title="Husstand og beredskapsgrupper"
+        title="Husstand og grupper"
         description="Opprett eller bli med i husstand eller beredskapsgruppe"
-        link="/household-groups"
+        link="/house-groups"
       />
       <InformationCard
         title="Rediger din profil"
@@ -31,6 +30,7 @@ import InformationCard from '@/components/InformationCard.vue'
         title="Logg ut"
         description="Logg ut av denne brukeren. Du vil bli sendt til hjem-siden"
         link="/"
+        :danger=true
       />
     </div>
   </main>

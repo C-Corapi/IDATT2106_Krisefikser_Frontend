@@ -40,6 +40,24 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/create-household',
+      name: 'create-household',
+      component: () => import('../views/CreateHouseholdView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/create-group',
+      name: 'create-group',
+      component: () => import('../views/CreateGroupView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/house-groups',
+      name: 'house-groups',
+      component: () => import('../views/HouseGroupsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/before',
       name: 'before',
 

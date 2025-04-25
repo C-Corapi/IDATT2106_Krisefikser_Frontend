@@ -5,18 +5,20 @@
   import { login } from '@/api/authentication';
 
 
-  const title = 'Login';
-  const description = 'Please enter your credentials to sign in.';
-  const emailText = 'Email';
-  const emailPlaceholder = 'Enter your email';
+  const title = 'Logg inn';
+  const description = 'Vennligst skriv inn påkrevde opplysninger for å logge inn.';
+  const emailText = 'E-post';
+  const emailPlaceholder = 'Skriv inn e-posten din';
 
-  const passwordText = 'Password';
-  const passwordPlaceholder = 'Enter your password';
+  const passwordText = 'Passord';
+  const passwordPlaceholder = 'Skriv inn passordet ditt';
 
-  const loginButton = 'Login';
+  const forgotPassord = 'Glemt passord?';
 
-  const newUser = 'Not signed up yet?';
-  const goToRegister = 'Sign Up';
+  const loginButton = 'Logg inn';
+
+  const newUser = 'Ny bruker?';
+  const goToRegister = 'Registrer deg her';
 
   const router = useRouter();
 
@@ -71,35 +73,40 @@
     </div>
     <div>
       <form @submit.prevent="handleLogin">
-          <FormInput
-            id="email"
-            :label="emailText"
-            :model-value="email"
-            :placeholder="emailPlaceholder"
-            :required="true"
-            :is-valid="isEmailValid"
-            @update:model-value="(value) => (email = value)"
-          />
+        <div class="form-columns">
+          <div class="column">
+            <FormInput
+              id="email"
+              :label="emailText"
+              :model-value="email"
+              :placeholder="emailPlaceholder"
+              :required="true"
+              :is-valid="isEmailValid"
+              @update:model-value="(value) => (email = value)"
+            />
 
-          <FormInput
-            id="password"
-            :label="passwordText"
-            :model-value="password"
-            :placeholder="passwordPlaceholder"
-            :required="true"
-            :is-valid="isPasswordValid"
-            type="password"
-            @update:model-value="(value: string) => (password = value)"
-          />
-          <div class="forgottenPassword">
-            <label for="forgottenPassword">Forgot your password?</label>
+            <FormInput
+              id="password"
+              :label="passwordText"
+              :model-value="password"
+              :placeholder="passwordPlaceholder"
+              :required="true"
+              :is-valid="isPasswordValid"
+              type="password"
+              @update:model-value="(value: string) => (password = value)"
+            />
 
+            <RouterLink to="/forgot-password" class="forgottenPassword">
+              {{ forgotPassord }}
+            </RouterLink>
           </div>
-          <div>
-            <button type="submit" :style="{ marginTop: '50px' }">{{ loginButton }}</button>
-          </div>
+        </div>
+        <div>
+          <button type="submit" :style="{ marginTop: '50px' }">{{ loginButton }}</button>
+        </div>
       </form>
     </div>
+
     <div class="card">
       <h3>{{ newUser }}</h3>
       <button class="register" @click="routeToRegistration">{{ goToRegister }}</button>
@@ -140,14 +147,6 @@ h3 {
   width: 15vw;
 }
 
-form {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-}
 
 input {
   width: 25vw;

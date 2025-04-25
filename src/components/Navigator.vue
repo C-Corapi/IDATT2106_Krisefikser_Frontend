@@ -7,11 +7,11 @@ import IconUser from './icons/IconUser.vue'
 import { onMounted, watch } from 'vue'
 
 
-const home = 'Home'
-const info = 'Information'
-const map = 'Map'
-const user = 'User'
-const login = 'Login'
+const home = 'Hjem'
+const info = 'Informasjon'
+const map = 'Kart'
+const user = 'Profil'
+const login = 'Logg inn'
 
 watch(
   () => isAuthenticated.value,
