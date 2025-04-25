@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { isTokenValid } from '@/api/authentication'
 import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
@@ -33,6 +34,12 @@ const router = createRouter({
       component: () => import('../views/RegisterView.vue'),
     },
     {
+      path: '/profile',
+      name: 'profile',
+      component: () => import('../views/ProfileView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/before',
       name: 'before',
 
@@ -57,6 +64,15 @@ const router = createRouter({
       component: () => import('@/views/MapView.vue')
     },
   ],
+})
+
+router.beforeEach((to, from, next) => {
+  const isAuthenticated = isTokenValid();
+  if (to.matched.some(record => record.meta.requiresAuth) && !isAuthenticated) {
+    next({ name: 'login' })
+  } else {
+    next()
+  }
 })
 
 export default router

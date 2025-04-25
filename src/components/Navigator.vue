@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router'
+import { isAuthenticated, isTokenValid } from '@/api/authentication.ts'
 import IconMap from './icons/IconMap.vue'
 import IconInfo from './icons/IconInfo.vue'
 import IconUser from './icons/IconUser.vue'
+import { onMounted, watch } from 'vue'
 
 
 const home = 'Home'
@@ -11,10 +13,17 @@ const map = 'Map'
 const user = 'User'
 const login = 'Login'
 
-const isSignedIn = () => {
-  // Replace with your actual authentication logic
-  return false; // Simulating a user not being signed in
-}
+watch(
+  () => isAuthenticated.value,
+  (newValue) => {
+    if (newValue) {
+      console.log('Token is valid in navigator!!')
+    } else {
+      console.log('Token is invalid')
+    }
+  },
+  { immediate: true }
+)
 
 </script>
 
@@ -27,13 +36,13 @@ const isSignedIn = () => {
           </RouterLink>
     </nav>
     <nav class="nav">
-        <RouterLink to="/info" class="nav-link"> <IconInfo/> {{ info }}</RouterLink>
+      <RouterLink to="/info" class="nav-link"> <IconInfo/> {{ info }}</RouterLink>
 
-        <RouterLink to="/map" class="nav-link"> <IconMap/> {{ map }}</RouterLink>
+      <RouterLink to="/map" class="nav-link"> <IconMap/> {{ map }}</RouterLink>
 
-        <RouterLink v-if="isSignedIn()" to="/user" class="nav-link"> <IconUser/> {{ user }}</RouterLink>
+      <RouterLink v-if="isAuthenticated" to="/profile" class="nav-link"> <IconUser/> {{ user }}</RouterLink>
 
-        <RouterLink v-else to="/login" class="nav-link"> <IconUser/> {{ login }}  </RouterLink>
+      <RouterLink v-else to="/login" class="nav-link"> <IconUser/> {{ login }}  </RouterLink>
     </nav>
   </header>
 </template>
@@ -86,6 +95,7 @@ header {
   text-decoration: none;
   padding: 20px 20px;
   transition: all 0.2s ease;
+  gap: 0.5rem;
   font-size: 16px;
   position: relative;
   color: var(--color-header-text);
