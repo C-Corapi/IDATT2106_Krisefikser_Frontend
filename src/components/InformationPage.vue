@@ -58,11 +58,8 @@
   font-size: 2rem;
   margin: 1rem 0 1rem 0;
 }
-.subtitle {
-  color: var(--color-blue);
-}
+
 .description {
-  color: var(--color-blue);
   margin: 1rem 0 1rem 0;
 }
 .information-container {
@@ -106,7 +103,6 @@
 }
 
 .bullet-list li {
-  color: var(--color-blue);
   margin-bottom: 0.5rem;
   line-height: 1.4;
 }
