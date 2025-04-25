@@ -73,10 +73,12 @@ const eventTypeFilters = ref({
   ATOMUHELL: true,
 });
 
+// Sidebar filter for markers
 const filteredMarkers = computed(() =>
   markers.value.filter(marker => markerCategoryFilters.value[marker.category])
 );
 
+// Sidebar filter for events
 const filteredEvents = computed(() =>
   events.value.filter(event => eventTypeFilters.value[event.eventType])
 );
@@ -99,6 +101,7 @@ onMounted(async () => {
 
     markers.value = fetchedMarkers;  // Assign markers from API to the ref
     events.value = fetchedEvents;    // Assign fetched events to ref
+
   } catch (err: any) {
     error.value = err.message;
   } finally {
@@ -145,7 +148,7 @@ onMounted(async () => {
         <p>{{ error }}</p>
         <!-- The map is still rendered even if there's an error -->
       </div>
-      <TheMap v-else :markers="filteredMarkers" :events="filteredEvents" />
+      <TheMap v-else :markers="filteredMarkers" :events="filteredEvents"  />
     </main>
   </div>
 </template>
