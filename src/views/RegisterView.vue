@@ -4,7 +4,7 @@
   import FormInput from '@/components/FormInput.vue';
   import { register } from '@/api/authentication';
   import type { RegisterRequest } from '@/types/dto/RegisterRequest';
-
+  import PrivacyAgreementModal from '@/components/PrivacyAgreementModal.vue';
 
   const title = 'Opprett bruker';
   const description = 'Vennligst oppgi nødvendig informasjon for å registrere deg.';
@@ -36,6 +36,7 @@
   const email = ref('');
   const password = ref('');
   const repeatPassword = ref('');
+  const privacyAgreement = ref(false);
 
 
 
@@ -51,6 +52,9 @@
     { text: '', isValid: false },
     { text: '', isValid: false }
   ]);
+  const isPrivacyAgreementValid = ref<boolean | undefined>(undefined);
+  const showPrivacyModal = ref(false);
+
 
 
   const routeToLogin = () => {
@@ -71,8 +75,9 @@
     ];
   };
   const validateRepeatPassword = (password: string, repeatPassword: string): boolean => password === repeatPassword;
+  const validatePrivacyAgreement = (value: boolean): boolean => value;
 
-// Watchers for dynamic validation
+  // Watchers for dynamic validation
 watch(firstName, (newValue) => {
   isFirstNameValid.value = validateFirstName(newValue);
 });
@@ -95,6 +100,10 @@ watch(repeatPassword, (newValue) => {
   isRepeatPasswordValid.value = validateRepeatPassword(password.value, newValue);
 });
 
+watch(privacyAgreement, (value) => {
+    isPrivacyAgreementValid.value = validatePrivacyAgreement(value);
+  });
+
 
 
   const handleRegister = async () => {
@@ -105,10 +114,12 @@ watch(repeatPassword, (newValue) => {
         isEmailValid: isEmailValid.value,
         isPasswordValid: isPasswordValid.value,
         isRepeatPasswordValid: isRepeatPasswordValid.value,
+        isPrivacyAgreementValid: isPrivacyAgreementValid.value,
       });
 
     if (!isFirstNameValid.value || !isLastNameValid.value || !isEmailValid.value || !isPasswordValid.value || !isRepeatPasswordValid.value) {
       errorMessage.value = 'Vennligs fyll inn de nødvendige feltene.';
+       isPrivacyAgreementValid.value = false;
       return;
     }
 
@@ -198,6 +209,16 @@ watch(repeatPassword, (newValue) => {
             type="password"
             @update:model-value="(value) => (repeatPassword = value)"
           />
+          <PrivacyAgreementModal v-if="showPrivacyModal" @close="showPrivacyModal = false" />
+          <div class="privacy-agreement">
+          <input type="checkbox" id="privacyAgreement" v-model="privacyAgreement"/>
+          <label for="privacyAgreement" @click.prevent="showPrivacyModal = true">
+          Godkjenn personvernerklæring
+          </label>
+          </div>
+          <p v-if="isPrivacyAgreementValid === false" class="privacy-error">
+          Du må godkjenne personvernerklæringen for å registere en bruker.
+          </p>
           </div>
         </div>
         <div>
@@ -247,13 +268,16 @@ h3 {
 
 
 input {
-  width: 25vw;
-  height: 4vh;
   border: none;
   border-radius: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   padding: 10px;
   font-size: 16px;
+}
+
+input:not([type="checkbox"]) {
+  width: 25vw;
+  height: 4vh;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 label {
@@ -262,14 +286,37 @@ label {
 
 /* Added error message styling */
 .error-message {
-  color: #ff4d4d;
-  background-color: rgba(255, 77, 77, 0.1);
-  border: 1px solid #ff4d4d;
-  border-radius: 4px;
-  padding: 10px 15px;
-  margin: 10px 0;
-  width: 80%;
+  width: 100%;
   text-align: center;
   font-weight: 500;
+  color: red;
 }
+
+.privacy-agreement {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 25vw;
+  text-decoration: underline;
+}
+
+.privacy-error {
+  color: #e3342f;
+  font-size: 0.85rem;
+  margin-top: 0.3rem;
+  margin-left: 0.5rem;
+  text-align: left;
+}
+
+.input-container input[type="checkbox"] {
+  transform: scale(1.4);
+  accent-color: var(--color-orange);
+  cursor: pointer;
+  margin-top: 0.3rem;
+  margin-bottom: 0.3rem;
+  margin-right: 0.5rem;
+}
+
 </style>
