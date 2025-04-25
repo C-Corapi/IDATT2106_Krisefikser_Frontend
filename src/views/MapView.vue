@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import TheMap from '../components/TheMap.vue';
-import { getAllMarkers } from '../api/apiMapMarker';
+import { getAllMarkers, getLocationMarkerByHousehold } from '../api/apiMapMarker';
 import type { MarkerCategory } from '../api/apiMapMarker';
 
 interface Marker {
@@ -94,12 +94,13 @@ const formatLabel = (label: string) => {
 onMounted(async () => {
   try {
     loading.value = true;
-    const [fetchedMarkers, fetchedEvents] = await Promise.all([
+    const [fetchedMarkers, houseHoldMarker, fetchedEvents] = await Promise.all([
       getAllMarkers(),  // Fetch markers from the backend
+      getLocationMarkerByHousehold(),  // Fetch household marker
       fetchEvents()     // Fetch events using the mock function
     ]);
 
-    markers.value = fetchedMarkers;  // Assign markers from API to the ref
+    markers.value = [...fetchedMarkers, houseHoldMarker];
     events.value = fetchedEvents;    // Assign fetched events to ref
 
   } catch (err: any) {
