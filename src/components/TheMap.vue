@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, h } from 'vue';
+import { ref, onMounted, computed, h, watch, type Ref } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import L from 'leaflet';
 import { LMap, LTileLayer, LMarker } from '@vue-leaflet/vue-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { iconComponents as mapIcons } from './composables/useMapIcons.ts';
+import { iconComponents as mapIcons } from '../composables/useMapIcons.ts';
 
 // Interfaces for Marker and Event
 interface Marker {
@@ -35,17 +35,15 @@ const props = defineProps<{
   markers: Marker[];
   events: Event[];
   zoom?: number;
-  center?: [number, number];
+  center?: [number, number] | undefined;
 }>();
 
 // Reactive variables
 const selectedItem = ref<Marker | Event | null>(null);
 const selectedType = ref<'marker' | 'event' | null>(null);
 const isMounted = ref(false);
-
-onMounted(() => {
-  isMounted.value = true;
-});
+const userCoordinates = ref<[number, number] | null>(null);
+const centerCoordinates = ref<[number, number]>([63.43, 10.39]); // DEFAULT CENTER (TRONDHEIM)
 
 // Types for Leaflet Icon
 type LeafletAnyIcon = L.Icon | L.DivIcon;
@@ -81,23 +79,62 @@ const createMapIcon = async (
 // Reactive map icon storage for markers and events
 const markerIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
 const eventIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
+  const userIcon = ref<L.Icon<L.IconOptions> | null>(null);
 
-// Mount event and marker icons
-onMounted(async () => {
-  // Setup marker icons
-  for (const marker of props.markers) {
-    if (!markerIcons.value[marker.category]) {
-      markerIcons.value[marker.category] = await createMapIcon('marker', marker.category);
-    }
-  }
-
-  // Setup event icons based on event types
-  for (const event of props.events) {
-    if (!eventIcons.value[event.eventType]) {
-      eventIcons.value[event.eventType] = await createMapIcon('event', event.eventType);
-    }
-  }
+// User's location (if available)
+const userLocation = ref<{
+  latitude: number | null;
+  longitude: number | null;
+}>({
+  latitude: null,
+  longitude: null
 });
+
+// Fetch user location using geolocation API
+const getUserLocation = () => {
+  console.log('Attempting to fetch user location...');
+  if (!navigator.geolocation) {
+    console.error('Geolocation is not supported by this browser.');
+    return;
+  }
+
+  console.log('Geolocation is supported by this browser.');
+
+  // Options for geolocation request
+  const options = {
+    enableHighAccuracy: false,
+    timeout: 10000, // 10 seconds timeout
+    maximumAge: 0, // No cached position
+  };
+
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      const { latitude, longitude } = position.coords;
+      console.log('Successfully fetched user location:', { latitude, longitude });
+      userCoordinates.value = [latitude, longitude];
+      centerCoordinates.value = [latitude, longitude];
+    },
+    (error) => {
+      console.error('Geolocation error:', error.message, { code: error.code });
+      switch (error.code) {
+        case error.PERMISSION_DENIED:
+          console.error('Permission denied: User did not allow location access.');
+          break;
+        case error.POSITION_UNAVAILABLE:
+          console.error('Position unavailable: Location could not be determined.');
+          break;
+        case error.TIMEOUT:
+          console.error('Timeout: Geolocation request took too long.');
+          break;
+        default:
+          console.error('Unknown geolocation error.');
+          break;
+      }
+    },
+    options
+  );
+};
+
 
 // Method to show overlay for either marker or event
 const showOverlay = (item: Marker | Event, type: 'marker' | 'event') => {
@@ -113,15 +150,37 @@ const closeOverlay = () => {
 
 // Only show event markers if icon is ready
 const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
+
+// Mount event and marker icons
+onMounted(async () => {
+  isMounted.value = true;
+
+  // await getUserLocation();
+
+  // Setup marker icons
+  for (const marker of props.markers) {
+    if (!markerIcons.value[marker.category]) {
+      markerIcons.value[marker.category] = await createMapIcon('marker', marker.category);
+    }
+  }
+
+  // Setup event icons based on event types
+  for (const event of props.events) {
+    if (!eventIcons.value[event.eventType]) {
+      eventIcons.value[event.eventType] = await createMapIcon('event', event.eventType);
+    }
+  }
+});
 </script>
+
 
 <template>
   <div class="map-container">
     <LMap
       v-if="isMounted"
-      :zoom="props.zoom || 14"
-      :center="props.center || [63.43, 10.39]"
-      >
+      :zoom="props.zoom || 13.5"
+      :center="userCoordinates || props.center || centerCoordinates"
+    >
       <LTileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         attribution="© OpenStreetMap contributors"
@@ -144,6 +203,13 @@ const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
         :lat-lng="[event.latitude, event.longitude]"
         :icon="eventIcons[event.eventType]"
         @click="showOverlay(event, 'event')"
+      />
+
+      <!-- User location marker -->
+      <LMarker
+        v-if="userCoordinates"
+        :lat-lng="userCoordinates"
+        :icon="L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/564/564619.png', iconSize: [40, 40], iconAnchor: [20, 40] })"
       />
 
       <!-- Overlay to show selected item details -->
