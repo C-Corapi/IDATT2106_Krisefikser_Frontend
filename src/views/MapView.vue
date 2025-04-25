@@ -158,7 +158,7 @@ onMounted(async () => {
 .container {
   display: grid;
   grid-template-columns: auto 1fr; /* Sidebar auto width, Map fills remaining space */
-  flex-direction: column;
+  height: 80vh;;
   justify-content: center;
   align-items: center;
   padding-right: 1rem;
