@@ -85,7 +85,18 @@ const router = createRouter({
       path: '/map',
       name: 'map',
 
-      component: () => import('@/views/MapView.vue')
+      component: () => import('@/views/MapView.vue'),
+    },
+    {
+      path: '/beredskap',
+      name: 'beredskap',
+      component: () => import('@/views/PrepView.vue'),
+    },
+    {
+      path: '/privacy',
+      name: 'privacy',
+
+      component: () => import('@/views/PrivacyAgreementView.vue')
     },
   ],
 })
@@ -98,5 +109,6 @@ router.beforeEach((to, from, next) => {
     next()
   }
 })
+
 
 export default router

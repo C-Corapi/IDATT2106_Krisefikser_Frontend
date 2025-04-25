@@ -1,9 +1,13 @@
 <script setup lang="ts">
+
+import { defineProps, defineComponent } from 'vue';
+
 defineProps<{
   title: string;
   description: string;
   link: string;
   danger?: boolean;
+  component?: any;
 }>();
 
 </script>
@@ -12,6 +16,9 @@ defineProps<{
   <router-link :to="link" :class="['card-container', { danger }]">
     <p class="card-title">{{ title }}</p>
     <p class="card-description">{{ description }}</p>
+    <div v-if ="component" class="card-component">
+      <component :is="component" />
+    </div>
   </router-link>
 </template>
 
