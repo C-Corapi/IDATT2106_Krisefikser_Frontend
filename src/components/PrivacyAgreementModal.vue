@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import PrivacyAgreement from '@/components/PrivacyAgreement.vue'
-import { onMounted } from 'vue'
 
 const emit = defineEmits(['close']);
 
@@ -39,10 +38,6 @@ const sections = [
   },
 ]
 
-onMounted(() => {
-  const modal = document.querySelector('.modal-content');
-  if (modal) modal.scrollTop = 0;
-});
 </script>
 
 <template>
