@@ -45,10 +45,10 @@ export const iconComponents = {
 
   // MARKERS
   HJEM: IconBase('🏠', 'rgb(255, 255, 255)'),
+  MØTESTED: IconBase('📍', 'rgb(255, 255, 255)'),
   SYKEHUS: IconBase('🏥', 'rgb(255, 255, 255)'),
-  MØTEPUNKT: IconBase('📍', 'rgb(255, 255, 255)'),
-  BRANNSTASJON: IconBase('🚒', 'rgb(255, 255, 255)'),
   TILFLUKSROM: IconBase('🏚️', 'rgb(255, 255, 255)'),
+  BRANNSTASJON: IconBase('🚒', 'rgb(255, 255, 255)'),
   HJERTESTARTER: IconBase('❤️', 'rgb(255, 255, 255)'),
   DRIVSTOFF: IconBase('⛽', 'rgb(255, 255, 255)'),
   VANNSTASJON: IconBase('💧', 'rgb(255, 255, 255)'),
