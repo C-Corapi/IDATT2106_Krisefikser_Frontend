@@ -2,7 +2,7 @@
   import { ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/FormInput.vue';
-  import AddMember from '@/components/AddMember.vue';
+  import AddMember from '@/components/AddMembers.vue';
 import type { MemberRequest } from '@/types/dto/MemberRequest';
 
   const title = 'Opprett husstand';
@@ -29,6 +29,7 @@ import type { MemberRequest } from '@/types/dto/MemberRequest';
   const address = ref('');
   const meetingPoint = ref('');
   const members = ref<MemberRequest[]>([]);
+  const emergencyItems = ref([]);
 
 
 
@@ -61,7 +62,7 @@ watch(address, (newValue) => {
 
 
 
-  const handleRegister = async () => {
+  const handleCreate = async () => {
   try {
     console.log('Validation states:', {
         isHouseholdNameValid: isHouseholdNameValid.value,
@@ -72,6 +73,13 @@ watch(address, (newValue) => {
       errorMessage.value = 'Vennligs fyll inn de nødvendige feltene.';
       return;
     }
+    const householdData = {
+      householdName: householdName.value,
+      address: address.value,
+      meetingPoint: meetingPoint.value,
+      members: members.value,
+    };
+    console.log('Household data:', householdData);
 
     errorMessage.value = '';
     router.push({ path: '/storage'});
@@ -87,6 +95,10 @@ const handleSaveMembers = (event: MemberRequest[]) => {
   members.value = event;
 };
 
+const handleSaveEmergencyItem = (event: any) => {
+  console.log('Saved emergency item:', event);
+};
+
 </script>
 
 <template>
@@ -98,7 +110,7 @@ const handleSaveMembers = (event: MemberRequest[]) => {
     <div v-if="errorMessage" class="error-message">
       {{ errorMessage }}
     </div>
-    <form @submit.prevent="handleRegister">
+    <form @submit.prevent="handleCreate">
       <div class="form-columns">
         <div class="column">
           <h4>Husstands informasjon</h4>
@@ -133,11 +145,6 @@ const handleSaveMembers = (event: MemberRequest[]) => {
           @update:model-value="(value) => (address = value)"
         />
       </div>
-
-        <div class="column">
-          <AddMember @saveMembers="(event) => handleSaveMembers(event)"/>
-        </div>
-
       </div>
       <div>
         <button type="submit" :style="{ marginTop: '50px' }">{{ createButton }}</button>
