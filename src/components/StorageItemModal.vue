@@ -151,7 +151,7 @@ const deleteBatch = (id: number) => {
             </div>
 
             <button class="button" @click="addBatch">
-              <Pencil :size="40" />
+              <Save :size="40" />
             </button>
           </div>
         </div>
@@ -226,7 +226,7 @@ const deleteBatch = (id: number) => {
             </div>
 
             <button class="button" @click="addBatch">
-              <Pencil :size="40" />
+              <Save :size="40" />
             </button>
           </div>
 
