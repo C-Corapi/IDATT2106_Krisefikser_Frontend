@@ -119,7 +119,7 @@ const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
   <div class="map-container">
     <LMap
       v-if="isMounted"
-      :zoom="props.zoom || 14"
+      :zoom="props.zoom || 13.5"
       :center="props.center || [63.43, 10.39]"
       >
       <LTileLayer
