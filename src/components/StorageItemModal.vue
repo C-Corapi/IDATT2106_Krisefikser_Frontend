@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import type { PropType } from 'vue';
+import { CircleX, Trash2, Pencil, Plus } from 'lucide-vue-next';
 
 interface Batch {
   id: number;
@@ -17,18 +18,48 @@ interface Item {
 
 const props = defineProps({
   item: Object as PropType<Item | null>,
-  mode: String as PropType<'view' | 'create'>
+  mode: String as PropType<'view' | 'create'>,
+  availableItems: Array as PropType<{ label: string; unit: string }[]>
 });
 
 const emit = defineEmits(['close', 'delete-item', 'save-item', 'update:item']);
-const newBatch = ref({ expirationDate: '', amount: 0, unit: 'kg' });
-const totalAmount = computed(() =>
-  props.item?.batches.reduce((sum, b) => sum + b.amount, 0)
-);
+
+const newBatch = ref<Batch>({ expirationDate: '', amount: 0 });
+const validationMessage = ref('');
+const hasTriedToAdd = ref(false);
+const editingBatchId = ref<number | null>(null);
+const editedAmount = ref<number | null>(null);
+
+const isValidBatch = (batch: Batch) =>
+  batch.expirationDate.trim() !== '' && batch.amount > 0;
+
+const getUpdatedItem = (batches: Batch[]) => ({
+  ...props.item!,
+  batches
+});
+
+const preparePayload = () => ({
+  label: props.item!.label,
+  unit: props.item!.unit,
+  batches: props.item!.batches.map(({ expirationDate, amount }) => ({ expirationDate, amount }))
+});
+
+const saveItem = () => {
+  if (!props.item) return;
+  emit('save-item', preparePayload());
+  emit('close');
+};
 
 const addBatch = () => {
   if (!props.item) return;
+  hasTriedToAdd.value = true;
 
+  if (!isValidBatch(newBatch.value)) {
+    validationMessage.value = 'Fyll ut både utløpsdato og gyldig mengde.';
+    return;
+  }
+
+  validationMessage.value = '';
   const batches = [...props.item.batches];
   const existing = batches.find(b => b.expirationDate === newBatch.value.expirationDate);
 
@@ -36,88 +67,150 @@ const addBatch = () => {
     existing.amount += newBatch.value.amount;
   } else {
     const newId = Math.max(0, ...batches.map(b => b.id)) + 1;
-    batches.push({
-      id: newId,
-      expirationDate: newBatch.value.expirationDate,
-      amount: newBatch.value.amount
-    });
+    batches.push({ id: newId, ...newBatch.value });
   }
 
-  emit('update:item', {
-    ...props.item,
-    unit: newBatch.value.unit,
-    batches
-  });
-
-  newBatch.value = { expirationDate: '', amount: 0, unit: 'kg' };
+  emit('update:item', getUpdatedItem(batches));
+  newBatch.value = { expirationDate: '', amount: 0 };
+  hasTriedToAdd.value = false;
 };
+
+const editBatch = (batch: Batch) => {
+  editingBatchId.value = batch.id;
+  editedAmount.value = batch.amount;
+};
+
+const saveEditedBatch = () => {
+  if (!props.item || editingBatchId.value === null || editedAmount.value === null) return;
+
+  const batches = props.item.batches.map((b) =>
+    b.id === editingBatchId.value ? { ...b, amount: editedAmount.value! } : b
+  );
+
+  emit('update:item', getUpdatedItem(batches));
+  editingBatchId.value = null;
+  editedAmount.value = null;
+};
+
 
 const deleteBatch = (id: number) => {
   if (!props.item) return;
-
-  const batches = props.item.batches.filter(b => b.id !== id);
-  emit('update:item', { ...props.item, batches });
-};
-
-const saveItem = async () => {
-  if (!props.item) return;
-
-  const payload = {
-    label: props.item.label,
-    unit: props.item.unit,
-    batches: props.item.batches.map(({ expirationDate, amount }) => ({ expirationDate, amount }))
-  };
-
-  // await api.post('/items', payload);
-  console.log('Prepared for backend:', payload);
-
-  emit('save-item', payload);
-  emit('close');
+  const updated = props.item.batches.filter(b => b.id !== id);
+  emit('update:item', getUpdatedItem(updated));
 };
 </script>
 
 <template>
-  <div v-if="item" class="modal-overlay">
+  <div v-if="props.item" class="modal-overlay">
     <div class="modal-content">
-      <h2 class="modal-title">{{ mode === 'create' ? 'Nytt element' : item.label }}</h2>
-
-      <div v-if="mode === 'create'">
-        <input v-model="item.label" class="input" placeholder="Navn på vare" />
-        <select v-model="item.unit" class="input">
-          <option value="g">gram</option>
-          <option value="kg">kilo</option>
-          <option value="ml">milliliter</option>
-          <option value="l">liter</option>
-          <option value="stk">stykk</option>
-        </select>
+      <div class="modal-header">
+        <button class="button" @click="emit('close')">
+          <CircleX :size="40" />
+        </button>
       </div>
 
-      <div>
-        <h3>Batches</h3>
-        <div v-for="batch in item.batches" :key="batch.id" class="batch-row">
-          <span>{{ batch.amount }} {{ item.unit }} - {{ batch.expirationDate }}</span>
-          <button class="button small" @click="deleteBatch(batch.id)">Slett</button>
+      <h2 class="modal-title">
+        {{ mode === 'create' ? 'Nytt element' : props.item.label }}
+      </h2>
+
+      <!-- CREATE MODE -->
+      <div v-if="mode === 'create'">
+        <select v-model="item.label" class="input">
+          <option
+            v-for="item in availableItems"
+            :key="item.label"
+            :value="item.label"
+          >
+            Element: {{ item.label }}
+          </option>
+        </select>
+
+        <div class="new-batch-form">
+          <div class="batch-display">
+            <div class="input-wrapper">
+              <label for="amount">Mengde</label>
+              <input
+                v-model.number="newBatch.amount"
+                type="number"
+                min="0"
+                class="input"
+              />
+              <span>{{ props.item.unit }}</span>
+            </div>
+
+            <div class="input-wrapper">
+              <label for="date">Utløpsdato</label>
+              <input
+                v-model="newBatch.expirationDate"
+                type="date"
+                class="input"
+              />
+            </div>
+
+            <button class="button" @click="addBatch">
+              <Plus :size="40" />
+            </button>
+          </div>
         </div>
       </div>
 
-      <div>
-        <input v-model="newBatch.expirationDate" type="date" class="input" />
-        <input v-model.number="newBatch.amount" type="number" min="0" class="input" placeholder="Mengde" />
-        <select v-model="newBatch.unit" class="input">
-          <option value="g">gram</option>
-          <option value="kg">kilo</option>
-          <option value="ml">milliliter</option>
-          <option value="l">liter</option>
-          <option value="stk">stykk</option>
-        </select>
-        <button class="button primary" @click="addBatch">Legg til batch</button>
+      <!-- VIEW MODE -->
+      <div v-if="mode === 'view'">
+        <div
+          v-for="batch in props.item.batches"
+          :key="batch.id"
+          class="batch-display"
+        >
+          <div>
+            Mengde: {{ batch.amount }} {{ props.item.unit }}
+          </div>
+          <div>
+            Utløper: {{ batch.expirationDate }}
+          </div>
+          <button class="button" @click="editBatch()">
+            <Pencil :size="40" />
+          </button>
+          <button class="button" @click="deleteBatch(batch.id)">
+            <Trash2 :size="40" />
+          </button>
+        </div>
+
+        <div class="new-batch-form">
+          <div class="batch-display">
+            <div class="input-wrapper">
+              <label for="amount">Mengde: </label>
+              <input
+                v-model.number="newBatch.amount"
+                type="number"
+                min="0"
+                class="input"
+              />
+              <span>{{ props.item.unit }}</span>
+            </div>
+
+            <div class="input-wrapper">
+              <label for="date">Utløper: </label>
+              <input
+                v-model="newBatch.expirationDate"
+                type="date"
+                class="input"
+              />
+            </div>
+
+            <button class="button" @click="addBatch">
+              <Plus :size="40" />
+            </button>
+          </div>
+
+          <p v-if="hasTriedToAdd && validationMessage" class="validation-message">
+            {{ validationMessage }}
+          </p>
+        </div>
+
+        <button class="button" @click="emit('delete-item')">
+          <Trash2 :size="40" />
+        </button>
       </div>
-
-      <p><strong>Total mengde:</strong> {{ totalAmount }} {{ item.unit }}</p>
-
-      <button class="button" @click="$emit('close')">Lukk</button>
-      <button v-if="mode === 'create'" class="button primary" @click="saveItem">Lagre nytt element</button>
-      <button v-else class="button danger" @click="$emit('delete-item')">Slett element</button>
     </div>
   </div>
 </template>
@@ -136,28 +229,37 @@ const saveItem = async () => {
 }
 
 .modal-content {
+  position: relative;
   background: var(--vt-c-white);
   padding: 2rem;
   border-radius: 1rem;
-  width: 600px;
+  width: 800px;
   max-width: 90%;
   text-align: center;
   color: var(--color-text);
-  margin: 0 auto;
+}
+
+.modal-header {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
 }
 
 .modal-title {
-  color: var(--color-heading);
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: var(--color-orange);
   margin-bottom: 1rem;
 }
 
-.batch-row {
+.batch-display {
   display: flex;
-  justify-content: space-between;
   margin: 1rem 0;
   font-size: 1.2rem;
   border-bottom: 1px solid var(--color-border);
   padding-bottom: 0.5rem;
+  justify-content: space-around;
+  align-items: center;
 }
 
 .input {
@@ -170,30 +272,21 @@ const saveItem = async () => {
 }
 
 .button {
-  margin: 0.5rem;
-  padding: 0.6rem 1.2rem;
-  border: none;
-  border-radius: 5px;
   cursor: pointer;
   transition: filter 0.2s;
-}
-
-.button.primary {
-  background-color: var(--color-blue);
-  color: var(--vt-c-white);
-}
-
-.button.danger {
-  background-color: var(--color-orange);
-  color: var(--vt-c-white);
-}
-
-.button.small {
-  font-size: 0.8rem;
-  padding: 0.4rem 0.8rem;
+  color: var(--color-blue);
+  background: transparent;
+  border: none;
+  width: 5rem;
 }
 
 .button:hover {
-  filter: brightness(var(--hover-brightness));
+ color: var(--color-border-hover);
+}
+
+.validation-message {
+  color: red;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
 }
 </style>

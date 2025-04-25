@@ -237,7 +237,8 @@ onMounted(() => {
   align-items: flex-start;
   justify-content: flex-start;
   text-align: left;
-  gap: 4rem;
+  gap: 2rem;
+  margin: 1rem;
 }
 
 .column {
