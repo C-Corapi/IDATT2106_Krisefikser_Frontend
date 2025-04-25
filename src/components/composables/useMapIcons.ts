@@ -11,12 +11,12 @@ const IconBase = (emoji: string, background: string) =>
           width: ICON_SIZE,
           height: ICON_SIZE,
           borderRadius: '50%',
-          backgroundColor: background, // Use rgba to apply background opacity only
+          backgroundColor: background,
           color: 'white',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontSize: '24px', // Emoji size relative to icon size
+          fontSize: '24px',
           fontWeight: 'bold',
           border: '1px solid white',
           boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
@@ -27,12 +27,35 @@ const IconBase = (emoji: string, background: string) =>
   );
 
 export const iconComponents = {
-  Fire: IconBase('🔥', 'rgb(255, 4, 0)'),
-  Flooding: IconBase('🌊', 'rgb(255, 0, 0)'),
-  Earthquake: IconBase('🌍', 'rgb(255, 0, 0)'),
-  Radiation: IconBase('☢️', 'rgba(255, 0, 0, 0.85)'),
-  home: IconBase('🏠', 'rgb(255, 255, 255)'),
-  hospital: IconBase('🏥', 'rgb(255, 255, 255)'),
-  meeting_point: IconBase('📍', 'rgb(255, 255, 255)'),
-  firestation: IconBase('🚒', 'rgb(255, 255, 255)'),
+  // Hendelser
+  BRANN: IconBase('🔥', 'rgb(209, 0, 0)'),
+  OVERSVØMMELSE: IconBase('🌊', 'rgb(209, 0, 0)'),
+  JORDSKJELV: IconBase('🌍', 'rgb(209, 0, 0)'),
+  ATOMUHELL: IconBase('☢️', 'rgb(209, 0, 0)'),
+  ORKAN: IconBase('🌀', 'rgb(209, 0, 0)'),
+  TORNADO: IconBase('🌪️', 'rgb(209, 0, 0)'),
+  SKOGBRANN: IconBase('🌲', 'rgb(209, 0, 0)'),
+  JORDSKRED: IconBase('⛰️', 'rgb(209, 0, 0)'),
+  SKYTEEPISODE: IconBase('🔫', 'rgb(209, 0, 0)'),
+  BOMBING: IconBase('💣', 'rgb(209, 0, 0)'),
+  STRØMBRUDD: IconBase('⚡', 'rgb(209, 0, 0)'),
+  VANNMANGEL: IconBase('🚱', 'rgb(209, 0, 0)'),
+  BROKOLLAPS: IconBase('🌉', 'rgb(209, 0, 0)'),
+  SYKDOMSUTBRUDD: IconBase('🦠', 'rgb(209, 0, 0)'),
+
+  // Lokasjoner
+  HJEM: IconBase('🏠', 'rgb(255, 255, 255)'),
+  SYKEHUS: IconBase('🏥', 'rgb(255, 255, 255)'),
+  MØTEPUNKT: IconBase('📍', 'rgb(255, 255, 255)'),
+  BRANNSTASJON: IconBase('🚒', 'rgb(255, 255, 255)'),
+
+  // Nye lokasjonsikoner
+  TILFLUKSROM: IconBase('🏚️', 'rgb(255, 255, 255)'),
+  HJERTESTARTER: IconBase('❤️', 'rgb(255, 255, 255)'),
+  BENSINSTASJON: IconBase('⛽', 'rgb(255, 255, 255)'),
+  VANNSTASJON: IconBase('💧', 'rgb(255, 255, 255)'),
+  MAT_STASJON: IconBase('🍞', 'rgb(255, 255, 255)'),
+  INFORMASJON: IconBase('ℹ️', 'rgb(255, 255, 255)'),
+  UTSTYRSSENTRAL: IconBase('🧰', 'rgb(255, 255, 255)'),
 };
+
