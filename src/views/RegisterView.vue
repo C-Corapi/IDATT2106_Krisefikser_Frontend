@@ -6,27 +6,27 @@
   import type { RegisterRequest } from '@/types/dto/RegisterRequest';
   import PrivacyAgreementModal from '@/components/PrivacyAgreementModal.vue';
 
-  const title = 'Sign Up';
-  const description = 'Please enter required information to sign up.';
-  const firstNameText = 'First Name';
-  const firstNamePlaceholder = 'Enter your first name';
+  const title = 'Opprett bruker';
+  const description = 'Vennligst oppgi nødvendig informasjon for å registrere deg.';
+  const firstNameText = 'Fornavn';
+  const firstNamePlaceholder = 'Skriv inn fornavnet ditt';
 
-  const lastNameText = 'Last Name';
-  const lastNamePlaceholder = 'Enter your last name';
+  const lastNameText = 'Etternavn';
+  const lastNamePlaceholder = 'Skriv inn etternavnet ditt';
 
-  const emailText = 'Email';
-  const emailPlaceholder = 'Enter your email';
+  const emailText = 'E-post';
+  const emailPlaceholder = 'Skriv inn e-posten din';
 
-  const passwordText = 'Password';
-  const passwordPlaceholder = 'Enter your password';
+  const passwordText = 'Passord';
+  const passwordPlaceholder = 'Skriv inn passordet ditt';
 
-  const repeatPasswordText = 'Confirm Password';
-  const repeatPasswordPlaceholder = 'Re-enter your password to confirm';
+  const repeatPasswordText = 'Bekreft passord';
+  const repeatPasswordPlaceholder = 'Gjenta passord for å bekrefte';
 
-  const registerButton = 'Register';
+  const registerButton = 'Registrer';
 
-  const newUser = 'Already have an account?';
-  const goToLogin = 'Sign In';
+  const newUser = 'Har du allerede en konto?';
+  const goToLogin = 'Logg inn her';
 
   const router = useRouter();
 
@@ -66,11 +66,12 @@
   const validateFirstName = (firstName: string): boolean => /^[a-zA-Z]+(?: [a-zA-Z]+)*$/.test(firstName.trim());
   const validateLastName = (lastName: string): boolean => /^[a-zA-Z]+(?:[-' ]?[a-zA-Z]+)*$/.test(lastName.trim());
   const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && email.length >= 6 && email.length <= 40;
-  const validatePassword = (password: string) => { passwordRequirements.value = [
-      { text: 'At least 8 characters', isValid: password.length >= 8 },
-      { text: 'At most 20 characters', isValid: password.length <= 20 },
-      { text: 'Contains at least one lowercase letter', isValid: /[a-z]/.test(password) },
-      { text: 'Contains at least one number', isValid: /[0-9]/.test(password) }
+  const validatePassword = (password: string) => {
+    passwordRequirements.value = [
+      { text: 'Minst 8 tegn', isValid: password.length >= 8 },
+      { text: 'Maksimalt 20 tegn', isValid: password.length <= 20 },
+      { text: 'Inneholder minst én liten bokstav', isValid: /[a-z]/.test(password) },
+      { text: 'Inneholder minst ett tall', isValid: /[0-9]/.test(password) }
     ];
   };
   const validateRepeatPassword = (password: string, repeatPassword: string): boolean => password === repeatPassword;
@@ -116,9 +117,9 @@ watch(privacyAgreement, (value) => {
         isPrivacyAgreementValid: isPrivacyAgreementValid.value,
       });
 
-    if (!isFirstNameValid.value || !isLastNameValid.value || !isEmailValid.value || !isPasswordValid.value || !isRepeatPasswordValid.value || !isPrivacyAgreementValid.value) {
-      errorMessage.value = 'Please fill in all fields correctly.';
-      isPrivacyAgreementValid.value = false;
+    if (!isFirstNameValid.value || !isLastNameValid.value || !isEmailValid.value || !isPasswordValid.value || !isRepeatPasswordValid.value) {
+      errorMessage.value = 'Vennligs fyll inn de nødvendige feltene.';
+       isPrivacyAgreementValid.value = false;
       return;
     }
 
@@ -135,7 +136,7 @@ watch(privacyAgreement, (value) => {
 
   } catch (error) {
     console.error('Error during registration:', error);
-    errorMessage.value = 'Registration failed';
+    errorMessage.value = 'Registrering feilet. Vennligst prøv igjen.';
   }
 };
 
@@ -152,69 +153,74 @@ watch(privacyAgreement, (value) => {
       {{ errorMessage }}
     </div>
     <form @submit.prevent="handleRegister">
-      <FormInput
-      id="first_name"
-      :label="firstNameText"
-      :model-value="firstName"
-      :placeholder="firstNamePlaceholder"
-      :required="true"
-      :is-valid="isFirstNameValid"
-      @update:model-value="(value) => (firstName = value)"
-    />
+      <div class="form-columns">
+        <div class="column">
 
-    <FormInput
-      id="last_name"
-      :label="lastNameText"
-      :model-value="lastName"
-      :placeholder="lastNamePlaceholder"
-      :required="true"
-      :is-valid="isLastNameValid"
-      @update:model-value="(value) => (lastName = value)"
-    />
+            <FormInput
+            id="first_name"
+            :label="firstNameText"
+            :model-value="firstName"
+            :placeholder="firstNamePlaceholder"
+            :required="true"
+            :is-valid="isFirstNameValid"
+            @update:model-value="(value) => (firstName = value)"
+          />
 
-    <FormInput
-      id="email"
-      :label="emailText"
-      :model-value="email"
-      :placeholder="emailPlaceholder"
-      :required="true"
-      :is-valid="isEmailValid"
-      @update:model-value="(value) => (email = value)"
-    />
+          <FormInput
+            id="last_name"
+            :label="lastNameText"
+            :model-value="lastName"
+            :placeholder="lastNamePlaceholder"
+            :required="true"
+            :is-valid="isLastNameValid"
+            @update:model-value="(value) => (lastName = value)"
+          />
+
+          <FormInput
+            id="email"
+            :label="emailText"
+            :model-value="email"
+            :placeholder="emailPlaceholder"
+            :required="true"
+            :is-valid="isEmailValid"
+            @update:model-value="(value) => (email = value)"
+          />
 
 
-    <FormInput
-      id="password"
-      :label="passwordText"
-      :model-value="password"
-      :placeholder="passwordPlaceholder"
-      :required="true"
-      :is-valid="isPasswordValid"
-      :requirements="passwordRequirements"
-      type="password"
-      @update:model-value="(value) => (password = value)"
-    />
+          <FormInput
+            id="password"
+            :label="passwordText"
+            :model-value="password"
+            :placeholder="passwordPlaceholder"
+            :required="true"
+            :is-valid="isPasswordValid"
+            :requirements="passwordRequirements"
+            type="password"
+            @update:model-value="(value) => (password = value)"
+          />
 
-    <FormInput
-      id="repeatPassword"
-      :label="repeatPasswordText"
-      :model-value="repeatPassword"
-      :placeholder="repeatPasswordPlaceholder"
-      :required="true"
-      :is-valid="isRepeatPasswordValid"
-      type="password"
-      @update:model-value="(value) => (repeatPassword = value)"
-    />
-      <PrivacyAgreementModal v-if="showPrivacyModal" @close="showPrivacyModal = false" />
-      <div class="privacy-agreement">
-        <input type="checkbox" id="privacyAgreement" v-model="privacyAgreement"/>
-        <label for="privacyAgreement" @click.prevent="showPrivacyModal = true">
+          <FormInput
+            id="repeatPassword"
+            :label="repeatPasswordText"
+            :model-value="repeatPassword"
+            :placeholder="repeatPasswordPlaceholder"
+            :required="true"
+            :is-valid="isRepeatPasswordValid"
+            type="password"
+            @update:model-value="(value) => (repeatPassword = value)"
+          />
+          <PrivacyAgreementModal v-if="showPrivacyModal" @close="showPrivacyModal = false" />
+          <div class="privacy-agreement">
+          <input type="checkbox" id="privacyAgreement" v-model="privacyAgreement"/>
+          <label for="privacyAgreement" @click.prevent="showPrivacyModal = true">
           Godkjenn personvernerklæring
-        </label>
-      </div>
-      <p v-if="isPrivacyAgreementValid === false" class="privacy-error">
-        Du må godkjenne personvernerklæringen for å registere en bruker.
-      </p>
+          </label>
+          </div>
+          <p v-if="isPrivacyAgreementValid === false" class="privacy-error">
+          Du må godkjenne personvernerklæringen for å registere en bruker.
+          </p>
+          </div>
+        </div>
         <div>
           <button type="submit" :style="{ marginTop: '50px' }">{{ registerButton }}</button>
         </div>
@@ -260,14 +266,6 @@ h3 {
   width: 15vw;
 }
 
-form {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-}
 
 input {
   border: none;

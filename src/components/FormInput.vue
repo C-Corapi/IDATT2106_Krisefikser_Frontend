@@ -100,6 +100,7 @@ const charCount = computed(() => {
     <div class="input-wrapper">
 
     <input
+      :id="id"
       :type="inputType"
       :value="modelValue"
       :placeholder="placeholder"
