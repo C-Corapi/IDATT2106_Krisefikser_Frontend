@@ -2,12 +2,8 @@
   import { ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/FormInput.vue';
-  import { validateAddress }  from '@/api/addressValidation.ts';
-  import type { MemberRequest } from '@/types/dto/MemberRequest';
-  import { createHousehold } from '@/api/apiHousehold.ts';
-  import { createMarker } from '@/api/apiMapMarker.ts';
-  import type { HouseholdDto } from '@/types/dto/HouseholdDto';
-  import type { MarkerDto } from '@/types/dto/MarkerDto';
+  import AddMember from '@/components/AddMembers.vue';
+import type { MemberRequest } from '@/types/dto/MemberRequest';
 
   const title = 'Opprett husstand';
   const description = 'Vennligst oppgi nødvendig informasjon for å opprette husstand.';
@@ -32,10 +28,17 @@
   const householdName = ref('');
   const address = ref('');
   const meetingPoint = ref('');
+  const members = ref<MemberRequest[]>([]);
+  const emergencyItems = ref([]);
+
+
+
+
 
   const isHouseholdNameValid = ref<boolean | undefined>(undefined);
   const isAddressValid = ref<boolean | undefined>(undefined);
-  const isMeetingPointValid = ref<boolean | undefined>(undefined);
+
+
 
   const routeToLogin = () => {
     // Replace with your desired navigation logic
@@ -44,18 +47,16 @@
   };
 
   const validateHouseholdName = (householdName: string): boolean => /^[a-zA-Z]+(?: [a-zA-Z]+)*$/.test(householdName.trim());
+  const validateAddress = (address: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address.trim()) && address.length >= 6 && address.length <= 40;
 
 // Watchers for dynamic validation
 watch(householdName, (newValue) => {
   isHouseholdNameValid.value = validateHouseholdName(newValue);
 });
 
-watch(address, async (newValue) => {
-  isAddressValid.value = await validateAddress(newValue);
-});
 
-watch(meetingPoint, async (newValue) => {
-  isMeetingPointValid.value = await validateAddress(newValue);
+watch(address, (newValue) => {
+  isAddressValid.value = validateAddress(newValue);
 });
 
 
@@ -66,33 +67,18 @@ watch(meetingPoint, async (newValue) => {
     console.log('Validation states:', {
         isHouseholdNameValid: isHouseholdNameValid.value,
         isAddressValid: isAddressValid.value,
-        isMeetingPointValid: isMeetingPointValid.value,
       });
 
-    if (!isHouseholdNameValid.value || !isAddressValid.value || !isMeetingPointValid.value) {
+    if (!isHouseholdNameValid.value || !isAddressValid.value) {
       errorMessage.value = 'Vennligs fyll inn de nødvendige feltene.';
       return;
     }
-
-    const addressMarker: MarkerDto = await createMarker(address.value);
-    const meetingPointMarker: MarkerDto = await createMarker(meetingPoint.value);
-
     const householdData = {
-      name: householdName.value,
-      location: addressMarker,
-      meetingPoint: meetingPointMarker,
-    } as HouseholdDto;
-
-    createHousehold(householdData)
-      .then((response) => {
-        console.log('Household created successfully:', response);
-        // Handle success, e.g., navigate to another page or show a success message
-      })
-      .catch((error) => {
-        console.error('Error creating household:', error);
-        // Handle error, e.g., show an error message
-      });
-
+      householdName: householdName.value,
+      address: address.value,
+      meetingPoint: meetingPoint.value,
+      members: members.value,
+    };
     console.log('Household data:', householdData);
 
     errorMessage.value = '';
@@ -102,6 +88,15 @@ watch(meetingPoint, async (newValue) => {
     console.error('Error during registration:', error);
     errorMessage.value = 'Registrering feilet. Vennligst prøv igjen.';
   }
+};
+
+
+const handleSaveMembers = (event: MemberRequest[]) => {
+  members.value = event;
+};
+
+const handleSaveEmergencyItem = (event: any) => {
+  console.log('Saved emergency item:', event);
 };
 
 </script>
@@ -146,8 +141,8 @@ watch(meetingPoint, async (newValue) => {
           :model-value="meetingPoint"
           :placeholder="meetingPointPlaceholder"
           :required="true"
-          :is-valid="isMeetingPointValid"
-          @update:model-value="(value) => (meetingPoint = value)"
+          :is-valid="isAddressValid"
+          @update:model-value="(value) => (address = value)"
         />
       </div>
       </div>
