@@ -95,25 +95,6 @@ const formatLabel = (label: string) => {
 onMounted(async () => {
   try {
     loading.value = true;
-    const [fetchedMarkers, fetchedEvents, fetchedHousehold] = await Promise.all([
-      getAllMarkers(),  // Fetch markers from the backend
-      fetchEvents(),     // Fetch events using the mock function
-      getMarkerByHousehold(),  // Fetch markers by household from the backend
-    ]);
-
-    markers.value = [...fetchedMarkers, fetchedHousehold];  // Combine markers from API and household into the ref
-    events.value = fetchedEvents;    // Assign fetched events to ref
-
-  } catch (err: any) {
-    error.value = err.message;
-  } finally {
-    loading.value = false;
-  }
-});
-
-onMounted(async () => {
-  try {
-    loading.value = true;
 
     // Fetch markers and events in parallel (both are arrays)
     const [fetchedMarkers, fetchedEvents] = await Promise.all([
