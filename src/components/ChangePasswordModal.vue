@@ -180,24 +180,8 @@ const handleConfirm = () => {
   border: none;
 }
 
-.cancel-button {
-  background-color: var(--color-background-mute);
-  color: var(--color-text);
-}
-
-.save-button {
-  background-color: var(--color-orange);
-  color: var(--color-accent-1);
-}
-
 .cancel-button:hover,
 .save-button:hover {
   filter: brightness(var(--hover-brightness, 0.9));
-}
-
-.error-message {
-  margin-top: 1rem;
-  color: #e3342f;
-  font-size: 0.9rem;
 }
 </style>

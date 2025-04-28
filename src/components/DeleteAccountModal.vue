@@ -62,11 +62,6 @@ const emit = defineEmits<{
   border: none;
 }
 
-.cancel-button {
-  background-color: var(--color-background-mute);
-  color: var(--color-text);
-}
-
 .delete-button {
   background-color: var(--color-danger);
   color: var(--color-danger-text);
