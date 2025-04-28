@@ -3,9 +3,9 @@ import type { UserDTO } from '@/types/dto/UserDTO'
 import type { UpdatePasswordDTO } from '@/types/dto/UpdatePasswordDTO'
 
 // Get the current user by ID
-export const getCurrentUser = async (id: number): Promise<UserDTO> => {
+export const getCurrentUser = async (): Promise<UserDTO> => {
   try {
-    const response = await apiClient.get<UserDTO>(`/api/user/user-details/${id}`);
+    const response = await apiClient.get<UserDTO>(`/user/user-details/`);
     return response.data;
   } catch (error) {
     throw new Error('Error fetching user details');
@@ -15,7 +15,7 @@ export const getCurrentUser = async (id: number): Promise<UserDTO> => {
 //Update general details
 export const updateUser = async (userDto: UserDTO): Promise<void> => {
   try {
-    await apiClient.put('/api/user/update-user-details', userDto);
+    await apiClient.put('/user/update-user-details', userDto);
   } catch (error) {
     throw new Error('Error updating user details');
   }
@@ -24,7 +24,7 @@ export const updateUser = async (userDto: UserDTO): Promise<void> => {
 // Update password
 export const updatePassword = async (passwordDto: UpdatePasswordDTO): Promise<void> => {
   try {
-    await apiClient.put('/api/user/update-password', passwordDto);
+    await apiClient.put('/user/update-password', passwordDto);
   } catch (error) {
     throw new Error('Error updating password');
   }
@@ -33,7 +33,7 @@ export const updatePassword = async (passwordDto: UpdatePasswordDTO): Promise<vo
 // Delete a user by ID
 export const deleteUser = async (id: number): Promise<void> => {
   try {
-    await apiClient.delete(`/api/user/delete/${id}`);
+    await apiClient.delete(`/user/delete/${id}`);
   } catch (error) {
     throw new Error('Error deleting user');
   }
