@@ -2,26 +2,37 @@
 import type { MemberRequest } from '@/types/dto/MemberRequest.ts';
 
 const props = defineProps({
-  member: {
-    type: Object as () => MemberRequest,
-    required: true,
+
+  cardTitle: {
+    type: String,
+    default: 'Kortet',
+  },
+
+  cardDescription: {
+    type: String,
+    default: 'Beskrivelse av kortet',
   },
 });
+
+const memberTypeOptions = [
+  { value: 'ADULT', text: 'Voksen' },
+  { value: 'CHILD', text: 'Barn' },
+  { value: 'PET', text: 'Dyr' }
+];
 
 const emit = defineEmits(['removeMember']);
 
 const handleRemoveMember = () => {
   console.log('Removing member...');
-  
-  emit('removeMember', { member: props.member });
+  emit('removeMember');
 };
 </script>
 
 <template>
   <div class="member-card">
     <div class="member-info">
-      <p class="member-name">{{ member.firstName }} {{ member.lastName }}</p>
-      <p class="member-type">Type: {{ member.memberType }}</p>
+      <p class="member-name">{{ cardTitle }}</p>
+      <p class="member-type">{{ cardDescription }}</p>
     </div>
     <button class="remove-button" @click="handleRemoveMember" aria-label="Remove member">
       ✕
@@ -65,7 +76,7 @@ const handleRemoveMember = () => {
 .remove-button {
   width: auto;
   height: auto;
-  margin: 0;
+  margin: 0 0 0 1rem;
   background: none;
   border: none;
   color: var(--color-danger);
