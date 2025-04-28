@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { isTokenValid } from '@/api/authentication'
 import HomeView from '../views/HomeView.vue'
 
 const router = createRouter({
@@ -33,6 +34,36 @@ const router = createRouter({
       component: () => import('../views/RegisterView.vue'),
     },
     {
+      path: '/profile',
+      name: 'profile',
+      component: () => import('../views/ProfileView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/create-household',
+      name: 'create-household',
+      component: () => import('../views/CreateHouseholdView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/edit-household',
+      name: 'edit-household',
+      component: () => import('../views/EditHouseholdView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/create-group',
+      name: 'create-group',
+      component: () => import('../views/CreateGroupView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/house-groups',
+      name: 'house-groups',
+      component: () => import('../views/HouseGroupsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/before',
       name: 'before',
 
@@ -54,9 +85,30 @@ const router = createRouter({
       path: '/map',
       name: 'map',
 
-      component: () => import('@/views/MapView.vue')
+      component: () => import('@/views/MapView.vue'),
+    },
+    {
+      path: '/beredskap',
+      name: 'beredskap',
+      component: () => import('@/views/PrepView.vue'),
+    },
+    {
+      path: '/privacy',
+      name: 'privacy',
+
+      component: () => import('@/views/PrivacyAgreementView.vue')
     },
   ],
 })
+
+router.beforeEach((to, from, next) => {
+  const isAuthenticated = isTokenValid();
+  if (to.matched.some(record => record.meta.requiresAuth) && !isAuthenticated) {
+    next({ name: 'login' })
+  } else {
+    next()
+  }
+})
+
 
 export default router

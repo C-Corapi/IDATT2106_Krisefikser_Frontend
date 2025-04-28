@@ -4,29 +4,29 @@
   import FormInput from '@/components/FormInput.vue';
   import { register } from '@/api/authentication';
   import type { RegisterRequest } from '@/types/dto/RegisterRequest';
+  import PrivacyAgreementModal from '@/components/PrivacyAgreementModal.vue';
 
+  const title = 'Opprett bruker';
+  const description = 'Vennligst oppgi nødvendig informasjon for å registrere deg.';
+  const firstNameText = 'Fornavn';
+  const firstNamePlaceholder = 'Skriv inn fornavnet ditt';
 
-  const title = 'Sign Up';
-  const description = 'Please enter required information to sign up.';
-  const firstNameText = 'First Name';
-  const firstNamePlaceholder = 'Enter your first name';
+  const lastNameText = 'Etternavn';
+  const lastNamePlaceholder = 'Skriv inn etternavnet ditt';
 
-  const lastNameText = 'Last Name';
-  const lastNamePlaceholder = 'Enter your last name';
+  const emailText = 'E-post';
+  const emailPlaceholder = 'Skriv inn e-posten din';
 
-  const emailText = 'Email';
-  const emailPlaceholder = 'Enter your email';
+  const passwordText = 'Passord';
+  const passwordPlaceholder = 'Skriv inn passordet ditt';
 
-  const passwordText = 'Password';
-  const passwordPlaceholder = 'Enter your password';
+  const repeatPasswordText = 'Bekreft passord';
+  const repeatPasswordPlaceholder = 'Gjenta passord for å bekrefte';
 
-  const repeatPasswordText = 'Confirm Password';
-  const repeatPasswordPlaceholder = 'Re-enter your password to confirm';
+  const registerButton = 'Registrer';
 
-  const registerButton = 'Register';
-
-  const newUser = 'Already have an account?';
-  const goToLogin = 'Sign In';
+  const newUser = 'Har du allerede en konto?';
+  const goToLogin = 'Logg inn her';
 
   const router = useRouter();
 
@@ -36,6 +36,7 @@
   const email = ref('');
   const password = ref('');
   const repeatPassword = ref('');
+  const privacyAgreement = ref(false);
 
 
 
@@ -51,6 +52,9 @@
     { text: '', isValid: false },
     { text: '', isValid: false }
   ]);
+  const isPrivacyAgreementValid = ref<boolean | undefined>(undefined);
+  const showPrivacyModal = ref(false);
+
 
 
   const routeToLogin = () => {
@@ -62,16 +66,18 @@
   const validateFirstName = (firstName: string): boolean => /^[a-zA-Z]+(?: [a-zA-Z]+)*$/.test(firstName.trim());
   const validateLastName = (lastName: string): boolean => /^[a-zA-Z]+(?:[-' ]?[a-zA-Z]+)*$/.test(lastName.trim());
   const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && email.length >= 6 && email.length <= 40;
-  const validatePassword = (password: string) => { passwordRequirements.value = [
-      { text: 'At least 8 characters', isValid: password.length >= 8 },
-      { text: 'At most 20 characters', isValid: password.length <= 20 },
-      { text: 'Contains at least one lowercase letter', isValid: /[a-z]/.test(password) },
-      { text: 'Contains at least one number', isValid: /[0-9]/.test(password) }
+  const validatePassword = (password: string) => {
+    passwordRequirements.value = [
+      { text: 'Minst 8 tegn', isValid: password.length >= 8 },
+      { text: 'Maksimalt 20 tegn', isValid: password.length <= 20 },
+      { text: 'Inneholder minst én liten bokstav', isValid: /[a-z]/.test(password) },
+      { text: 'Inneholder minst ett tall', isValid: /[0-9]/.test(password) }
     ];
   };
   const validateRepeatPassword = (password: string, repeatPassword: string): boolean => password === repeatPassword;
+  const validatePrivacyAgreement = (value: boolean): boolean => value;
 
-// Watchers for dynamic validation
+  // Watchers for dynamic validation
 watch(firstName, (newValue) => {
   isFirstNameValid.value = validateFirstName(newValue);
 });
@@ -94,6 +100,10 @@ watch(repeatPassword, (newValue) => {
   isRepeatPasswordValid.value = validateRepeatPassword(password.value, newValue);
 });
 
+watch(privacyAgreement, (value) => {
+    isPrivacyAgreementValid.value = validatePrivacyAgreement(value);
+  });
+
 
 
   const handleRegister = async () => {
@@ -104,10 +114,12 @@ watch(repeatPassword, (newValue) => {
         isEmailValid: isEmailValid.value,
         isPasswordValid: isPasswordValid.value,
         isRepeatPasswordValid: isRepeatPasswordValid.value,
+        isPrivacyAgreementValid: isPrivacyAgreementValid.value,
       });
 
     if (!isFirstNameValid.value || !isLastNameValid.value || !isEmailValid.value || !isPasswordValid.value || !isRepeatPasswordValid.value) {
-      errorMessage.value = 'Please fill in all fields correctly.';
+      errorMessage.value = 'Vennligs fyll inn de nødvendige feltene.';
+       isPrivacyAgreementValid.value = false;
       return;
     }
 
@@ -124,7 +136,7 @@ watch(repeatPassword, (newValue) => {
 
   } catch (error) {
     console.error('Error during registration:', error);
-    errorMessage.value = 'Registration failed';
+    errorMessage.value = 'Registrering feilet. Vennligst prøv igjen.';
   }
 };
 
@@ -141,59 +153,74 @@ watch(repeatPassword, (newValue) => {
       {{ errorMessage }}
     </div>
     <form @submit.prevent="handleRegister">
-      <FormInput
-      id="first_name"
-      :label="firstNameText"
-      :model-value="firstName"
-      :placeholder="firstNamePlaceholder"
-      :required="true"
-      :is-valid="isFirstNameValid"
-      @update:model-value="(value) => (firstName = value)"
-    />
+      <div class="form-columns">
+        <div class="column">
 
-    <FormInput
-      id="last_name"
-      :label="lastNameText"
-      :model-value="lastName"
-      :placeholder="lastNamePlaceholder"
-      :required="true"
-      :is-valid="isLastNameValid"
-      @update:model-value="(value) => (lastName = value)"
-    />
+            <FormInput
+            id="first_name"
+            :label="firstNameText"
+            :model-value="firstName"
+            :placeholder="firstNamePlaceholder"
+            :required="true"
+            :is-valid="isFirstNameValid"
+            @update:model-value="(value) => (firstName = value)"
+          />
 
-    <FormInput
-      id="email"
-      :label="emailText"
-      :model-value="email"
-      :placeholder="emailPlaceholder"
-      :required="true"
-      :is-valid="isEmailValid"
-      @update:model-value="(value) => (email = value)"
-    />
+          <FormInput
+            id="last_name"
+            :label="lastNameText"
+            :model-value="lastName"
+            :placeholder="lastNamePlaceholder"
+            :required="true"
+            :is-valid="isLastNameValid"
+            @update:model-value="(value) => (lastName = value)"
+          />
+
+          <FormInput
+            id="email"
+            :label="emailText"
+            :model-value="email"
+            :placeholder="emailPlaceholder"
+            :required="true"
+            :is-valid="isEmailValid"
+            @update:model-value="(value) => (email = value)"
+          />
 
 
-    <FormInput
-      id="password"
-      :label="passwordText"
-      :model-value="password"
-      :placeholder="passwordPlaceholder"
-      :required="true"
-      :is-valid="isPasswordValid"
-      :requirements="passwordRequirements"
-      type="password"
-      @update:model-value="(value) => (password = value)"
-    />
+          <FormInput
+            id="password"
+            :label="passwordText"
+            :model-value="password"
+            :placeholder="passwordPlaceholder"
+            :required="true"
+            :is-valid="isPasswordValid"
+            :requirements="passwordRequirements"
+            type="password"
+            @update:model-value="(value) => (password = value)"
+          />
 
-    <FormInput
-      id="repeatPassword"
-      :label="repeatPasswordText"
-      :model-value="repeatPassword"
-      :placeholder="repeatPasswordPlaceholder"
-      :required="true"
-      :is-valid="isRepeatPasswordValid"
-      type="password"
-      @update:model-value="(value) => (repeatPassword = value)"
-    />
+          <FormInput
+            id="repeatPassword"
+            :label="repeatPasswordText"
+            :model-value="repeatPassword"
+            :placeholder="repeatPasswordPlaceholder"
+            :required="true"
+            :is-valid="isRepeatPasswordValid"
+            type="password"
+            @update:model-value="(value) => (repeatPassword = value)"
+          />
+          <PrivacyAgreementModal v-if="showPrivacyModal" @close="showPrivacyModal = false" />
+          <div class="privacy-agreement">
+          <input type="checkbox" id="privacyAgreement" v-model="privacyAgreement"/>
+          <label for="privacyAgreement" @click.prevent="showPrivacyModal = true">
+          Godkjenn personvernerklæring
+          </label>
+          </div>
+          <p v-if="isPrivacyAgreementValid === false" class="privacy-error">
+          Du må godkjenne personvernerklæringen for å registere en bruker.
+          </p>
+          </div>
+        </div>
         <div>
           <button type="submit" :style="{ marginTop: '50px' }">{{ registerButton }}</button>
         </div>
@@ -239,23 +266,18 @@ h3 {
   width: 15vw;
 }
 
-form {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-}
 
 input {
-  width: 25vw;
-  height: 4vh;
   border: none;
   border-radius: 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   padding: 10px;
   font-size: 16px;
+}
+
+input:not([type="checkbox"]) {
+  width: 25vw;
+  height: 4vh;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
 }
 
 label {
@@ -264,14 +286,37 @@ label {
 
 /* Added error message styling */
 .error-message {
-  color: #ff4d4d;
-  background-color: rgba(255, 77, 77, 0.1);
-  border: 1px solid #ff4d4d;
-  border-radius: 4px;
-  padding: 10px 15px;
-  margin: 10px 0;
-  width: 80%;
+  width: 100%;
   text-align: center;
   font-weight: 500;
+  color: red;
 }
+
+.privacy-agreement {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 25vw;
+  text-decoration: underline;
+}
+
+.privacy-error {
+  color: #e3342f;
+  font-size: 0.85rem;
+  margin-top: 0.3rem;
+  margin-left: 0.5rem;
+  text-align: left;
+}
+
+.input-container input[type="checkbox"] {
+  transform: scale(1.4);
+  accent-color: var(--color-orange);
+  cursor: pointer;
+  margin-top: 0.3rem;
+  margin-bottom: 0.3rem;
+  margin-right: 0.5rem;
+}
+
 </style>

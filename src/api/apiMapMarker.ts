@@ -1,6 +1,7 @@
 import axios from 'axios';
 import type { AxiosResponse } from 'axios';
 import { apiClient } from '@/api/apiClient.ts';
+import { apiClient } from '@/api/apiClient.ts';
 
 // ----------------MARKER API----------------
 const BASE_URL = 'http://localhost:8080/marker';
@@ -59,8 +60,11 @@ export const getMarkersByCategory = async (category: string): Promise<Marker[]> 
 
 // Get location marker by household ID using POST request
 export const getLocationMarkerByHousehold = async (): Promise<Marker> => {
+// Get marker by household ID
+export const getMarkerByHousehold = async (): Promise<Marker> => {
   try {
     const response = await apiClient.get('/get-location');
+    const response: AxiosResponse<Marker> = await apiClient.get(`${BASE_URL}/get-location/`);
     return response.data;
   } catch (error) {
     throw new Error('Error fetching location marker by household');
