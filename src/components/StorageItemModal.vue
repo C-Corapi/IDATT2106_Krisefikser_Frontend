@@ -7,6 +7,7 @@
   import type { ItemType } from '@/types/ItemType.ts'
   import { addItem, deleteItem, getAllItemsOfType, getAllItemTypes } from '@/api/storage.ts'
 
+
   const items = ref<Item[]>([])
   const itemTypes = ref<ItemType[]>([])
 
@@ -79,14 +80,10 @@
       validationMessage.value = 'Fyll ut både utløpsdato og gyldig mengde.';
       return;
     }
-    if (props.mode === 'create') {
-      newItem.value.name = localLabel.value;
-    }
+
     await addItem(newItem.value);
     if (props.mode === 'view') {
       await updateItem();
-    } else if (props.mode === 'create') {
-      emit('close');
     }
     validationMessage.value = '';
 
