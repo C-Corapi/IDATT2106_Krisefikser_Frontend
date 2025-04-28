@@ -82,7 +82,7 @@ export async function deleteItem(id: number) {
 // delete all items of type
 export async function deleteAllItemsOfType(type: string) {
   try {
-    await apiClient.delete(`storage/remove-all/${type}`);
+    await apiClient.delete(`household/storage/remove-all/${type}`);
   } catch (error) {
     if (isAxiosError(error)) {
       errorHandler(error)
