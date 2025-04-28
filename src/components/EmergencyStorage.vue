@@ -95,7 +95,7 @@ const checklistSections = [
 onMounted(async () => {
   sessionStorage.setItem(
     'jwt',
-    'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxIiwicm9sZSI6IkFETUlOIiwiaXNzIjoiaWRhdHQyMTA2IiwiZXhwIjoxNzQ1ODM1MjM0LCJpYXQiOjE3NDU4MzM0MzR9.Hx1pmk6ojWMUKjedjJrnlj-0xzKDxIMPDsCSDbSb9IHh_SfMzIruMcdQLzdEvN0XbWN6woVv6aOEhj7W6O1tXw',
+    'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxIiwicm9sZSI6IkFETUlOIiwiaXNzIjoiaWRhdHQyMTA2IiwiZXhwIjoxNzQ1ODM3MDU1LCJpYXQiOjE3NDU4MzUyNTV9.Grf-yiPvNVRABsZ5z6ozz_yf-w2AqXENkZ8izvfqfvFUbAJ18gpZZlQswGJPwNOtBhs2KBchd8pGivnyx4FCvg',
   )
   categoryMap.value = groupItemsByCategory(await getAllItemsByType())
 })
