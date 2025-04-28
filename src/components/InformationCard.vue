@@ -1,16 +1,24 @@
 <script setup lang="ts">
+
+import { defineProps, defineComponent } from 'vue';
+
 defineProps<{
   title: string;
   description: string;
   link: string;
+  danger?: boolean;
+  component?: any;
 }>();
 
 </script>
 
 <template>
-  <router-link :to="link" class="card-container">
+  <router-link :to="link" :class="['card-container', { danger }]">
     <p class="card-title">{{ title }}</p>
     <p class="card-description">{{ description }}</p>
+    <div v-if ="component" class="card-component">
+      <component :is="component" />
+    </div>
   </router-link>
 </template>
 
@@ -18,6 +26,7 @@ defineProps<{
 .card-container {
   display: flex;
   width: 20rem;
+  min-height: 10rem;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -25,17 +34,16 @@ defineProps<{
   margin: 1rem;
   border-radius: 12px;
   border: 2px solid var(--color-border);
-  background-color: var(--color-background-soft);
-  color: var(--color-text);
+  background-color: var(--color-heading);
+  color: var(--color-header-text);
   transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.1s ease;
   cursor: pointer;
   box-shadow: 0 2px 4px var(--color-background-soft);
 }
 
-.card-container:hover {
-  background-color: var(--color-background-mute);
-  border-color: var(--color-border-hover);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+.card-container.danger {
+  background-color: var(--color-danger); /* Use your red color variable */
+  color: var(--color-danger-text); /* Use your red text color variable */
 }
 
 .card-container:active {
@@ -45,10 +53,7 @@ defineProps<{
 
 .card-title {
   font-weight: bold;
-  color: var(--color-orange);
+  font-size: 1rem;
 }
-.card-description {
-  color: var(--color-blue);
-  text-align: center;
-}
+
 </style>

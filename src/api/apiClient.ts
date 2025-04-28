@@ -11,7 +11,10 @@ export const apiClient = axios.create({
 apiClient.interceptors.request.use(
   async (config) => {
     const token = sessionStorage.getItem('jwt')
-    config.headers.Authorization = token ? `Bearer ${token}` : ''
+    console.log('JWT Token:', token); // Debug log
+    const authHeader = token ? `Bearer ${token}` : '';
+    console.log('Authorization Header:', authHeader); // Log the full header
+    config.headers.Authorization = authHeader;
     return config
   },
   (error) => Promise.reject(error),

@@ -24,8 +24,21 @@ h1 {
   margin-bottom: 20px;
 }
 
+h2 {
+  color: var(--color-heading);
+  font-size: 1rem;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
 h3 {
   color: var(--color-header-text);
+  margin-top: 20px;
+  font-size: 24px;
+}
+h4 {
+  margin-top: 20px;
+  font-size: 20px;
 }
 header{
   background-color: var(--color-background-mute);
@@ -33,6 +46,15 @@ header{
 
 .card{
   background-color: var(--color-heading);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 50px;
+  border-radius: 10px;
+  padding-left: 10px;
+  padding-right: 10px;
+  padding-bottom: 20px;
 }
 
 .error-message {
@@ -64,6 +86,33 @@ button:hover {
 
 a:hover {
   filter: brightness(var(--hover-brightness));
+}
+
+
+form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+
+.form-columns {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  padding-left: 10px;
+  padding-right: 10px;
+  padding-bottom: 20px;
 }
 
 body {

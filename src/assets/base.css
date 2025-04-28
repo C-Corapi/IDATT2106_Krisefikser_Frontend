@@ -27,6 +27,8 @@
   --color-accent-1: rgb(244, 241, 236); /* Accent 1 (FRA MAL) */
   --color-accent-2: rgb(229, 142, 38); /* Accent 2 (FRA MAL) */
   --color-body-text:  rgb(61, 61, 61); /* Text (FRA MAL) */
+  --color-red-light: rgb(235, 139, 132);
+  --color-red-dominant: rgb(226, 72, 72); /* Danger (FRA MAL) */
 }
 
 /* semantic color variables for this project */
@@ -41,7 +43,9 @@
   --color-heading: var(--color-blue);
   --color-text: var(--color-body-text);
   --color-header-text: var(--color-accent-1);
-  
+
+  --color-danger: var(--color-red-light);
+  --color-danger-text: var(--color-body-text);
 
   --hover-brightness: var(--vt-c-white-hover-brightness);
 
@@ -60,6 +64,7 @@
     --color-heading: var(--color-accent-1);
     --color-text: var(--color-accent-1);
     --color-header-text: var(--color-body-text);
+
     --hover-brightness: var(--vt-c-black-hover-brightness);
 
   }

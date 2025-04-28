@@ -14,7 +14,9 @@
       <div class="footer-links">
         <p>Om oss</p>
         <p>Kontakt oss</p>
-        <p>Personvernerklæring</p>
+        <p>
+          <router-link to="/privacy">Personvernerklæring</router-link>
+        </p>
       </div>
     </div>
   </footer>
