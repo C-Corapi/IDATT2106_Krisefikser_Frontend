@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import TheMap from '../components/TheMap.vue';
-import { getAllMarkers } from '../api/apiMapMarker';
+import { getAllMarkers, getMarkerByHousehold } from '../api/apiMapMarker';
 import type { MarkerCategory } from '../api/apiMapMarker';
+import { isAuthenticated } from '../api/authentication';
 
 interface Marker {
   id: number;
@@ -94,12 +95,13 @@ const formatLabel = (label: string) => {
 onMounted(async () => {
   try {
     loading.value = true;
-    const [fetchedMarkers, fetchedEvents] = await Promise.all([
+    const [fetchedMarkers, fetchedEvents, fetchedHousehold] = await Promise.all([
       getAllMarkers(),  // Fetch markers from the backend
-      fetchEvents()     // Fetch events using the mock function
+      fetchEvents(),     // Fetch events using the mock function
+      getMarkerByHousehold(),  // Fetch markers by household from the backend
     ]);
 
-    markers.value = fetchedMarkers;  // Assign markers from API to the ref
+    markers.value = [...fetchedMarkers, fetchedHousehold];  // Combine markers from API and household into the ref
     events.value = fetchedEvents;    // Assign fetched events to ref
 
   } catch (err: any) {
@@ -108,6 +110,37 @@ onMounted(async () => {
     loading.value = false;
   }
 });
+
+onMounted(async () => {
+  try {
+    loading.value = true;
+
+    // Fetch markers and events in parallel (both are arrays)
+    const [fetchedMarkers, fetchedEvents] = await Promise.all([
+      getAllMarkers(),
+      fetchEvents(),
+    ]);
+
+    // Household marker is separate
+    let fetchedHousehold: Marker | null = null;
+
+    if (isAuthenticated.value) {
+      fetchedHousehold = await getMarkerByHousehold();
+    }
+
+    markers.value = [
+      ...fetchedMarkers,
+      ...(fetchedHousehold ? [fetchedHousehold] : []),
+    ];
+    events.value = fetchedEvents;
+
+  } catch (err: any) {
+    error.value = err.message;
+  } finally {
+    loading.value = false;
+  }
+});
+
 </script>
 
 <template>
