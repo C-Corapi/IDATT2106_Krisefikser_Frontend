@@ -1,5 +1,5 @@
 export interface NewItem {
-  type: string;
+  name: string;
   expirationDate: string;
   amount: number;
 }

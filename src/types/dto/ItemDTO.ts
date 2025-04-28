@@ -1,9 +1,8 @@
 export interface ItemDTO {
   id: number;
   name: string;
-  expirationDate: Date;
+  expirationDate: string;
   amount: number;
-  unit: string;
   category: string;
-  ownerId: number;
+  donorId: number;
 }

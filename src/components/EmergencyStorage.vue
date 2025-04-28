@@ -1,166 +1,140 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import StorageItemModal from './StorageItemModal.vue';
-import { ItemCategory } from '@/types/ItemCategory.ts'
+import { ref, onMounted } from 'vue'
+import StorageItemModal from './StorageItemModal.vue'
 import type { ItemThumbnail } from '@/types/ItemThumbnail.ts'
 import type { NewItem } from '@/types/dto/NewItem.ts'
 import { deleteAllItemsOfType, getAllItemsByType } from '@/api/storage.ts'
 
-type Mode = 'view' | 'create';
+type Mode = 'view' | 'create'
 
-const categoryMap = ref<Map<ItemCategory, ItemThumbnail[]>>(new Map())
-const selectedItem = ref<ItemThumbnail | null | NewItem>(null);
-const modalMode = ref<Mode>('view');
+const categoryMap = ref<Map<string, ItemThumbnail[]>>(new Map())
+const selectedItem = ref<ItemThumbnail | null | NewItem>(null)
+const modalMode = ref<Mode>('view')
 
 const openModal = (item: ItemThumbnail) => {
-  selectedItem.value = item;
-  modalMode.value = 'view';
-};
+  modalMode.value = 'view'
+  selectedItem.value = item
+}
 
 const closeModal = () => {
-  selectedItem.value = null;
-};
+  selectedItem.value = null
+}
 
 const openNewItemModal = () => {
+  modalMode.value = 'create'
   selectedItem.value = {
-    type: '',
+    name: '',
     amount: 0,
     expirationDate: '',
   }
-  modalMode.value = 'create';
-};
+}
 
 const handleDeleteItem = async () => {
   if (selectedItem.value) {
-    await deleteAllItemsOfType(selectedItem.value.type);
+    await deleteAllItemsOfType(selectedItem.value.name)
   }
-  closeModal();
-};
+  closeModal()
+}
 
-const handleUpdateItem = async (updated: ItemThumbnail) => {
+const handleUpdateItem = async () => {
   categoryMap.value = groupItemsByCategory(await getAllItemsByType())
-  selectedItem.value = updated;
-};
+}
 
-function groupItemsByCategory(items: ItemThumbnail[]): Map<ItemCategory, ItemThumbnail[]> {
-  const categoryMap = new Map<ItemCategory, ItemThumbnail[]>();
+function groupItemsByCategory(items: ItemThumbnail[]): Map<string, ItemThumbnail[]> {
+  const categoryMap = new Map<string, ItemThumbnail[]>()
 
   for (const item of items) {
-    const categoryItems = categoryMap.get(item.category) ?? [];
-    categoryItems.push(item);
-    categoryMap.set(item.category, categoryItems);
+    const categoryItems = categoryMap.get(item.category) ?? []
+    categoryItems.push(item)
+    categoryMap.set(item.category, categoryItems)
   }
+  console.log(categoryMap)
+  console.log(categoryMap.get('MAT_OG_DRIKKE'))
 
-  return categoryMap;
+  return categoryMap
 }
 
 const checklistSections = [
   {
-    title: "Mat og Drikke",
+    title: 'Mat og Drikke',
     items: [
-      "Rent drikkevann lagret på kanner eller flasker (20L per person).",
-      "Mat som tåler lagring i romtemperatur (nok til 7 dager).",
-      "Grill, kokeapparat eller stormkjøkken.",
-      "Ekstra gassbeholder eller brennstoff.",
-      "Mat og vann til kjæledyr.",
-      "Litt kontanter og flere betalingskort."
-    ]
+      'Rent drikkevann lagret på kanner eller flasker (20L per person).',
+      'Mat som tåler lagring i romtemperatur (nok til 7 dager).',
+      'Grill, kokeapparat eller stormkjøkken.',
+      'Ekstra gassbeholder eller brennstoff.',
+      'Mat og vann til kjæledyr.',
+      'Litt kontanter og flere betalingskort.',
+    ],
   },
   {
-    title: "Informasjon",
+    title: 'Informasjon',
     items: [
-      "DAB-radio som går på batterier, sveiv eller solceller.",
-      "Batterier og ladet batteribank.",
-      "Liste på papir med viktige telefonnummer som for eksempel nødnummer, legevakt, veterinær, familie, venner og naboer."
-    ]
+      'DAB-radio som går på batterier, sveiv eller solceller.',
+      'Batterier og ladet batteribank.',
+      'Liste på papir med viktige telefonnummer som for eksempel nødnummer, legevakt, veterinær, familie, venner og naboer.',
+    ],
   },
   {
-    title: "Legemidler og Hygiene",
+    title: 'Legemidler og Hygiene',
     items: [
-      "Legemidler og førstehjelpsutstyr.",
-      "Jodtabletter (gjelder barn og voksne under 40 år, gravide og ammende).",
-      "Hygieneartikler som våtservietter, håndsprit, bleier, toalettpapir, bind og tamponger."
-    ]
+      'Legemidler og førstehjelpsutstyr.',
+      'Jodtabletter (gjelder barn og voksne under 40 år, gravide og ammende).',
+      'Hygieneartikler som våtservietter, håndsprit, bleier, toalettpapir, bind og tamponger.',
+    ],
   },
   {
-    title: "Varme og Lys",
+    title: 'Varme og Lys',
     items: [
-      "Varme klær og pledd, dyner eller soveposer.",
-      "Fyrstikker og stearinlys.",
-      "Ved – hvis du har vedovn eller peis.",
-      "Gass- eller parafinovn som er beregnet for innendørs bruk.",
-      "Lommelykter eller hodelykter som går på batterier, sveiv eller solceller."
-    ]
-  }
-];
+      'Varme klær og pledd, dyner eller soveposer.',
+      'Fyrstikker og stearinlys.',
+      'Ved – hvis du har vedovn eller peis.',
+      'Gass- eller parafinovn som er beregnet for innendørs bruk.',
+      'Lommelykter eller hodelykter som går på batterier, sveiv eller solceller.',
+    ],
+  },
+]
 
-onMounted(() => {
-  const items: ItemThumbnail[] = [
-    {
-      type: 'Eplejuice',
-      amount: 2,
-      unit: 'liter',
-      category: ItemCategory.MAT_OG_DRIKKE,
-    },
-    {
-      type: 'Brød',
-      amount: 1,
-      unit: 'stk',
-      category: ItemCategory.MAT_OG_DRIKKE,
-    },
-    {
-      type: 'Kokeapparat',
-      amount: 1,
-      unit: 'stk',
-      category: ItemCategory.UTSTYR,
-    },
-    {
-      type: 'Vannflaske',
-      amount: 3,
-      unit: 'stk',
-      category: ItemCategory.UTSTYR,
-    },
-  ];
-  categoryMap.value = groupItemsByCategory(items);
-});
-
+onMounted(async () => {
+  sessionStorage.setItem(
+    'jwt',
+    'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxIiwicm9sZSI6IkFETUlOIiwiaXNzIjoiaWRhdHQyMTA2IiwiZXhwIjoxNzQ1ODMzNDE4LCJpYXQiOjE3NDU4MzE2MTh9.G_bJVc86KWUqMNo0F-bcGixpunWOPq5PS7P64FeUWcS39KxVB0xYjlGmNwGSvjb7UJrmBLykp_tBsT2oRpJWOA',
+  )
+  categoryMap.value = groupItemsByCategory(await getAllItemsByType())
+})
 </script>
 
 <template>
   <div class="container">
-    <div class="column">
-      <h1 class="section-title">Mat & Drikke</h1>
-      <button class="button" @click="openNewItemModal()">Legg til ny</button>
-      <ul class="item-list">
-        <li v-for="item in categoryMap.get(ItemCategory.MAT_OG_DRIKKE)" class="item" @click="openModal(item)">
-          <div class="item-title">{{ item.type }} </div>
-          <div class="item-amount">{{ item.amount }} {{item.unit}}</div>
-        </li>
-      </ul>
-    </div>
-    <div class="column">
-      <h1 class="section-title">Utstyr</h1>
-      <button class="button" @click="openNewItemModal()">Legg til ny</button>
-      <ul class="item-list">
-        <li v-for="item in categoryMap.get(ItemCategory.UTSTYR)" class="item" @click="openModal(item)">
-          <div class="item-title">{{ item.type }}</div>
-          <div class="item-amount">{{ item.amount }} {{item.unit}}</div>
-        </li>
-      </ul>
-    </div>
+    <template v-for="[category, items] of categoryMap">
+      <div class="column">
+        <h1 class="section-title">{{ category }}</h1>
+        <button class="button" @click="openNewItemModal()">Legg til ny</button>
+        <ul class="item-list">
+          <li
+            v-for="item in items"
+            class="item"
+            :key="item.name"
+            @click="openModal(item)"
+          >
+            <div class="item-title">{{ item.name }}</div>
+            <div class="item-amount">{{ item.amount }} {{ item.unit }}</div>
+          </li>
+        </ul>
+      </div>
+    </template>
     <div class="column">
       <h1 class="section-title">Sjekkliste</h1>
-        <div class="checklist">
-          <div v-for="(section, index) in checklistSections" :key="index">
-            <h3>{{ section.title }}</h3>
-            <ul class="checklist-items">
-              <li v-for="(item, i) in section.items" :key="i">
-                <input type="checkbox" :id="'item' + index + '-' + i" />
-                <label :for="'item' + index + '-' + i">{{ item }}</label>
-              </li>
-            </ul>
-          </div>
+      <div class="checklist">
+        <div v-for="(section, index) in checklistSections" :key="index">
+          <h3>{{ section.title }}</h3>
+          <ul class="checklist-items">
+            <li v-for="(item, i) in section.items" :key="i">
+              <input type="checkbox" :id="'item' + index + '-' + i" />
+              <label :for="'item' + index + '-' + i">{{ item }}</label>
+            </li>
+          </ul>
         </div>
+      </div>
     </div>
 
     <StorageItemModal
@@ -170,7 +144,6 @@ onMounted(() => {
       @delete-item="handleDeleteItem"
       @update:item="handleUpdateItem"
     />
-
   </div>
 </template>
 
@@ -226,11 +199,6 @@ onMounted(() => {
   color: var(--color-heading, #333);
 }
 
-.expiry-alert {
-  color: red;
-  font-size: 0.8rem;
-}
-
 .button {
   width: 100%;
 }
@@ -259,7 +227,7 @@ onMounted(() => {
   align-items: center;
 }
 
-.checklist input[type="checkbox"] {
+.checklist input[type='checkbox'] {
   margin-right: 0.5rem;
 }
 </style>

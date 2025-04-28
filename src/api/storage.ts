@@ -5,13 +5,14 @@ import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';
 import type { Item } from '@/types/Item.ts';
 import type { NewItem } from '@/types/dto/NewItem.ts';
 import type { ItemDTO } from '@/types/dto/ItemDTO.ts';
-import { ItemCategory } from '@/types/ItemCategory.ts';
 import type { ItemType } from '@/types/ItemType.ts'
 
 // get all items categorised by type
 export async function getAllItemsByType(): Promise<ItemThumbnail[]> {
   try {
-    return await apiClient.get('/household/storage/get-all');
+    const response = await apiClient.get('/household/storage/get-all');
+    console.log(response);
+    return response.data;
   } catch (error) {
     if (isAxiosError(error)) {
       errorHandler(error);
@@ -23,13 +24,10 @@ export async function getAllItemsByType(): Promise<ItemThumbnail[]> {
 // get all items of a type
 export async function getAllItemsOfType(type: string): Promise<Item[]> {
   try {
-    const response = await apiClient.get(`/household/storage/get-all${type}`);
+    const response = await apiClient.get(`/household/storage/get-all/${type}`);
     return response.data.map((item: ItemDTO) => ({
       id: item.id,
-      name: item.name,
       amount: item.amount,
-      unit: item.unit,
-      category: ItemCategory[item.category as keyof typeof ItemCategory],
       expirationDate: new Date(item.expirationDate),
     }));
   } catch (error) {
@@ -43,7 +41,8 @@ export async function getAllItemsOfType(type: string): Promise<Item[]> {
 // get all item types
 export async function getAllItemTypes(): Promise<ItemType[]> {
   try {
-    return await apiClient.get(`/items/get-all-types`)
+    const response = await apiClient.get(`/items/get-all-types`)
+    return response.data;
   } catch (error) {
     if (isAxiosError(error)) {
       errorHandler(error)
@@ -53,6 +52,7 @@ export async function getAllItemTypes(): Promise<ItemType[]> {
 }
 
 // update item
+
 
 // add item
 export async function addItem(item: NewItem) {
