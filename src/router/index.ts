@@ -46,6 +46,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/house-invite-code',
+      name: 'house-invite-code',
+      component: () => import('../views/HouseholdInviteCodeView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/edit-household',
       name: 'edit-household',
       component: () => import('../views/EditHouseholdView.vue'),
