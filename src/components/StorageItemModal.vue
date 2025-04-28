@@ -79,10 +79,14 @@
       validationMessage.value = 'Fyll ut både utløpsdato og gyldig mengde.';
       return;
     }
-
+    if (props.mode === 'create') {
+      newItem.value.name = localLabel.value;
+    }
     await addItem(newItem.value);
     if (props.mode === 'view') {
       await updateItem();
+    } else if (props.mode === 'create') {
+      emit('close');
     }
     validationMessage.value = '';
 
