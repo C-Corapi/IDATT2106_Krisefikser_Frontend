@@ -98,6 +98,13 @@ const router = createRouter({
 
       component: () => import('@/views/PrivacyAgreementView.vue')
     },
+    {
+      path: '/household',
+      name: 'household',
+
+      component: () => import('@/views/MyHouseholdView.vue'),
+      meta: { requiresAuth: true },
+    }
   ],
 })
 
