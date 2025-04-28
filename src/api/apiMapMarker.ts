@@ -1,9 +1,12 @@
 import axios from 'axios';
 import type { AxiosResponse } from 'axios';
 import { apiClient } from '@/api/apiClient.ts';
+import type { MarkerDto } from '@/types/dto/MarkerDto.ts';
 
 // ----------------MARKER API----------------
 const BASE_URL = 'http://localhost:8080/marker';
+const BASE_HOUSEHOLD_URL = 'http://localhost:8080/household';
+
 
 // Interface to represent the structure of a marker
 export type MarkerCategory =
@@ -25,6 +28,17 @@ export interface Marker {
   latitude: number;
   longitude: number;
   category: MarkerCategory;
+}
+
+export const createMarker = async (markerDto: MarkerDto): Promise<MarkerDto> => {
+  try {
+    console.log('Creating marker with DTO:', markerDto);
+    const response: AxiosResponse<MarkerDto> = await apiClient.post(`${BASE_URL}/create-marker`, markerDto);
+    console.log('Response from createMarker:', response.data);
+    return response.data;
+  } catch (error) {
+    throw new Error('Error creating marker');
+  }
 }
 
 // Get a marker by its ID
@@ -60,7 +74,7 @@ export const getMarkersByCategory = async (category: string): Promise<Marker[]> 
 // Get marker by household ID
 export const getMarkerByHousehold = async (): Promise<Marker> => {
   try {
-    const response: AxiosResponse<Marker> = await apiClient.get(`${BASE_URL}/get-location/`);
+    const response: AxiosResponse<Marker> = await apiClient.get(`${BASE_HOUSEHOLD_URL}/get-location/`);
     return response.data;
   } catch (error) {
     throw new Error('Error fetching location marker by household');
@@ -70,7 +84,7 @@ export const getMarkerByHousehold = async (): Promise<Marker> => {
 // Get meeting point marker by household ID
 export const getMeetingPointMarkerByHousehold = async (householdId: number): Promise<Marker> => {
   try {
-    const response: AxiosResponse<Marker> = await axios.get(`${BASE_URL}/get-meeting-point/${householdId}`);
+    const response: AxiosResponse<Marker> = await axios.get(`${BASE_HOUSEHOLD_URL}/get-meeting-point/${householdId}`);
     return response.data;
   } catch (error) {
     throw new Error('Error fetching meeting point marker by household');
