@@ -48,8 +48,6 @@ function groupItemsByCategory(items: ItemThumbnail[]): Map<string, ItemThumbnail
     categoryItems.push(item)
     categoryMap.set(item.category, categoryItems)
   }
-  console.log(categoryMap)
-  console.log(categoryMap.get('MAT_OG_DRIKKE'))
 
   return categoryMap
 }
@@ -97,7 +95,7 @@ const checklistSections = [
 onMounted(async () => {
   sessionStorage.setItem(
     'jwt',
-    'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxIiwicm9sZSI6IkFETUlOIiwiaXNzIjoiaWRhdHQyMTA2IiwiZXhwIjoxNzQ1ODMzNDE4LCJpYXQiOjE3NDU4MzE2MTh9.G_bJVc86KWUqMNo0F-bcGixpunWOPq5PS7P64FeUWcS39KxVB0xYjlGmNwGSvjb7UJrmBLykp_tBsT2oRpJWOA',
+    'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzUxMiJ9.eyJzdWIiOiIxIiwicm9sZSI6IkFETUlOIiwiaXNzIjoiaWRhdHQyMTA2IiwiZXhwIjoxNzQ1ODM1MjM0LCJpYXQiOjE3NDU4MzM0MzR9.Hx1pmk6ojWMUKjedjJrnlj-0xzKDxIMPDsCSDbSb9IHh_SfMzIruMcdQLzdEvN0XbWN6woVv6aOEhj7W6O1tXw',
   )
   categoryMap.value = groupItemsByCategory(await getAllItemsByType())
 })
@@ -105,7 +103,7 @@ onMounted(async () => {
 
 <template>
   <div class="container">
-    <template v-for="[category, items] of categoryMap">
+    <template v-for="[category, items] of categoryMap" :key="category">
       <div class="column">
         <h1 class="section-title">{{ category }}</h1>
         <button class="button" @click="openNewItemModal()">Legg til ny</button>

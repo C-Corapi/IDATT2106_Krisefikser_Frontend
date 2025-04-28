@@ -81,7 +81,9 @@
     }
 
     await addItem(newItem.value);
-    await updateItem();
+    if (props.mode === 'view') {
+      await updateItem();
+    }
     validationMessage.value = '';
 
     emit('update:item');
@@ -189,7 +191,7 @@
                 Mengde: {{ batch.amount }} {{ props.item.unit ?? '' }}
               </template>
 
-              <span>Utløper: {{ `${batch.expirationDate.getDay()}/${batch.expirationDate.getMonth()}/${batch.expirationDate.getFullYear()}`}}</span>
+              <span>Utløper: {{ `${batch.expirationDate.getUTCDate()}/${batch.expirationDate.getUTCMonth()+1}/${batch.expirationDate.getUTCFullYear()}`}}</span>
             </div>
 
             <div>

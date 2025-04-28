@@ -25,6 +25,7 @@ export async function getAllItemsByType(): Promise<ItemThumbnail[]> {
 export async function getAllItemsOfType(type: string): Promise<Item[]> {
   try {
     const response = await apiClient.get(`/household/storage/get-all/${type}`);
+    console.log(response.data);
     return response.data.map((item: ItemDTO) => ({
       id: item.id,
       amount: item.amount,
