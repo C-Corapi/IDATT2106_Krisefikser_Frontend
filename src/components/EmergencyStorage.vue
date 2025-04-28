@@ -1,204 +1,166 @@
-<!-- src/components/BeredLager.vue -->
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import IconClock from './icons/IconClock.vue';
-// Placeholder for quantity icon; replace with actual icon component
-// import IconQuantity from './icons/IconQuantity.vue';
+import { ref, onMounted } from 'vue'
+import StorageItemModal from './StorageItemModal.vue'
+import type { ItemThumbnail } from '@/types/ItemThumbnail.ts'
+import type { NewItem } from '@/types/dto/NewItem.ts'
+import { deleteAllItemsOfType, getAllItemsByType } from '@/api/storage.ts'
 
-interface Item {
-  id: number;
-  label: string;
-  expirationDate: string;
-  amount: number;
-  unit: string;
+type Mode = 'view' | 'create'
+
+const categoryMap = ref<Map<string, ItemThumbnail[]>>(new Map())
+const selectedItem = ref<ItemThumbnail | NewItem | null>(null)
+const modalMode = ref<Mode>('view')
+
+const openModal = (item: ItemThumbnail) => {
+  modalMode.value = 'view'
+  selectedItem.value = item
 }
 
-const users = ref<Item[]>([]);
-const products = ref<Item[]>([]);
+const closeModal = () => {
+  selectedItem.value = null
+}
 
-// Track which item's dropdown is open
-const activeDropdown = ref<number | null>(null);
-
-onMounted(() => {
-  users.value = [
-    { id: 1, label: 'Bønner', expirationDate: '2025-12-01', amount: 10, unit: 'kg' },
-    { id: 2, label: 'Ris', expirationDate: '2024-06-15', amount: 5, unit: 'kg' },
-    { id: 3, label: 'Kylling', expirationDate: '2024-11-20', amount: 3, unit: 'kg' },
-    { id: 4, label: 'Fisk', expirationDate: '2025-05-10', amount: 2, unit: 'kg' },
-    { id: 5, label: 'Kjøtt', expirationDate: '2026-08-30', amount: 4, unit: 'kg' },
-    { id: 6, label: 'Grønnsaker', expirationDate: '2024-09-25', amount: 8, unit: 'kg' },
-  ];
-
-  products.value = [
-    { id: 8, label: 'Brannslukningsaparat', expirationDate: '2027-01-01', amount: 1, unit: 'stk' },
-  ];
-});
-
-// Generate a unique ID for new items
-const generateUniqueId = (items: Item[]): number => {
-  return items.length > 0 ? Math.max(...items.map(item => item.id)) + 1 : 1;
-};
-
-// Add a new item to the specified list
-const addItem = (type: 'users' | 'products') => {
-  const label = prompt('Enter item label:');
-  const expirationDate = prompt('Enter expiration date (YYYY-MM-DD):');
-  const amountInput = prompt('Enter amount:');
-
-  if (label && expirationDate && amountInput) {
-    const amount = parseInt(amountInput);
-    if (isNaN(amount) || amount < 0) {
-      alert('Amount must be a non-negative number');
-      return;
-    }
-
-    const newItem: Item = {
-      id: generateUniqueId(type === 'users' ? users.value : products.value),
-      label,
-      expirationDate,
-      amount,
-      unit: ''
-    };
-
-    if (type === 'users') {
-      users.value.push(newItem);
-    } else {
-      products.value.push(newItem);
-    }
+const openNewItemModal = () => {
+  modalMode.value = 'create'
+  selectedItem.value = {
+    name: '',
+    amount: 0,
+    expirationDate: '',
   }
-};
+}
 
-// Toggle dropdown for a specific item
-const toggleDropdown = (id: number) => {
-  activeDropdown.value = activeDropdown.value === id ? null : id;
-};
-
-// Handle DELETE action
-const deleteItem = (id: number, type: 'users' | 'products') => {
-  if (type === 'users') {
-    users.value = users.value.filter(item => item.id !== id);
-  } else {
-    products.value = products.value.filter(item => item.id !== id);
+const handleDeleteItem = async () => {
+  if (selectedItem.value) {
+    await deleteAllItemsOfType(selectedItem.value.name)
   }
-  activeDropdown.value = null;
-};
+  closeModal()
+}
 
-// Handle EDIT action
-const editItem = (id: number, type: 'users' | 'products') => {
-  const newLabel = prompt('Enter new label:');
-  const newDate = prompt('Enter new expiration date (YYYY-MM-DD):');
-  const newAmount = prompt('Enter new amount:');
-  if (newLabel && newDate && newAmount) {
-    const amount = parseInt(newAmount);
-    if (isNaN(amount) || amount < 0) {
-      alert('Amount must be a non-negative number');
-      return;
-    }
-    if (type === 'users') {
-      const item = users.value.find(item => item.id === id);
-      if (item) {
-        item.label = newLabel;
-        item.expirationDate = newDate;
-        item.amount = amount;
-      }
-    } else {
-      const item = products.value.find(item => item.id === id);
-      if (item) {
-        item.label = newLabel;
-        item.expirationDate = newDate;
-        item.amount = amount;
-      }
-    }
+const handleUpdateItem = async () => {
+  categoryMap.value = groupItemsByCategory(await getAllItemsByType())
+}
+
+function groupItemsByCategory(items: ItemThumbnail[]): Map<string, ItemThumbnail[]> {
+  const categoryMap = new Map<string, ItemThumbnail[]>()
+
+  for (const item of items) {
+    const categoryItems = categoryMap.get(item.category) ?? []
+    categoryItems.push(item)
+    categoryMap.set(item.category, categoryItems)
   }
-  activeDropdown.value = null;
-};
+
+  return categoryMap
+}
+
+const checklistSections = [
+  {
+    title: 'Mat og Drikke',
+    items: [
+      'Rent drikkevann lagret på kanner eller flasker (20L per person).',
+      'Mat som tåler lagring i romtemperatur (nok til 7 dager).',
+      'Grill, kokeapparat eller stormkjøkken.',
+      'Ekstra gassbeholder eller brennstoff.',
+      'Mat og vann til kjæledyr.',
+      'Litt kontanter og flere betalingskort.',
+    ],
+  },
+  {
+    title: 'Informasjon',
+    items: [
+      'DAB-radio som går på batterier, sveiv eller solceller.',
+      'Batterier og ladet batteribank.',
+      'Liste på papir med viktige telefonnummer som for eksempel nødnummer, legevakt, veterinær, familie, venner og naboer.',
+    ],
+  },
+  {
+    title: 'Legemidler og Hygiene',
+    items: [
+      'Legemidler og førstehjelpsutstyr.',
+      'Jodtabletter (gjelder barn og voksne under 40 år, gravide og ammende).',
+      'Hygieneartikler som våtservietter, håndsprit, bleier, toalettpapir, bind og tamponger.',
+    ],
+  },
+  {
+    title: 'Varme og Lys',
+    items: [
+      'Varme klær og pledd, dyner eller soveposer.',
+      'Fyrstikker og stearinlys.',
+      'Ved – hvis du har vedovn eller peis.',
+      'Gass- eller parafinovn som er beregnet for innendørs bruk.',
+      'Lommelykter eller hodelykter som går på batterier, sveiv eller solceller.',
+    ],
+  },
+]
+
+onMounted(async () => {
+  categoryMap.value = groupItemsByCategory(await getAllItemsByType())
+})
 </script>
 
 <template>
   <div class="container">
+    <template v-for="[category, items] of categoryMap" :key="category">
+      <div class="column">
+        <h1 class="section-title">{{ category }}</h1>
+        <button class="button" @click="openNewItemModal()">Legg til ny</button>
+        <ul class="item-list">
+          <li
+            v-for="item in items"
+            class="item"
+            :key="item.name"
+            @click="openModal(item)"
+          >
+            <div class="item-title">{{ item.name }}</div>
+            <div class="item-amount">{{ item.amount }} {{ item.unit }}</div>
+          </li>
+        </ul>
+      </div>
+    </template>
     <div class="column">
-      <h1 class="section-title">Mat & Drikke</h1>
-      <button class="button" @click="addItem('users')">Legg til</button>
-      <ul class="item-list">
-        <li v-for="item in users" :key="item.id" class="item">
-          <div class="item-title">{{ item.label }}</div>
-          <div class="item-info">
-            <div class="info-group">
-              <div class="info-content">
-                <IconClock class="icon" />
-                <span class="item-text">{{ item.expirationDate }}</span>
-              </div>
-            </div>
-            <div class="info-group">
-              <div class="info-content">
-                <span class="icon icon-quantity">📏</span>
-                <span class="item-text">{{ item.amount }} {{ item.unit }}</span>
-              </div>
-              <div class="dropdown">
-                <button class="dropdown-button" @click="toggleDropdown(item.id)">⋮</button>
-                <div v-if="activeDropdown === item.id" class="dropdown-menu">
-                  <button class="dropdown-item" @click="editItem(item.id, 'users')">Endre</button>
-                  <button class="dropdown-item" @click="deleteItem(item.id, 'users')">Slett</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </li>
-      </ul>
+      <h1 class="section-title">Sjekkliste</h1>
+      <div class="checklist">
+        <div v-for="(section, index) in checklistSections" :key="index">
+          <h3>{{ section.title }}</h3>
+          <ul class="checklist-items">
+            <li v-for="(item, i) in section.items" :key="i">
+              <input type="checkbox" :id="'item' + index + '-' + i" />
+              <label :for="'item' + index + '-' + i">{{ item }}</label>
+            </li>
+          </ul>
+        </div>
+      </div>
     </div>
-    <div class="column">
-      <h1 class="section-title">Utstyr</h1>
-      <button class="button" @click="addItem('products')">Legg til</button>
-      <ul class="item-list">
-        <li v-for="item in products" :key="item.id" class="item">
-          <div class="item-title">{{ item.label }}</div>
-          <div class="item-info">
-            <div class="info-group">
-              <div class="info-content">
-                <IconClock class="icon" />
-                <span class="item-text">{{ item.expirationDate }}</span>
-              </div>
-            </div>
-            <div class="info-group">
-              <div class="info-content">
-                <span class="icon icon-quantity">📏</span>
-                <span class="item-text">{{ item.amount }} {{ item.unit }}</span>
-              </div>
-              <div class="dropdown">
-                <button class="dropdown-button" @click="toggleDropdown(item.id)">⋮</button>
-                <div v-if="activeDropdown === item.id" class="dropdown-menu">
-                  <button class="dropdown-item" @click="editItem(item.id, 'products')">Endre</button>
-                  <button class="dropdown-item" @click="deleteItem(item.id, 'products')">Slett</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </li>
-      </ul>
-    </div>
+
+    <StorageItemModal
+      :item="selectedItem"
+      :mode="modalMode"
+      @close="closeModal"
+      @delete-item="handleDeleteItem"
+      @update-item="handleUpdateItem"
+    />
   </div>
 </template>
 
 <style scoped>
 .container {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
+  display: flex;
+  flex-direction: row;
   align-items: flex-start;
-}
-
-.button {
-  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 2rem;
+  margin: 1rem;
 }
 
 .column {
   display: flex;
   flex-direction: column;
-  width: 300px;
+  margin: 1rem;
+  width: 33%;
   border: 1px solid var(--color-border, #ccc);
   border-radius: 1rem;
   padding: 1rem;
-  background-color: var(--color--background-soft, #f5f5f5);
+  background-color: var(--color-background-soft, #f5f5f5);
 }
 
 .section-title {
@@ -221,6 +183,7 @@ const editItem = (id: number, type: 'users' | 'products') => {
   border-bottom: 1px solid var(--color-border, #ccc);
   color: var(--color-heading, #333);
   position: relative;
+  cursor: pointer;
 }
 
 .item-title {
@@ -230,81 +193,35 @@ const editItem = (id: number, type: 'users' | 'products') => {
   color: var(--color-heading, #333);
 }
 
-.item-info {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  font-size: 0.9rem;
-  color: var(--color-heading, #333);
-}
-
-.info-group {
-  display: grid;
-  grid-template-columns: 1fr auto; /* First column for icon+text, second for button */
+.button {
   width: 100%;
-  align-items: center;
 }
 
-.info-content {
+.checklist {
+  margin-top: 0.5rem;
+}
+
+.checklist h3 {
+  font-size: 1.2rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-orange);
+}
+
+.checklist-items {
+  list-style-type: none;
+  padding-left: 0;
+  margin-top: 0.5rem;
+}
+
+.checklist-items li {
+  color: var(--color-blue);
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
   display: flex;
   align-items: center;
-  gap: 0.5rem; /* Space between icon and text */
 }
 
-.icon {
-  width: 16px;
-  height: 16px;
-}
-
-.icon-quantity {
-  font-size: 16px;
-}
-
-.dropdown {
-  display: inline-flex;
-  align-items: center;
-}
-
-.dropdown-button {
-  background: var(--color-background, #fff);
-  border: 1px solid var(--color-border, #ccc);
-  font-size: 0.9rem;
-  cursor: pointer;
-  padding: 0.2rem 0.4rem;
-  color: var(--color-text, #333);
-  border-radius: 3px;
-  line-height: 1;
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.dropdown-menu {
-  position: absolute;
-  right: 0;
-  top: 100%;
-  background-color: var(--color-background, #fff);
-  border: 1px solid var(--color-border, #ccc);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-  z-index: 10;
-  min-width: 100px;
-}
-
-.dropdown-item {
-  display: block;
-  width: 100%;
-  padding: 0.5rem 1rem;
-  background: none;
-  border: none;
-  text-align: left;
-  cursor: pointer;
-  font-size: 0.9rem;
-  color: var(--color-text, #333);
-}
-
-.dropdown-item:hover {
-  background-color: var(--color-background-soft, #f0f0f0);
+.checklist input[type='checkbox'] {
+  margin-right: 0.5rem;
 }
 </style>
