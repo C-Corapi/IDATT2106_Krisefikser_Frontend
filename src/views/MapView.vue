@@ -3,7 +3,7 @@ import { ref, onMounted, computed } from 'vue';
 import TheMap from '../components/TheMap.vue';
 import { getAllMarkers, getMarkerByHousehold } from '../api/apiMapMarker';
 import type { MarkerCategory } from '../api/apiMapMarker';
-import { isAuthenticated } from '../api/authentication';
+import { isAuthenticated } from '@/api/authentication';
 
 interface Marker {
   id: number;
