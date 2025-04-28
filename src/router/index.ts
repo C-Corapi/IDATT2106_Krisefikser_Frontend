@@ -88,8 +88,8 @@ const router = createRouter({
       component: () => import('@/views/MapView.vue'),
     },
     {
-      path: '/beredskap',
-      name: 'beredskap',
+      path: '/preparedness',
+      name: 'preparedness',
       component: () => import('@/views/PrepView.vue'),
     },
     {
