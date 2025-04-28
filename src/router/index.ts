@@ -98,6 +98,12 @@ const router = createRouter({
 
       component: () => import('@/views/PrivacyAgreementView.vue')
     },
+    {
+      path: '/edit-profile',
+      name: 'edit-profile',
+
+      component: () => import('@/views/EditProfileView.vue')
+    },
   ],
 })
 
