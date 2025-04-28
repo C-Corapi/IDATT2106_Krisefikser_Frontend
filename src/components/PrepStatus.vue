@@ -50,7 +50,7 @@ const overallPercentage = ref(66);   // Placeholder for overall preparedness
 
     <!-- Overall Preparedness -->
     <div class="overall">
-      <p class="overall-title">Overall Beredskap</p>
+      <p class="overall-title">Sammenlagt</p>
       <div class="progress-bar">
         <div :style="{ width: overallPercentage + '%' }" class="progress"></div>
       </div>
