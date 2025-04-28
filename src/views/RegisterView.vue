@@ -118,7 +118,7 @@ watch(privacyAgreement, (value) => {
       });
 
     if (!isFirstNameValid.value || !isLastNameValid.value || !isEmailValid.value || !isPasswordValid.value || !isRepeatPasswordValid.value) {
-      errorMessage.value = 'Vennligs fyll inn de nødvendige feltene.';
+      errorMessage.value = 'Vennligst fyll inn de nødvendige feltene.';
        isPrivacyAgreementValid.value = false;
       return;
     }
