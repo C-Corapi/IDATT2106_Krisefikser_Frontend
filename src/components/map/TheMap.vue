@@ -2,9 +2,10 @@
 import { ref, onMounted, computed, h, watch, type Ref } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import L from 'leaflet';
-import { LMap, LTileLayer, LMarker } from '@vue-leaflet/vue-leaflet';
+import { LMap, LTileLayer, LMarker, LCircle} from '@vue-leaflet/vue-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { iconComponents as mapIcons } from '../../composables/useMapIcons.ts';
+import { CRISIS_LEVELS } from '../../composables/useMapIcons.ts';
 
 // Interfaces for Marker and Event
 interface Marker {
@@ -25,7 +26,7 @@ interface Event {
   latitude: number;
   longitude: number;
   radius: number;
-  crisisLevel: number;
+  crisisLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
   startTime: number;
   endTime: number;
 }
@@ -51,10 +52,11 @@ type LeafletAnyIcon = L.Icon | L.DivIcon;
 // Function to create map icons dynamically based on type (marker or event)
 const createMapIcon = async (
   type: 'marker' | 'event',
-  key: string
+  key: string,
 ): Promise<L.Icon<L.IconOptions>> => {
-  const iconSize: [number, number] = [40, 40];
-  const iconAnchor: [number, number] = [20, 40];
+
+  const iconAnchor: [number, number] = [17, 18]; // Center the icon at the coordinate
+  const iconSize: [number, number] = [30, 30];
 
   let iconHtml: string;
 
@@ -64,7 +66,7 @@ const createMapIcon = async (
     iconHtml = await renderToString(vnode);
   } else {
     // Fallback icon if not found
-    iconHtml = `<img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" width="40" height="40" />`;
+    iconHtml = `<img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" width="30" height="30" />`;
   }
 
   return new L.DivIcon({
@@ -79,7 +81,7 @@ const createMapIcon = async (
 // Reactive map icon storage for markers and events
 const markerIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
 const eventIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
-  const userIcon = ref<L.Icon<L.IconOptions> | null>(null);
+const userIcon = ref<L.Icon<L.IconOptions> | null>(null);
 
 // User's location (if available)
 const userLocation = ref<{
@@ -204,6 +206,20 @@ onMounted(async () => {
         :icon="eventIcons[event.eventType]"
         @click="showOverlay(event, 'event')"
       />
+
+      <!-- Event radius circles -->
+      <l-circle
+        v-for="event in props.events"
+        :key="'circle-' + event.eventId"
+        :lat-lng="[event.latitude, event.longitude]"
+        :radius="event.radius"
+        :color="CRISIS_LEVELS[event.crisisLevel]"
+        :fill-color="CRISIS_LEVELS[event.crisisLevel]"
+        :fill-opacity="0.4"
+        :weight="4"
+        :dash-array="'20'"
+      />
+
 
       <!-- User location marker -->
       <LMarker

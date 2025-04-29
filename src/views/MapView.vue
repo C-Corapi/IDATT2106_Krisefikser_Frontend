@@ -22,7 +22,7 @@ interface Event {
   latitude: number;
   longitude: number;
   radius: number;
-  crisisLevel: number;
+  crisisLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
   startTime: number;
   endTime: number;
 }
@@ -32,10 +32,10 @@ const fetchEvents = async (): Promise<Event[]> => {
   return new Promise(resolve => {
     setTimeout(() => {
       resolve([
-        { eventId: 101, eventType: 'ATOMUHELL', description: 'Nuclear spill event', latitude: 63.431, longitude: 10.391, radius: 2, crisisLevel: 3, startTime: Date.now(), endTime: Date.now() + 100000 },
-        { eventId: 102, eventType: 'OVERSVØMMELSE', description: 'Severe flooding in Trondheim', latitude: 63.433, longitude: 10.393, radius: 5, crisisLevel: 2, startTime: Date.now(), endTime: Date.now() + 200000 },
-        { eventId: 103, eventType: 'BRANN', description: 'Forest fire near Trondheim', latitude: 63.434, longitude: 10.388, radius: 3, crisisLevel: 4, startTime: Date.now(), endTime: Date.now() + 300000 },
-        { eventId: 104, eventType: 'JORDSKJELV', description: 'Minor earthquake detected', latitude: 63.436, longitude: 10.386, radius: 1, crisisLevel: 1, startTime: Date.now(), endTime: Date.now() + 400000 }
+        { eventId: 101, eventType: 'ATOMUHELL', description: 'Nuclear spill event', latitude: 63.431, longitude: 10.4, radius: 200, crisisLevel: 'HIGH', startTime: Date.now(), endTime: Date.now() + 100000 },
+        { eventId: 102, eventType: 'OVERSVØMMELSE', description: 'Severe flooding in Trondheim', latitude: 63.433, longitude: 10.36, radius: 500, crisisLevel: 'MEDIUM', startTime: Date.now(), endTime: Date.now() + 200000 },
+        { eventId: 103, eventType: 'BRANN', description: 'Forest fire near Trondheim', latitude: 63.434, longitude: 10.386, radius: 250, crisisLevel: 'CRITICAL', startTime: Date.now(), endTime: Date.now() + 300000 },
+        { eventId: 104, eventType: 'JORDSKJELV', description: 'Minor earthquake detected', latitude: 63.436, longitude: 10.37, radius: 200, crisisLevel: 'LOW', startTime: Date.now(), endTime: Date.now() + 400000 }
       ]);
     }, 500);
   });

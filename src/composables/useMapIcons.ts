@@ -1,29 +1,31 @@
 import { defineComponent, h } from 'vue';
 
-const ICON_SIZE = '35px';
+const ICON_CIRCLE_SIZE = '35px';
+const ICON_EMOJI_SIZE = '28px';
 
-const CRISIS_LEVELS = {
-  LOW: 'rgb(0, 255, 0)',
-  MEDIUM: 'rgb(255, 255, 0)',
-  HIGH: 'rgb(255, 165, 0)',
+export const CRISIS_LEVELS = {
+  LOW: 'rgb(255, 196, 0)',
+  MEDIUM: 'rgb(255, 145, 0)',
+  HIGH: 'rgb(255, 89, 0)',
   CRITICAL: 'rgb(255, 0, 0)',
 };
 
-const IconBase = (emoji: string, background: string) =>
+// General design for MARKER icons
+const MarkerIconBase = (emoji: string, background: string) =>
   defineComponent(() => () =>
     h(
       'div',
       {
         style: {
-          width: ICON_SIZE,
-          height: ICON_SIZE,
+          width: ICON_CIRCLE_SIZE,
+          height: ICON_CIRCLE_SIZE,
           borderRadius: '50%',
           backgroundColor: background,
           color: 'white',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          fontSize: '24px',
+          fontSize: ICON_EMOJI_SIZE,
           fontWeight: 'bold',
           border: '1px solid white',
           boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
@@ -33,34 +35,58 @@ const IconBase = (emoji: string, background: string) =>
     )
   );
 
+// General design for EVENT icons
+const EventIconBase = (emoji: string) =>
+  defineComponent(() => () =>
+    h(
+      'div',
+      {
+        style: {
+          width: ICON_CIRCLE_SIZE,
+          height: ICON_CIRCLE_SIZE,
+          borderRadius: '50%',
+          backgroundColor: 'rgba(252, 0, 0, 0.55)',
+          color: 'white',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          fontSize: ICON_EMOJI_SIZE,
+          fontWeight: 'bold',
+        },
+      },
+      emoji
+    )
+  );
+
 export const iconComponents = {
+
   // EVENTS
-  BRANN: IconBase('🔥', 'rgb(209, 0, 0)'),
-  OVERSVØMMELSE: IconBase('🌊', 'rgb(209, 0, 0)'),
-  JORDSKJELV: IconBase('🌍', 'rgb(209, 0, 0)'),
-  ATOMUHELL: IconBase('☢️', 'rgb(209, 0, 0)'),
-  ORKAN: IconBase('🌀', 'rgb(209, 0, 0)'),
-  TORNADO: IconBase('🌪️', 'rgb(209, 0, 0)'),
-  SKOGBRANN: IconBase('🌲', 'rgb(209, 0, 0)'),
-  JORDSKRED: IconBase('⛰️', 'rgb(209, 0, 0)'),
-  SKYTEEPISODE: IconBase('🔫', 'rgb(209, 0, 0)'),
-  BOMBING: IconBase('💣', 'rgb(209, 0, 0)'),
-  STRØMBRUDD: IconBase('⚡', 'rgb(209, 0, 0)'),
-  VANNMANGEL: IconBase('🚱', 'rgb(209, 0, 0)'),
-  BROKOLLAPS: IconBase('🌉', 'rgb(209, 0, 0)'),
-  SYKDOMSUTBRUDD: IconBase('🦠', 'rgb(209, 0, 0)'),
+  BRANN: EventIconBase('🔥'),
+  OVERSVØMMELSE: EventIconBase('🌊'),
+  JORDSKJELV: EventIconBase('🌀'),
+  ATOMUHELL: EventIconBase('☢️'),
+  ORKAN: EventIconBase('🌪️'),
+  TORNADO: EventIconBase('🌪️'),
+  SKOGBRANN: EventIconBase('🌲'),
+  JORDSKRED: EventIconBase('⛰️'),
+  SKYTEEPISODE: EventIconBase('🔫'),
+  BOMBING: EventIconBase('💣'),
+  STRØMBRUDD: EventIconBase('⚡'),
+  VANNMANGEL: EventIconBase('🚱'),
+  BROKOLLAPS: EventIconBase('🌉'),
+  SYKDOMSUTBRUDD: EventIconBase('🦠'),
 
   // MARKERS
-  HJEM: IconBase('🏠', 'rgb(255, 255, 255)'),
-  MØTESTED: IconBase('📍', 'rgb(255, 255, 255)'),
-  SYKEHUS: IconBase('🏥', 'rgb(255, 255, 255)'),
-  TILFLUKSROM: IconBase('🛡️', 'rgb(255, 255, 255)'),
-  BRANNSTASJON: IconBase('🚒', 'rgb(255, 255, 255)'),
-  HJERTESTARTER: IconBase('❤️', 'rgb(255, 255, 255)'),
-  DRIVSTOFF: IconBase('⛽', 'rgb(255, 255, 255)'),
-  VANNSTASJON: IconBase('💧', 'rgb(255, 255, 255)'),
-  MATSTASJON: IconBase('🍞', 'rgb(255, 255, 255)'),
-  INFORMASJON: IconBase('ℹ️', 'rgb(255, 255, 255)'),
-  UTSTYRSSENTRAL: IconBase('🧰', 'rgb(255, 255, 255)'),
+  HJEM: MarkerIconBase('🏠', 'rgb(255, 255, 255)'),
+  MØTESTED: MarkerIconBase('📍', 'rgb(255, 255, 255)'),
+  SYKEHUS: MarkerIconBase('🏥', 'rgb(255, 255, 255)'),
+  TILFLUKSROM: MarkerIconBase('🏚️', 'rgb(255, 255, 255)'),
+  BRANNSTASJON: MarkerIconBase('🚒', 'rgb(255, 255, 255)'),
+  HJERTESTARTER: MarkerIconBase('❤️', 'rgb(255, 255, 255)'),
+  DRIVSTOFF: MarkerIconBase('⛽', 'rgb(255, 255, 255)'),
+  VANNSTASJON: MarkerIconBase('💧', 'rgb(255, 255, 255)'),
+  MATSTASJON: MarkerIconBase('🍞', 'rgb(255, 255, 255)'),
+  INFORMASJON: MarkerIconBase('ℹ️', 'rgb(255, 255, 255)'),
+  UTSTYRSSENTRAL: MarkerIconBase('🧰', 'rgb(255, 255, 255)'),
 };
 
