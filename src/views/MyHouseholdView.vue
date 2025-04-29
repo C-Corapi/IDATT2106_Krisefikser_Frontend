@@ -55,30 +55,30 @@ const handleDeleteUser = () => {
 </script>
 
 <template>
-  <div class="list-container">
-    <div class="list-column">
-      <h1 class="list-title">Min Husstand</h1>
-      <h2 class="list-subtitle">Invitasjons Kode</h2>
-      <h2 class="list-code">{{ inviteCode }}</h2>
-      <ul class="entry-list">
-        <li
-          v-for="user in users"
-          class="entry"
-          :key="user.id"
-          @click="openModal(user)"
-        >
-          <div class="entry-container">
-            <div class="entry-text">
-              <div class="entry-title">{{ user.firstName }} {{ user.lastName }}</div>
-              <div class="entry-subtitle">{{ user.email }}</div>
+  <div class="container">
+    <div class="list-container">
+      <div class="list-column">
+        <h1 class="list-title">Min Husstand</h1>
+        <ul class="entry-list">
+          <li
+            v-for="user in users"
+            class="entry"
+            :key="user.id"
+            @click="openModal(user)"
+          >
+            <div class="entry-container">
+              <div class="entry-text">
+                <div class="entry-title">{{ user.firstName }} {{ user.lastName }}</div>
+                <div class="entry-subtitle">{{ user.email }}</div>
+              </div>
+              <div class="entry-buttons">
+                <button class="edit-button one" @click.stop=""></button>
+                  <button class="edit-button two" @click.stop="handleDeleteUser"></button>
+              </div>
             </div>
-            <div class="entry-buttons">
-              <button class="edit-button add" @click.stop=""></button>
-                <button class="edit-button delete" @click.stop="handleDeleteUser"></button>
-            </div>
-          </div>
-        </li>
-      </ul>
+          </li>
+        </ul>
+      </div>
     </div>
 
     <UserModal
@@ -87,12 +87,42 @@ const handleDeleteUser = () => {
       @close="closeModal"
       @delete-user="handleDeleteUser"
     />
+    <div class="invite-container">
+        <h2 class="invite-title">Invitasjons Kode</h2>
+        <h2 class="invite-code">{{ inviteCode }}</h2>
+    </div>
   </div>
 </template>
 
+
 <style scoped>
 
-.list-code {
+/** SE OGSÅ MAIN.CSS */
+
+.container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+}
+
+.invite-container {
+  border-radius: 0.5rem;
+  background-color: var(--color-blue);
+  text-align: center;
+  font-size: 1.2rem;
+  color: var(--color-header-text);
+  padding: 5rem;
+}
+
+.invite-title {
+  font-size: 2rem;
+  color: var(--color-header-text);
+  margin-bottom: 1rem;
+}
+
+.invite-code {
   border: 4px solid var(--color-orange);
   border-radius: 1rem;
   background-color: var(--color-blue);
@@ -102,8 +132,17 @@ const handleDeleteUser = () => {
   margin-bottom: 1rem;
 }
 
+.list-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: fit-content;
+}
+
 .entry-container {
   display: flex;
+  width: 100%;
+  gap: 2rem;
   justify-content: space-between;
   align-items: center;
 }
@@ -123,11 +162,11 @@ const handleDeleteUser = () => {
   cursor: pointer;
 }
 
-.edit-button.add {
+.edit-button.one {
   background-color: rgb(41, 188, 0)
 
 }
-.edit-button.delete {
+.edit-button.two {
   background-color: rgb(255, 0, 0)
 }
 
