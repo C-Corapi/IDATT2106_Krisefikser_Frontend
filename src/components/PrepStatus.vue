@@ -13,7 +13,7 @@ const overallPercentage = ref(66);   // Placeholder for overall preparedness
 
 <template>
   <div class="preparedness-container">
-    <h3>Preparedness Tracker</h3>
+    <h3> </h3>
 
     <!-- Mat & Drikke Category -->
     <div class="category">
@@ -50,7 +50,7 @@ const overallPercentage = ref(66);   // Placeholder for overall preparedness
 
     <!-- Overall Preparedness -->
     <div class="overall">
-      <p class="overall-title">Overall Preparedness</p>
+      <p class="overall-title">Sammenlagt</p>
       <div class="progress-bar">
         <div :style="{ width: overallPercentage + '%' }" class="progress"></div>
       </div>
@@ -62,7 +62,6 @@ const overallPercentage = ref(66);   // Placeholder for overall preparedness
 <style scoped>
 .preparedness-container {
   width: 100%;
-  background-color: var(--color-background-soft);
 }
 
 h3 {
