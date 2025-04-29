@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { AxiosResponse } from 'axios';
 import { apiClient } from '@/api/apiClient.ts';
-import type { MarkerDto } from '@/types/dto/MarkerDto.ts';
+import type { MarkerDto } from '@/types/dto/MarkerDto';
 
 // ----------------MARKER API----------------
 const BASE_URL = 'http://localhost:8080/marker';
