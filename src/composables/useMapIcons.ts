@@ -2,6 +2,13 @@ import { defineComponent, h } from 'vue';
 
 const ICON_SIZE = '35px';
 
+const CRISIS_LEVELS = {
+  LOW: 'rgb(0, 255, 0)',
+  MEDIUM: 'rgb(255, 255, 0)',
+  HIGH: 'rgb(255, 165, 0)',
+  CRITICAL: 'rgb(255, 0, 0)',
+};
+
 const IconBase = (emoji: string, background: string) =>
   defineComponent(() => () =>
     h(
