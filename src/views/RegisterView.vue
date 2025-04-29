@@ -63,8 +63,8 @@
     console.log('Navigating to login page...');
   };
 
-  const validateFirstName = (firstName: string): boolean => /^[a-zA-Z]+(?: [a-zA-Z]+)*$/.test(firstName.trim());
-  const validateLastName = (lastName: string): boolean => /^[a-zA-Z]+(?:[-' ]?[a-zA-Z]+)*$/.test(lastName.trim());
+  const validateFirstName = (firstName: string): boolean => /^[a-zæøåA-ZÆØÅ]+(?: [a-zæøåA-ZÆØÅ]+)*$/.test(firstName.trim());
+  const validateLastName = (lastName: string): boolean => /^[a-zæøåA-ZÆØÅ]+(?:[-' ]?[a-zæøåA-ZÆØÅ]+)*$/.test(lastName.trim());
   const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && email.length >= 6 && email.length <= 40;
   const validatePassword = (password: string) => {
     passwordRequirements.value = [

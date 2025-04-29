@@ -1,13 +1,16 @@
 <script setup lang="ts">
-  import { ref, watch } from 'vue';
+  import { onMounted, ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/FormInput.vue';
   import AddMember from '@/components/AddMembers.vue';
   import AddStorageItem from '@/components/AddStorageItem.vue';
-import type { MemberRequest } from '@/types/dto/MemberRequest';
+  import type { MemberRequest } from '@/types/dto/MemberRequest';
+  import UsersList from '@/components/UsersList.vue';
+  import type { UserDTO } from '@/types/dto/UserDTO';
+  import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers } from '@/api/apiHousehold';
 
   const title = 'Rediger husstand';
-  const description = 'Vennligst oppgi nødvendig informasjon for å redigere husstand.';
+  const description = 'Administrer informasjon, medlemmer og brukere i din husstand.';
 
   const householddNameText = 'Navn på husstand';
   const householdNamePlaceholder = 'Skriv inn husstandens navn';
@@ -18,7 +21,7 @@ import type { MemberRequest } from '@/types/dto/MemberRequest';
   const meetingPointText = 'Møtested';
   const meetingPointPlaceholder = 'Skriv inn møtestedet';
 
-  const editButton = 'Rediger husstand';
+  const editButton = 'Oppdater husstand';
 
   const joinExistingText = 'Ønsker du å bli med i en eksisterende husstand?';
   const joinExistingButton = 'Bli med i husstand med invitasjonskode';
@@ -30,6 +33,7 @@ import type { MemberRequest } from '@/types/dto/MemberRequest';
   const address = ref('');
   const meetingPoint = ref('');
   const members = ref<MemberRequest[]>([]);
+  const users = ref<UserDTO[]>([]);
   const storageItems = ref([]);
 
 
@@ -96,11 +100,28 @@ const handleSaveMembers = (event: MemberRequest[]) => {
   members.value = event;
 };
 
-const handleSaveStorageItems = (event: any) => {
-  console.log('Saved emergency item:', event);
-  storageItems.value = event;
+const handleSaveUsers = (event: UserDTO[]) => {
+  users.value = event;
 };
 
+
+onMounted(() => {
+  // Fetch initial data if needed
+  // For example, you can fetch existing household data here
+  console.log('Fetching initial data...');
+  getCurrentUserHousehold()
+    .then((household) => {
+      if (household) {
+        householdName.value = household.name;
+        address.value = household.location;
+        meetingPoint.value = household.meetingPoint;
+      }
+    })
+    .catch((error) => {
+      console.error('Error fetching household data:', error);
+    });
+
+});
 </script>
 
 <template>
@@ -153,9 +174,8 @@ const handleSaveStorageItems = (event: any) => {
         </div>
 
         <div class="column">
-          <AddStorageItem @saveStorageItems="(event) => handleSaveStorageItems(event)"/>
+          <UsersList :users="users" @saveUsers="(event) => handleSaveMembers(event)" />
         </div>
-
       </div>
       <div>
         <button type="submit" :style="{ marginTop: '50px' }">{{ editButton }}</button>
