@@ -57,28 +57,26 @@ const handleDeleteUser = () => {
 <template>
   <div class="container">
     <div class="list-container">
-      <div class="list-column">
-        <h1 class="list-title">Min Husstand</h1>
-        <ul class="entry-list">
-          <li
-            v-for="user in users"
-            class="entry"
-            :key="user.id"
-            @click="openModal(user)"
-          >
-            <div class="entry-container">
-              <div class="entry-text">
-                <div class="entry-title">{{ user.firstName }} {{ user.lastName }}</div>
-                <div class="entry-subtitle">{{ user.email }}</div>
-              </div>
-              <div class="entry-buttons">
-                <button class="edit-button one" @click.stop=""></button>
-                  <button class="edit-button two" @click.stop="handleDeleteUser"></button>
-              </div>
+      <h1 class="list-title">Min Husstand</h1>
+      <ul class="entry-list">
+        <li
+          v-for="user in users"
+          class="entry"
+          :key="user.id"
+          @click="openModal(user)"
+        >
+          <div class="entry-container">
+            <div class="entry-text">
+              <div class="entry-title">{{ user.firstName }} {{ user.lastName }}</div>
+              <div class="entry-subtitle">{{ user.email }}</div>
             </div>
-          </li>
-        </ul>
-      </div>
+            <div class="entry-buttons">
+              <button class="edit-button one" @click.stop=""></button>
+                <button class="edit-button two" @click.stop="handleDeleteUser"></button>
+            </div>
+          </div>
+        </li>
+      </ul>
     </div>
 
     <UserModal
@@ -104,7 +102,7 @@ const handleDeleteUser = () => {
   grid-template-columns: 1fr 1fr;
   flex-direction: column;
   align-items: center;
-  padding: 2rem;
+  gap: 2rem;
 }
 
 .invite-container {
@@ -134,16 +132,9 @@ const handleDeleteUser = () => {
 
 .list-container {
   display: flex;
-  flex-direction: row;
-  align-items: center;
-  width: 800px;
-}
-
-.list-column {
-  display: flex;
   flex-direction: column;
   margin: 1rem;
-  width: 33%;
+  width: 100%;
   border: 1px solid var(--color-border, #ccc);
   border-radius: 1rem;
   padding: 1rem;
@@ -152,10 +143,11 @@ const handleDeleteUser = () => {
 
 .entry-container {
   display: flex;
+  flex-direction: row;
   width: 100%;
-  gap: 2rem;
   justify-content: space-between;
-  align-items: center;
+  gap: 2rem;
+  align-items: left;
 }
 
 .entry-buttons {
