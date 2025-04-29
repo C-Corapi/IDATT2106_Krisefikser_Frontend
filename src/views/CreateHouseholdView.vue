@@ -2,8 +2,12 @@
   import { ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/FormInput.vue';
-  import AddMember from '@/components/AddMembers.vue';
-import type { MemberRequest } from '@/types/dto/MemberRequest';
+  import { validateAddress }  from '@/api/util/addressValidation.ts';
+  import type { MemberRequest } from '@/types/dto/MemberRequest';
+  import { createHousehold } from '@/api/apiHousehold.ts';
+  import { createMarker } from '@/api/apiMapMarker.ts';
+  import type { HouseholdDto } from '@/types/dto/HouseholdDto';
+  import type { MarkerDto } from '@/types/dto/MarkerDto';
 
   const title = 'Opprett husstand';
   const description = 'Vennligst oppgi nødvendig informasjon for å opprette husstand.';
@@ -37,29 +41,32 @@ import type { MemberRequest } from '@/types/dto/MemberRequest';
 
   const isHouseholdNameValid = ref<boolean | undefined>(undefined);
   const isAddressValid = ref<boolean | undefined>(undefined);
+  const isMeetingPointValid = ref<boolean | undefined>(undefined);
 
 
 
-  const routeToLogin = () => {
+
+  const routeToHouseInviteCode = () => {
     // Replace with your desired navigation logic
-    router.push({ path: 'login' }); // Assuming you have a route named 'Register'
-    console.log('Navigating to login page...');
+    router.push({ path: 'house-invite-code' }); // Assuming you have a route named 'Register'
+    console.log('Navigating to house invite code page...');
   };
 
   const validateHouseholdName = (householdName: string): boolean => /^[a-zA-Z]+(?: [a-zA-Z]+)*$/.test(householdName.trim());
-  const validateAddress = (address: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address.trim()) && address.length >= 6 && address.length <= 40;
 
-// Watchers for dynamic validation
-watch(householdName, (newValue) => {
-  isHouseholdNameValid.value = validateHouseholdName(newValue);
-});
-
-
-watch(address, (newValue) => {
-  isAddressValid.value = validateAddress(newValue);
-});
+  // Watchers for dynamic validation
+  watch(householdName, (newValue) => {
+    isHouseholdNameValid.value = validateHouseholdName(newValue);
+  });
 
 
+  watch(address, async (newValue) => {
+    isAddressValid.value = await validateAddress(newValue);
+  });
+
+  watch(meetingPoint, async (newValue) => {
+    isMeetingPointValid.value = await validateAddress(newValue);
+  });
 
 
   const handleCreate = async () => {
@@ -69,16 +76,44 @@ watch(address, (newValue) => {
         isAddressValid: isAddressValid.value,
       });
 
-    if (!isHouseholdNameValid.value || !isAddressValid.value) {
+    if (!isHouseholdNameValid.value || !isAddressValid.value || !isMeetingPointValid.value) {
       errorMessage.value = 'Vennligs fyll inn de nødvendige feltene.';
       return;
     }
-    const householdData = {
-      householdName: householdName.value,
+
+    // Create markers for address and meeting point
+    const addressData = {
+      name: address.value,
+      description: 'Husstandens adresse',
+      category: 'HJEM',
       address: address.value,
-      meetingPoint: meetingPoint.value,
-      members: members.value,
-    };
+    } as MarkerDto;
+
+    const meetingPointData = {
+      name: 'Møtested',
+      description: 'Møtested for husstanden',
+      category: 'MØTESTED',
+      address: meetingPoint.value,
+    } as MarkerDto;
+
+    const addressMarker: MarkerDto = await createMarker(addressData);
+    const meetingPointMarker: MarkerDto = await createMarker(meetingPointData);
+
+    const householdData = {
+      name: householdName.value,
+      location: addressMarker,
+      meetingPoint: meetingPointMarker,
+    } as HouseholdDto;
+
+    createHousehold(householdData)
+      .then((response) => {
+        console.log('Household created successfully:', response);
+        // Handle success, e.g., navigate to another page or show a success message
+      })
+      .catch((error) => {
+        console.error('Error creating household:', error);
+        // Handle error, e.g., show an error message
+      });
     console.log('Household data:', householdData);
 
     errorMessage.value = '';
@@ -141,8 +176,8 @@ const handleSaveEmergencyItem = (event: any) => {
           :model-value="meetingPoint"
           :placeholder="meetingPointPlaceholder"
           :required="true"
-          :is-valid="isAddressValid"
-          @update:model-value="(value) => (address = value)"
+          :is-valid="isMeetingPointValid"
+          @update:model-value="(value) => (meetingPoint = value)"
         />
       </div>
       </div>
@@ -153,7 +188,7 @@ const handleSaveEmergencyItem = (event: any) => {
 
     <div class="card">
       <h3>{{ joinExistingText }}</h3>
-      <button class="register" @click="routeToLogin">{{ joinExistingButton }}</button>
+      <button class="register" @click="routeToHouseInviteCode">{{ joinExistingButton }}</button>
     </div>
     </div>
 </template>

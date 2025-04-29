@@ -1,31 +1,23 @@
-  <script setup lang="ts">
+<script setup lang="ts">
   import { computed, ref, watch } from 'vue'
   import { CircleX, Trash2, Pencil, Save } from 'lucide-vue-next';
   import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';
   import type { Item } from '@/types/Item.ts'
   import type { NewItem } from '@/types/dto/NewItem.ts'
   import type { ItemType } from '@/types/ItemType.ts'
-  import { addItem, deleteItem, getAllItemsOfType, getAllItemTypes } from '@/api/storage.ts'
-
+  import { addItem, deleteItem, getAllItemsOfType, getAllItemTypes, updateItem } from '@/api/storage.ts'
 
   const items = ref<Item[]>([])
   const itemTypes = ref<ItemType[]>([])
 
-  type ViewProps = {
-    mode: 'view';
-    item: ItemThumbnail;
-  };
-
-  type CreateProps = {
-    mode: 'create';
-    item: NewItem;
-  };
-
-  const props = defineProps<ViewProps | CreateProps>();
+  const props = defineProps<({
+    mode: 'view' | 'create',
+    item: ItemThumbnail | NewItem | null,
+  })>();
 
   const loadModalData = async () => {
     if (props.item?.name && props.mode === 'view') {
-      await updateItem();
+      await updateItems();
       console.log(items.value);
       localLabel.value = props.item?.name;
       newItem.value.name = localLabel.value;
@@ -46,7 +38,7 @@
     { immediate: true }
   );
 
-  const emit = defineEmits(['close', 'delete-item', 'update:item']);
+  const emit = defineEmits(['close', 'delete-item', 'update-item']);
 
   const localLabel = ref('');
 
@@ -67,8 +59,8 @@
   const isValidItem = (item: NewItem) =>
     item.expirationDate.trim() !== '' && item.amount > 0;
 
-  const updateItem = async () => {
-    items.value = await getAllItemsOfType(props.item.name);
+  const updateItems = async () => {
+    items.value = await getAllItemsOfType(props.item?.name ?? '');
   }
 
   const handleAddItem = async () => {
@@ -80,14 +72,18 @@
       validationMessage.value = 'Fyll ut både utløpsdato og gyldig mengde.';
       return;
     }
-
+    if (props.mode === 'create') {
+      newItem.value.name = localLabel.value;
+    }
     await addItem(newItem.value);
     if (props.mode === 'view') {
-      await updateItem();
+      await updateItems();
+    } else if (props.mode === 'create') {
+      emit('close');
     }
     validationMessage.value = '';
 
-    emit('update:item');
+    emit('update-item');
     newItem.value = { expirationDate: '', amount: 0, name: props.item.name };
     hasTriedToAdd.value = false;
   };
@@ -101,10 +97,10 @@
     if (!props.item || editingBatchId.value === null || editedAmount.value === null) return;
 
 
-    // update item endpoint
-    await updateItem();
+    await updateItem(editingBatchId.value, editedAmount.value);
+    await updateItems();
 
-    emit('update:item');
+    emit('update-item');
     editingBatchId.value = null;
     editedAmount.value = null;
   };
@@ -112,10 +108,13 @@
   const handleDeleteItem = async (id: number) => {
     if (!props.item) return;
     await deleteItem(id);
-    await updateItem();
-    emit('update:item');
+    await updateItems();
+    if (items.value.length === 0) {
+      emit('close');
+    }
+    emit('update-item');
   };
-  </script>
+</script>
 
   <template>
     <div v-if="props.item" class="modal-overlay">

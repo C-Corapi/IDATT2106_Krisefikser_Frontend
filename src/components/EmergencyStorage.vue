@@ -8,7 +8,7 @@ import { deleteAllItemsOfType, getAllItemsByType } from '@/api/storage.ts'
 type Mode = 'view' | 'create'
 
 const categoryMap = ref<Map<string, ItemThumbnail[]>>(new Map())
-const selectedItem = ref<ItemThumbnail | null | NewItem>(null)
+const selectedItem = ref<ItemThumbnail | NewItem | null>(null)
 const modalMode = ref<Mode>('view')
 
 const openModal = (item: ItemThumbnail) => {
@@ -136,7 +136,7 @@ onMounted(async () => {
       :mode="modalMode"
       @close="closeModal"
       @delete-item="handleDeleteItem"
-      @update:item="handleUpdateItem"
+      @update-item="handleUpdateItem"
     />
   </div>
 </template>

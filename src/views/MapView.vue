@@ -3,7 +3,7 @@ import { ref, onMounted, computed } from 'vue';
 import TheMap from '../components/TheMap.vue';
 import { getAllMarkers, getMarkerByHousehold } from '../api/apiMapMarker';
 import type { MarkerCategory } from '../api/apiMapMarker';
-import { isAuthenticated } from '../api/authentication';
+import { isAuthenticated } from '@/api/authentication';
 
 interface Marker {
   id: number;
@@ -91,25 +91,6 @@ const formatLabel = (label: string) => {
     .replace(/^\w/, char => char.toUpperCase())
     .replace(/\s\w/g, match => match.toUpperCase());
 };
-
-onMounted(async () => {
-  try {
-    loading.value = true;
-    const [fetchedMarkers, fetchedEvents, fetchedHousehold] = await Promise.all([
-      getAllMarkers(),  // Fetch markers from the backend
-      fetchEvents(),     // Fetch events using the mock function
-      getMarkerByHousehold(),  // Fetch markers by household from the backend
-    ]);
-
-    markers.value = [...fetchedMarkers, fetchedHousehold];  // Combine markers from API and household into the ref
-    events.value = fetchedEvents;    // Assign fetched events to ref
-
-  } catch (err: any) {
-    error.value = err.message;
-  } finally {
-    loading.value = false;
-  }
-});
 
 onMounted(async () => {
   try {

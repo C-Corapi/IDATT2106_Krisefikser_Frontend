@@ -18,6 +18,7 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
+    "lucide-vue-next": "^0.503.0",
     "@vue-leaflet/vue-leaflet": "^0.10.1",
     "jwt-decode": "^4.0.0",
     "leaflet": "^1.9.4",
@@ -29,7 +30,6 @@
   "devDependencies": {
     "@tsconfig/node22": "^22.0.1",
     "@types/jsdom": "^21.1.7",
-    "@types/jwt-decode": "^2.2.1",
     "@types/leaflet": "^1.9.17",
     "@types/node": "^22.14.0",
     "@vitejs/plugin-basic-ssl": "^2.0.0",

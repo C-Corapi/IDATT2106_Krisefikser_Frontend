@@ -53,7 +53,16 @@ export async function getAllItemTypes(): Promise<ItemType[]> {
 }
 
 // update item
-
+export async function updateItem(itemId: number, amount: number) {
+  try {
+    await apiClient.patch(`/household/storage/${itemId}/${amount}`)
+  } catch (error) {
+    if (isAxiosError(error)) {
+      errorHandler(error)
+    }
+    throw error
+  }
+}
 
 // add item
 export async function addItem(item: NewItem) {
