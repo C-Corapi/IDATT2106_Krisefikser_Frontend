@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
 import TheMap from '../components/TheMap.vue';
-import { getAllMarkers, getMarkerByHousehold } from '../api/apiMapMarker';
+import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '../api/apiMapMarker';
 import type { MarkerCategory } from '../api/apiMapMarker';
 import { isAuthenticated } from '@/api/authentication';
 
@@ -105,13 +105,17 @@ onMounted(async () => {
     // Household marker is separate
     let fetchedHousehold: Marker | null = null;
 
+    let fetchedMeetingPoint: Marker | null = null;
+
     if (isAuthenticated.value) {
       fetchedHousehold = await getMarkerByHousehold();
+      fetchedMeetingPoint = await getMeetingPointMarkerByHousehold();
     }
 
     markers.value = [
       ...fetchedMarkers,
       ...(fetchedHousehold ? [fetchedHousehold] : []),
+      ...(fetchedMeetingPoint ? [fetchedMeetingPoint] : []),
     ];
     events.value = fetchedEvents;
 

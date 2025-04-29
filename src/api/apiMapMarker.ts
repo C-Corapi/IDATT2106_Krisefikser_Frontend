@@ -82,9 +82,9 @@ export const getMarkerByHousehold = async (): Promise<Marker> => {
 };
 
 // Get meeting point marker by household ID
-export const getMeetingPointMarkerByHousehold = async (householdId: number): Promise<Marker> => {
+export const getMeetingPointMarkerByHousehold = async (): Promise<Marker> => {
   try {
-    const response: AxiosResponse<Marker> = await axios.get(`${BASE_HOUSEHOLD_URL}/get-meeting-point/${householdId}`);
+    const response: AxiosResponse<Marker> = await apiClient.get(`/get-meeting-point/`);
     return response.data;
   } catch (error) {
     throw new Error('Error fetching meeting point marker by household');
