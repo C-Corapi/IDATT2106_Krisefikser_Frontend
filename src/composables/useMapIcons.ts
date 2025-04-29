@@ -1,7 +1,7 @@
 import { defineComponent, h } from 'vue';
 
 const ICON_CIRCLE_SIZE = '35px';
-const ICON_EMOJI_SIZE = '28px';
+const ICON_EMOJI_SIZE = '26px';
 
 export const CRISIS_LEVELS = {
   LOW: 'rgb(255, 196, 0)',
@@ -27,7 +27,6 @@ const MarkerIconBase = (emoji: string, background: string) =>
           justifyContent: 'center',
           fontSize: ICON_EMOJI_SIZE,
           fontWeight: 'bold',
-          border: '1px solid white',
           boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
         },
       },
@@ -45,7 +44,7 @@ const EventIconBase = (emoji: string) =>
           width: ICON_CIRCLE_SIZE,
           height: ICON_CIRCLE_SIZE,
           borderRadius: '50%',
-          backgroundColor: 'rgba(252, 0, 0, 0.55)',
+          backgroundColor: 'rgba(252, 0, 0, 0.8)',
           color: 'white',
           display: 'flex',
           alignItems: 'center',
