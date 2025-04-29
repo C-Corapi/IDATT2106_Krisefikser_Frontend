@@ -134,9 +134,20 @@ const handleDeleteUser = () => {
 
 .list-container {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  width: fit-content;
+  width: 800px;
+}
+
+.list-column {
+  display: flex;
+  flex-direction: column;
+  margin: 1rem;
+  width: 33%;
+  border: 1px solid var(--color-border, #ccc);
+  border-radius: 1rem;
+  padding: 1rem;
+  background-color: var(--color-background-soft, #f5f5f5);
 }
 
 .entry-container {
