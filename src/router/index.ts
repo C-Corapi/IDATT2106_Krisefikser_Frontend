@@ -94,8 +94,8 @@ const router = createRouter({
       component: () => import('@/views/MapView.vue'),
     },
     {
-      path: '/beredskap',
-      name: 'beredskap',
+      path: '/preparedness',
+      name: 'preparedness',
       component: () => import('@/views/PrepView.vue'),
     },
     {
@@ -103,6 +103,13 @@ const router = createRouter({
       name: 'privacy',
 
       component: () => import('@/views/PrivacyAgreementView.vue')
+    },
+    {
+      path: '/household',
+      name: 'household',
+
+      component: () => import('@/views/MyHouseholdView.vue'),
+      meta: { requiresAuth: true },
     },
     {
       path: '/edit-profile',

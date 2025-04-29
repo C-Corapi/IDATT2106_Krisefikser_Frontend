@@ -44,5 +44,6 @@ import PrepStatus from '@/components/PrepStatus.vue'
   align-items: center;
   gap: 2rem;
   margin-top: 4rem;
+
 }
 </style>
