@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Delete all artifacts
-      - uses: geekyeggo/delete-artifact@v2
+        uses: geekyeggo/delete-artifact@v2
         with:
           name: "*"  # Delete all artifacts
           failOnError: false
