@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MemberRequest } from '@/types/dto/MemberRequest.ts';
+import type { MemberDto } from '@/types/dto/MemberDto';
 
 const props = defineProps({
 

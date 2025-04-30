@@ -1,49 +1,41 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import UserModal from '../components/UserModal.vue'
+import type { UserDTO } from '@/types/dto/UserDTO';
+import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers } from '@/api/apiHousehold';
+import type { HouseholdDto } from '@/types/dto/HouseholdDto';
+import { getUserId } from '@/api/authentication';
+import type { MemberDto } from '@/types/dto/MemberDto';
+import { getLocationByCoordinates } from '@/api/apiLocation';
+import HouseholdInviteCodeView from './HouseholdInviteCodeView.vue';
 
-interface NewUser {
-  username: string;
-  email: string;
-}
 
-interface User {
-  id: number;
-  email: string;
-  firstName: string;
-  lastName: string;
-}
+const showUserModal = ref(false);
 
-const inviteCode = '1234-5678-9101'
+  const errorMessage = ref('');
+  const householdId = ref();
+  const householdName = ref('');
+  const inviteCode = ref('');
+  const address = ref('');
+  const meetingPoint = ref('');
+  const members = ref<MemberDto[]>([]);
+  const users = ref<UserDTO[]>([]);
+  const storageItems = ref([]);
 
-type Mode = 'view' | 'create'
 
-// Dummy user data
-const users = ref<User[]>([
-  { id: 1, email: 'john@example.com', firstName: 'John', lastName: 'Doe' },
-  { id: 2, email: 'jane@example.com', firstName: 'Jane', lastName: 'Smith' },
-  { id: 3, email: 'alice@example.com', firstName: 'Alice', lastName: 'Brown' },
-])
 
-const selectedUser = ref<User | null | NewUser>(null)
-const modalMode = ref<Mode>('view')
+const selectedUser = ref<UserDTO>()
 
-const openModal = (user: User) => {
-  modalMode.value = 'view'
+const openModal = (user: UserDTO) => {
+
   selectedUser.value = user
 }
 
 const closeModal = () => {
-  selectedUser.value = null
+  showUserModal.value = false
+  selectedUser.value = undefined;
 }
 
-const openNewUserModal = () => {
-  modalMode.value = 'create'
-  selectedUser.value = {
-    username: '',
-    email: '',
-  }
-}
 
 const handleDeleteUser = () => {
   if (selectedUser.value && 'id' in selectedUser.value) {
@@ -52,41 +44,75 @@ const handleDeleteUser = () => {
   closeModal()
 }
 
+onMounted(() => {
+  // Fetch initial data if needed
+  // For example, you can fetch existing household data here
+  console.log('Fetching initial data...');
+  getCurrentUserHousehold()
+    .then(async (householdResponse) => {
+      const household = householdResponse.data;
+      if (household) {
+        householdId.value = household.id;
+        if(household.adminId !== getUserId()) {
+          console.error('Household admin ID, ' + household.adminId + ' does not match current user ID, ' + getUserId());
+          errorMessage.value = 'Du har ikke tilgang til å redigere denne husstanden.';
+          return;
+        }
+        householdName.value = household.name;
+        inviteCode.value = household.inviteCode;
+
+        members.value = await getHouseholdMembers(household.id);
+        users.value = await getHouseholdUsers(household.id);
+      }
+    })
+    .catch((error) => {
+      console.error('Error fetching household data:', error);
+    });
+
+});
+
 </script>
 
 <template>
+  <div class="intro">
+      <h1>Husstand</h1>
+      <h3>{{ householdName }}</h3>
+  </div>
+
   <div class="container">
     <div class="list-container">
-      <h1 class="list-title">Min Husstand</h1>
+
+      <h1 class="list-title">Brukere</h1>
       <ul class="entry-list">
         <li
           v-for="user in users"
           class="entry"
           :key="user.id"
-          @click="openModal(user)"
         >
           <div class="entry-container">
             <div class="entry-text">
               <div class="entry-title">{{ user.firstName }} {{ user.lastName }}</div>
               <div class="entry-subtitle">{{ user.email }}</div>
             </div>
-            <div class="entry-buttons">
-              <button class="edit-button one" @click.stop=""></button>
-                <button class="edit-button two" @click.stop="handleDeleteUser"></button>
+          </div>
+        </li>
+        <li
+          v-for="(member, index) in members"
+          class="entry"
+          :key="index"
+        >
+          <div class="entry-container">
+            <div class="entry-text">
+              <div class="entry-title">{{ member.firstName }} {{ member.lastName }}</div>
+              <div class="entry-subtitle">{{ member.memberType }}</div>
             </div>
           </div>
         </li>
       </ul>
     </div>
 
-    <!-- <UserModal
-      :user="selectedUser"
-      :mode="modalMode"
-      @close="closeModal"
-      @delete-user="handleDeleteUser"
-    /> -->
     <div class="invite-container">
-        <h2 class="invite-title">Invitasjons Kode</h2>
+        <h2 class="invite-title">Invitasjonskode</h2>
         <h2 class="invite-code">{{ inviteCode }}</h2>
     </div>
   </div>
@@ -103,15 +129,20 @@ const handleDeleteUser = () => {
   flex-direction: column;
   align-items: center;
   gap: 2rem;
+  margin: 2rem;
 }
 
 .invite-container {
-  border-radius: 0.5rem;
   background-color: var(--color-blue);
   text-align: center;
   font-size: 1.2rem;
   color: var(--color-header-text);
-  padding: 5rem;
+
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: 1rem;
+  padding: 1rem;
 }
 
 .invite-title {
@@ -133,7 +164,6 @@ const handleDeleteUser = () => {
 .list-container {
   display: flex;
   flex-direction: column;
-  margin: 1rem;
   width: 100%;
   border: 1px solid var(--color-border, #ccc);
   border-radius: 1rem;
@@ -147,7 +177,6 @@ const handleDeleteUser = () => {
   width: 100%;
   justify-content: space-between;
   gap: 2rem;
-  align-items: left;
 }
 
 .entry-buttons {

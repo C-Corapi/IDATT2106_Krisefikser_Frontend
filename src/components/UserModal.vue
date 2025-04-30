@@ -1,38 +1,24 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { CircleX, Trash2, Pencil, Save } from 'lucide-vue-next';
+import type { UserDTO } from '@/types/dto/UserDTO';
 
-interface User {
-  value: { id: number; firstName: string; lastName: string; email: string; };
-  id: number;
-  firstName: string;
-  lastName: string;
-  email: string;
-}
+const user = ref<UserDTO | null>(null)
 
-interface NewMember {
-  email: string;
-}
 
 const props = defineProps<{
-  user: User
-  newMember: NewMember
-  mode: 'view' | 'create'
+  user: UserDTO | null
 }>()
 
 const emit = defineEmits<{
   (e: 'close'): void
-  (e: 'delete-user'): void
-  (e: 'update:user', user: NewMember): void
 }>()
-
-const newMember = ref<NewMember>({ email: '' })
 
 watch(
   () => props.user,
   (newMember) => {
     if (newMember) {
-      newMember.value = { ...newMember }
+      user.value = newMember;
     }
   },
   { immediate: true }
@@ -48,22 +34,13 @@ watch(
         </button>
       </div>
 
-      <h2 class="modal-title">
-        {{ mode === 'create' ? 'Legg til nytt medlem' : props.user.firstName }}
-      </h2>
 
       <!-- VIEW MODE -->
-      <div v-if="mode === 'view'">
+      <div>
         <div class="batch-display">
           <span>{{ props.user.firstName }}</span>
           <span>{{ props.user.lastName }}</span>
           <span>{{ props.user.email }}</span>
-          <button class="button" @click="emit('delete-user')">
-            <Trash2 :size="20" />
-          </button>
-          <button class="button" @click="emit('update:user', newMember)">
-            <Pencil :size="20" />
-          </button>
         </div>
       </div>
     </div>

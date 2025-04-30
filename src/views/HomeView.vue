@@ -36,15 +36,7 @@ import InformationCard from '@/components/InformationCard.vue'
 </template>
 
 <style scoped>
-.intro {
-  text-align: center;
-  margin-top: 2rem;
-}
 
-.intro h3 {
-  font-size: 1.3rem;
-  color: var(--color-blue);
-}
 
 .cards-wrapper {
   display: flex;

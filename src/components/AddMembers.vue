@@ -1,30 +1,24 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import MemberInput from '@/components/MemberInput.vue';
-import type { MemberRequest } from '@/types/dto/MemberRequest.ts';
+import type { MemberDto } from '@/types/dto/MemberDto';
 import HouseholdCard from '@/components/HouseholdCard.vue';
 
 const addNewButton = 'Legg til medlem +';
 
-const members = ref<MemberRequest[]>([]);
+const members = ref<MemberDto[]>([]);
 
 const displayAddMember = ref(false);
 const props = defineProps({
   members: {
-    type: Array<MemberRequest>,
+    type: Array<MemberDto>,
     default: () => [],
   },
 });
 
-const memberTypeOptions = [
-  { value: 'ADULT', text: 'Voksen' },
-  { value: 'CHILD', text: 'Barn' },
-  { value: 'PET', text: 'Dyr' }
-];
-
 const emit = defineEmits(['saveMembers']);
 
-const handleSavedMember = (member: MemberRequest) => {
+const handleSavedMember = (member: MemberDto) => {
   // Logic to handle adding a member
   console.log('Legger til medlem...');
 
@@ -49,7 +43,7 @@ const handleRemoveMember = (index: number) => {
   emit('saveMembers', { members: members.value });
 };
 
-watch(props.members, (fetchedMembers) => {
+watch(() => props.members, (fetchedMembers) => {
   members.value = fetchedMembers;
   console.log('Oppdaterte medlemmer fra props: ', members.value); // Log the updated array
 }, { immediate: true });
@@ -58,7 +52,7 @@ watch(props.members, (fetchedMembers) => {
 <template>
   <h4>Medlemmer</h4>
   <div v-for="(member, index) in members" :key="index">
-    <HouseholdCard :cardTitle="`${member.firstName} ${member.lastName}`" :cardDescription="`${memberTypeOptions.find(option => option.value === member.memberType)?.text}`"  @removeMember="() => handleRemoveMember(index)" />
+    <HouseholdCard :cardTitle="`${member.firstName} ${member.lastName}`" :cardDescription="member.memberType" @removeMember="() => handleRemoveMember(index)" />
   </div>
   <MemberInput v-if="displayAddMember" @addMember="(event) => handleSavedMember(event)"/>
   <button v-if="!displayAddMember" @click="() => displayAddMember = true" type="button">

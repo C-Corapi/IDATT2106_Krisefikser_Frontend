@@ -1,8 +1,10 @@
 import type { Axios, AxiosResponse } from "axios";
 import type { HouseholdDto } from "@/types/dto/HouseholdDto";
 import { apiClient } from "./apiClient";
+import type { MemberExpression } from "typescript";
+import type { MemberDto } from "@/types/dto/MemberDto";
 
-const BASE_URL = 'http://localhost:8080/household';
+const BASE_URL = '/household';
 
 
 export async function createHousehold(householdDto: HouseholdDto): Promise<string> {
@@ -81,9 +83,9 @@ export async function getHouseholdUsers(householdId: number): Promise<any> {
   }
 }
 
-export async function getHouseholdMembers(householdId: number): Promise<any> {
+export async function getHouseholdMembers(householdId: number): Promise<Array<MemberDto>> {
   try {
-    const response: AxiosResponse<any> = await apiClient.get(`${BASE_URL}/members?householdId=${householdId}`);
+    const response: AxiosResponse<Array<MemberDto>> = await apiClient.get(`${BASE_URL}/members?householdId=${householdId}`);
         return response.data;
   } catch (error) {
     throw new Error('Error fetching household members');

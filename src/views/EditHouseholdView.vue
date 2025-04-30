@@ -4,7 +4,7 @@
   import FormInput from '@/components/FormInput.vue';
   import AddMember from '@/components/AddMembers.vue';
   import AddStorageItem from '@/components/AddStorageItem.vue';
-  import type { MemberRequest } from '@/types/dto/MemberRequest';
+  import type { MemberDto } from '@/types/dto/MemberDto';
   import UsersList from '@/components/UsersList.vue';
   import type { UserDTO } from '@/types/dto/UserDTO';
   import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers } from '@/api/apiHousehold';
@@ -33,11 +33,12 @@
   const router = useRouter();
 
   const errorMessage = ref('');
+
   const householdId = ref();
   const householdName = ref('');
   const address = ref('');
   const meetingPoint = ref('');
-  const members = ref<MemberRequest[]>([]);
+  const members = ref<MemberDto[]>([]);
   const users = ref<UserDTO[]>([]);
   const storageItems = ref([]);
 
@@ -127,7 +128,7 @@ watch(address, async (newValue) => {
 };
 
 
-const handleSaveMembers = (event: MemberRequest[]) => {
+const handleSaveMembers = (event: MemberDto[]) => {
   members.value = event;
   console.log('Members:', members.value);
 
@@ -149,8 +150,6 @@ onMounted(() => {
       if (household) {
         householdId.value = household.id;
         if(household.adminId !== getUserId()) {
-          console.log('household.adminId:', household.adminId, typeof household.adminId);
-          console.log('getUserId():', getUserId(), typeof getUserId());
           console.error('Household admin ID, ' + household.adminId + ' does not match current user ID, ' + getUserId());
           errorMessage.value = 'Du har ikke tilgang til å redigere denne husstanden.';
           return;
@@ -162,7 +161,10 @@ onMounted(() => {
         if (household.meetingPoint.latitude && household.meetingPoint.longitude) {
           meetingPoint.value = await getLocationByCoordinates(household.meetingPoint.latitude, household.meetingPoint.longitude);
         }
+
+
         members.value = await getHouseholdMembers(household.id);
+        console.log('Members:', members.value);
         users.value = await getHouseholdUsers(household.id);
       }
     })

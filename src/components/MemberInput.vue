@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue';
 import FormInput from '@/components/FormInput.vue';
 import FormSelect from '@/components/FormSelect.vue';
-import type { MemberRequest } from '@/types/dto/MemberRequest.ts';
+import type { MemberDto } from '@/types/dto/MemberDto';
 
 
 const firstNameText = 'Fornavn';
@@ -31,7 +31,7 @@ const handleAddMember = () => {
   // Logic to handle adding a member
   console.log('Legger til medlem...');
   // Emit the event to the parent component
-  emit('addMember', { firstName: firstName.value, lastName: lastName.value, memberType: memberType.value} as MemberRequest);
+  emit('addMember', { firstName: firstName.value, lastName: lastName.value, memberType: memberType.value} as MemberDto);
 };
 
 </script>
