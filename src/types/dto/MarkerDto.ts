@@ -20,3 +20,12 @@ export interface MarkerDto {
   longitude?: number;
   category: MarkerCategory;
 }
+
+export interface MarkerDisplayDTO {
+  id: number;
+  name: string;
+  description: string;
+  latitude: number;
+  longitude: number;
+  category: MarkerCategory;
+}

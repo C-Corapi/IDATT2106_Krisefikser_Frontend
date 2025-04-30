@@ -6,30 +6,9 @@ import { LMap, LTileLayer, LMarker, LCircle} from '@vue-leaflet/vue-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { iconComponents as mapIcons } from '../../composables/useMapIcons.ts';
 import { CRISIS_LEVELS } from '../../composables/useMapIcons.ts';
-
-// Interfaces for Marker and Event
-interface Marker {
-  id: number;
-  name: string;
-  latitude: number;
-  longitude: number;
-  category: keyof typeof mapIcons;
-  description: string;
-}
-
-type EventCategoryKey = keyof typeof mapIcons;
-
-interface Event {
-  eventId: number;
-  description: string;
-  eventType: EventCategoryKey;
-  latitude: number;
-  longitude: number;
-  radius: number;
-  crisisLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-  startTime: number;
-  endTime: number;
-}
+import MapItemDetail from './MapItemDetail.vue';
+import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto';
+import type { EventDTO as Event } from '@/types/dto/EventDTO';
 
 // Props
 const props = defineProps<{
@@ -188,7 +167,7 @@ onMounted(async () => {
         attribution="© OpenStreetMap contributors"
       />
 
-      <!-- Markers for each category -->
+      <!-- MARKERS (posisjoner, e.g. hus) -->
       <LMarker
         v-for="marker in props.markers"
         :key="'marker-' + marker.id"
@@ -197,7 +176,7 @@ onMounted(async () => {
         @click="showOverlay(marker, 'marker')"
       />
 
-      <!-- Event markers -->
+      <!-- EVENTS (krisetilstander, e.g. brann) -->
       <LMarker
         v-if="showEvents"
         v-for="event in props.events"
@@ -207,7 +186,7 @@ onMounted(async () => {
         @click="showOverlay(event, 'event')"
       />
 
-      <!-- Event radius circles -->
+      <!-- EVENT RADIUS CIRCLES -->
       <l-circle
         v-for="event in props.events"
         :key="'circle-' + event.eventId"
@@ -220,37 +199,19 @@ onMounted(async () => {
         :dash-array="'20'"
       />
 
-
-      <!-- User location marker -->
+      <!-- USER CURRENT LOCATION MARKER -->
       <LMarker
         v-if="userCoordinates"
         :lat-lng="userCoordinates"
         :icon="L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/564/564619.png', iconSize: [40, 40], iconAnchor: [20, 40] })"
       />
 
-      <!-- Overlay to show selected item details -->
-      <div v-if="selectedItem" class="overlay" @click.self="closeOverlay">
-        <div class="overlay-content">
-          <template v-if="selectedType === 'marker'">
-            <h2>{{ (selectedItem as Marker).name }}</h2>
-            <p><strong>Category:</strong> {{ (selectedItem as Marker).category }}</p>
-            <p><strong>Description:</strong> {{ (selectedItem as Marker).description }}</p>
-            <p><strong>Latitude:</strong> {{ (selectedItem as Marker).latitude }}</p>
-            <p><strong>Longitude:</strong> {{ (selectedItem as Marker).longitude }}</p>
-          </template>
-          <template v-else-if="selectedType === 'event'">
-            <h2>{{ (selectedItem as Event).eventType }}</h2>
-            <p><strong>Description:</strong> {{ (selectedItem as Event).description }}</p>
-            <p><strong>Crisis Level:</strong> {{ (selectedItem as Event).crisisLevel }}</p>
-            <p><strong>Radius:</strong> {{ (selectedItem as Event).radius }} km</p>
-            <p><strong>Start:</strong> {{ new Date((selectedItem as Event).startTime).toLocaleString() }}</p>
-            <p><strong>End:</strong> {{ new Date((selectedItem as Event).endTime).toLocaleString() }}</p>
-            <p><strong>Latitude:</strong> {{ (selectedItem as Event).latitude }}</p>
-            <p><strong>Longitude:</strong> {{ (selectedItem as Event).longitude }}</p>
-          </template>
-          <button class="close-button" @click="closeOverlay">✕</button>
-        </div>
-      </div>
+      <!-- OVERLAY SHOWING ITEM DETAILS WHEN CLICKED -->
+      <MapItemDetail
+        :selected-item="selectedItem"
+        :selected-type="selectedType"
+        @close="closeOverlay"
+      />
     </LMap>
   </div>
 </template>
@@ -260,43 +221,5 @@ onMounted(async () => {
   width: 100%;
   height: 100%;
   overflow: hidden;
-}
-
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-  backdrop-filter: blur(2px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-
-.overlay-content {
-  position: relative;
-  width: 300px;
-  max-height: 80%;
-  overflow-y: auto;
-  background: var(--color-accent-2);
-  padding: 1rem;
-  border-radius: 10px;
-}
-
-.close-button {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: white;
-  border: none;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  font-size: 16px;
-  cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 </style>

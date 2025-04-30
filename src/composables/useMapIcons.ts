@@ -10,6 +10,11 @@ export const CRISIS_LEVELS = {
   CRITICAL: 'rgb(255, 0, 0)',
 };
 
+export const CRISIS_LEVEL_LIST = Object.entries(CRISIS_LEVELS).map(([level, color]) => ({
+  level,
+  color,
+}));
+
 // General design for MARKER icons
 const MarkerIconBase = (emoji: string, background: string) =>
   defineComponent(() => () =>
