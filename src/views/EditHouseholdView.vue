@@ -8,7 +8,13 @@
   import UsersList from '@/components/UsersList.vue';
   import type { UserDTO } from '@/types/dto/UserDTO';
   import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers } from '@/api/apiHousehold';
-
+  import { getLocationByCoordinates } from '@/api/apiLocation';
+  import { validateAddress } from '@/api/util/addressValidation.ts';
+  import { getUserId } from '@/api/authentication';
+  import { updateHousehold } from '@/api/apiHousehold.ts';
+  import type { HouseholdDto } from '@/types/dto/HouseholdDto';
+  import type { MarkerDto } from '@/types/dto/MarkerDto';
+  import { createMarker } from '@/api/apiMapMarker';
   const title = 'Rediger husstand';
   const description = 'Administrer informasjon, medlemmer og brukere i din husstand.';
 
@@ -21,14 +27,13 @@
   const meetingPointText = 'Møtested';
   const meetingPointPlaceholder = 'Skriv inn møtestedet';
 
-  const editButton = 'Oppdater husstand';
+  const editButton = 'Oppdater informasjon';
 
-  const joinExistingText = 'Ønsker du å bli med i en eksisterende husstand?';
-  const joinExistingButton = 'Bli med i husstand med invitasjonskode';
 
   const router = useRouter();
 
   const errorMessage = ref('');
+  const householdId = ref();
   const householdName = ref('');
   const address = ref('');
   const meetingPoint = ref('');
@@ -42,17 +47,11 @@
 
   const isHouseholdNameValid = ref<boolean | undefined>(undefined);
   const isAddressValid = ref<boolean | undefined>(undefined);
+  const isMeetingPointValid = ref<boolean | undefined>(undefined);
 
 
-
-  const routeToLogin = () => {
-    // Replace with your desired navigation logic
-    router.push({ path: 'login' }); // Assuming you have a route named 'Register'
-    console.log('Navigating to login page...');
-  };
-
-  const validateHouseholdName = (householdName: string): boolean => /^[a-zA-Z]+(?: [a-zA-Z]+)*$/.test(householdName.trim());
-  const validateAddress = (address: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address.trim()) && address.length >= 6 && address.length <= 40;
+  const validateHouseholdName = (householdName: string): boolean =>
+  /^[\p{L}]+(?: [\p{L}]+)*$/u.test(householdName.trim());
 
 // Watchers for dynamic validation
 watch(householdName, (newValue) => {
@@ -60,9 +59,13 @@ watch(householdName, (newValue) => {
 });
 
 
-watch(address, (newValue) => {
-  isAddressValid.value = validateAddress(newValue);
-});
+watch(address, async (newValue) => {
+    isAddressValid.value = await validateAddress(newValue);
+  });
+
+  watch(meetingPoint, async (newValue) => {
+    isMeetingPointValid.value = await validateAddress(newValue);
+  });
 
 
 
@@ -78,13 +81,41 @@ watch(address, (newValue) => {
       errorMessage.value = 'Vennligs fyll inn de nødvendige feltene.';
       return;
     }
-    const householdData = {
-      householdName: householdName.value,
+
+    const addressData = {
+      name: address.value,
+      description: 'Husstandens adresse',
+      category: 'HJEM',
       address: address.value,
-      meetingPoint: meetingPoint.value,
-      members: members.value,
-    };
+    } as MarkerDto;
+
+    const meetingPointData = {
+      name: 'Møtested',
+      description: 'Møtested for husstanden',
+      category: 'MØTESTED',
+      address: meetingPoint.value,
+    } as MarkerDto;
+
+    const addressMarker: MarkerDto = await createMarker(addressData);
+    const meetingPointMarker: MarkerDto = await createMarker(meetingPointData);
+
+    const householdData = {
+      id: householdId.value,
+      name: householdName.value,
+      location: addressMarker,
+      meetingPoint: meetingPointMarker,
+    } as HouseholdDto;
     console.log('Household data:', householdData);
+
+    updateHousehold(householdData)
+      .then((response) => {
+        console.log('Household created successfully:', response);
+        // Handle success, e.g., navigate to another page or show a success message
+      })
+      .catch((error) => {
+        console.error('Error creating household:', error);
+        // Handle error, e.g., show an error message
+      });
 
     errorMessage.value = '';
     router.push({ path: '/storage'});
@@ -98,10 +129,13 @@ watch(address, (newValue) => {
 
 const handleSaveMembers = (event: MemberRequest[]) => {
   members.value = event;
+  console.log('Members:', members.value);
+
 };
 
-const handleSaveUsers = (event: UserDTO[]) => {
-  users.value = event;
+const handleRemovedUser = (event: UserDTO) => {
+  users.value = users.value.filter(user => user.id !== event.id);
+  console.log('Removed user:', event);
 };
 
 
@@ -110,11 +144,26 @@ onMounted(() => {
   // For example, you can fetch existing household data here
   console.log('Fetching initial data...');
   getCurrentUserHousehold()
-    .then((household) => {
+    .then(async (householdResponse) => {
+      const household = householdResponse.data;
       if (household) {
+        householdId.value = household.id;
+        if(household.adminId !== getUserId()) {
+          console.log('household.adminId:', household.adminId, typeof household.adminId);
+          console.log('getUserId():', getUserId(), typeof getUserId());
+          console.error('Household admin ID, ' + household.adminId + ' does not match current user ID, ' + getUserId());
+          errorMessage.value = 'Du har ikke tilgang til å redigere denne husstanden.';
+          return;
+        }
         householdName.value = household.name;
-        address.value = household.location;
-        meetingPoint.value = household.meetingPoint;
+        if (household.location.latitude && household.location.longitude) {
+          address.value = await getLocationByCoordinates(household.location.latitude, household.location.longitude);
+        }
+        if (household.meetingPoint.latitude && household.meetingPoint.longitude) {
+          meetingPoint.value = await getLocationByCoordinates(household.meetingPoint.latitude, household.meetingPoint.longitude);
+        }
+        members.value = await getHouseholdMembers(household.id);
+        users.value = await getHouseholdUsers(household.id);
       }
     })
     .catch((error) => {
@@ -133,9 +182,10 @@ onMounted(() => {
     <div v-if="errorMessage" class="error-message">
       {{ errorMessage }}
     </div>
-    <form @submit.prevent="handleSave">
       <div class="form-columns">
         <div class="column">
+          <form @submit.prevent="handleSave">
+
           <h4>Husstands informasjon</h4>
 
           <FormInput
@@ -164,28 +214,26 @@ onMounted(() => {
           :model-value="meetingPoint"
           :placeholder="meetingPointPlaceholder"
           :required="true"
-          :is-valid="isAddressValid"
-          @update:model-value="(value) => (address = value)"
+          :is-valid="isMeetingPointValid"
+          @update:model-value="(value) => (meetingPoint = value)"
         />
+        <div>
+          <button type="submit" :style="{ marginTop: '50px' }">{{ editButton }}</button>
+        </div>
+      </form>
+
       </div>
 
         <div class="column">
-          <AddMember @saveMembers="(event) => handleSaveMembers(event)"/>
+          <AddMember :members="members" @saveMembers="(event) => handleSaveMembers(event)"/>
         </div>
 
         <div class="column">
-          <UsersList :users="users" @saveUsers="(event) => handleSaveMembers(event)" />
+          <UsersList :users="users" @removedUser="(event) => handleRemovedUser(event)" />
         </div>
       </div>
-      <div>
-        <button type="submit" :style="{ marginTop: '50px' }">{{ editButton }}</button>
-      </div>
-    </form>
 
-    <div class="card">
-      <h3>{{ joinExistingText }}</h3>
-      <button class="register" @click="routeToLogin">{{ joinExistingButton }}</button>
-    </div>
+
     </div>
 </template>
 

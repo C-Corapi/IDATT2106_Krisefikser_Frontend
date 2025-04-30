@@ -90,6 +90,16 @@ export function isTokenValid() {
   }
 }
 
+export const getToken = () => token.value;
+
+export const getUserId = () => {
+  if (token.value) {
+    const decodedToken = jwtDecode(token.value) as { sub: number }
+    return Number(decodedToken.sub)
+  }
+  return null
+}
+
 export const isAuthenticated = computed(() => isTokenValid());
 
 

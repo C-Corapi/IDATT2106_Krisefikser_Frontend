@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import MemberInput from '@/components/MemberInput.vue';
 import type { MemberRequest } from '@/types/dto/MemberRequest.ts';
 import HouseholdCard from '@/components/HouseholdCard.vue';
@@ -9,7 +9,7 @@ const addNewButton = 'Legg til medlem +';
 const members = ref<MemberRequest[]>([]);
 
 const displayAddMember = ref(false);
-defineProps({
+const props = defineProps({
   members: {
     type: Array<MemberRequest>,
     default: () => [],
@@ -48,6 +48,11 @@ const handleRemoveMember = (index: number) => {
   // Emit the event to the parent component
   emit('saveMembers', { members: members.value });
 };
+
+watch(props.members, (fetchedMembers) => {
+  members.value = fetchedMembers;
+  console.log('Oppdaterte medlemmer fra props: ', members.value); // Log the updated array
+}, { immediate: true });
 
 </script>
 <template>
