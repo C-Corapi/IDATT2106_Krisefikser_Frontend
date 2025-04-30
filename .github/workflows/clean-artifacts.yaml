@@ -8,53 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Delete all artifacts
-        uses: actions/github-script@v6
+      - uses: geekyeggo/delete-artifact@v2
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            const { owner, repo } = context.repo;
-            
-            async function fetchAllArtifacts() {
-              let artifacts = [];
-              let page = 1;
-              let hasMorePages = true;
-              
-              while (hasMorePages) {
-                console.log(`Fetching page ${page} of artifacts...`);
-                const response = await github.rest.actions.listArtifactsForRepo({
-                  owner,
-                  repo,
-                  per_page: 100,
-                  page: page
-                });
-                
-                const pageArtifacts = response.data.artifacts;
-                artifacts = artifacts.concat(pageArtifacts);
-                
-                hasMorePages = pageArtifacts.length === 100;
-                page++;
-              }
-              
-              return artifacts;
-            }
-            
-            const artifacts = await fetchAllArtifacts();
-            console.log(`Found ${artifacts.length} artifacts to delete`);
-            
-            let deletedCount = 0;
-            for (const artifact of artifacts) {
-              try {
-                console.log(`Deleting artifact: ${artifact.name} (${artifact.id})`);
-                await github.rest.actions.deleteArtifact({
-                  owner,
-                  repo,
-                  artifact_id: artifact.id
-                });
-                deletedCount++;
-                console.log(`Successfully deleted artifact ${artifact.id}`);
-              } catch (error) {
-                console.log(`Failed to delete artifact ${artifact.id}: ${error.message}`);
-              }
-            }
-            
-            console.log(`Successfully deleted ${deletedCount} artifacts`);
+          name: "*"  # Delete all artifacts
+          failOnError: false
