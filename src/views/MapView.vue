@@ -2,6 +2,7 @@
 import { ref, onMounted, computed } from 'vue';
 import TheMap from '../components/map/TheMap.vue';
 import Sidebar from '../components/map/MapSidebar.vue';
+import AdminSidebar from '../components/map/MapSidebarAdmin.vue';
 import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '../api/apiMapMarker';
 import type { MarkerCategory } from '../api/apiMapMarker';
 import { isAuthenticated } from '@/api/authentication';
@@ -46,6 +47,7 @@ const events = ref<Event[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
 
+// PUBLIC SIDEBAR
 const menuSelection = ref({
   markers: true,
   events: true,
@@ -80,6 +82,11 @@ const filteredMarkers = computed(() =>
 const filteredEvents = computed(() =>
   events.value.filter(event => eventTypeFilters.value[event.eventType])
 );
+
+// ADMIN SIDEBAR
+const isAdmin = true; // Replace with actual admin check logic
+
+// const adminSelection = // event or marker that has been clicked from the sidebar, or from the actual map.
 
 onMounted(async () => {
   try {
@@ -128,18 +135,30 @@ onMounted(async () => {
       </div>
       <TheMap v-else :markers="filteredMarkers" :events="filteredEvents" />
     </main>
+    <AdminSidebar
+      v-if="isAdmin"
+      :markers="markers"
+      :events="events"
+    />
   </div>
 </template>
 
 <style scoped>
 .container {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto 1fr auto;
   height: 80vh;
   justify-content: center;
   align-items: center;
-  padding-right: 1rem;
   padding-top: 1rem;
+}
+
+.map-area {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
 }
 
 .loading,

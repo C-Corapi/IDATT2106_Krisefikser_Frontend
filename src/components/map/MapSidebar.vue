@@ -1,35 +1,3 @@
-<template>
-  <aside class="sidebar">
-    <!-- Buttons for toggling visibility of filter sections -->
-    <div class="sidebar-nav">
-      <button @click="$emit('toggle-section', 'markers')" :class="{ active: menuSelection.markers }" class="sidebar-btn">Nøkkelsteder</button>
-      <button @click="$emit('toggle-section', 'events')" :class="{ active: menuSelection.events }" class="sidebar-btn">Faretilstander</button>
-    </div>
-
-    <div class="sidebar-toggle">
-      <!-- Nøkkelsteder -->
-      <h2 v-if="menuSelection.markers">Nøkkelsteder</h2>
-      <div v-for="(enabled, category) in markerCategoryFilters" :key="category" class="filter-item" v-if="menuSelection.markers">
-        <label class="toggle-label">
-          <input type="checkbox" v-model="markerCategoryFilters[category]" class="toggle-input" />
-          <span class="toggle-slider"></span>
-          {{ formatLabel(category) }}
-        </label>
-      </div>
-
-      <!-- Faretilstander -->
-      <h2 v-if="menuSelection.events">Faretilstander</h2>
-      <div v-for="(enabled, type) in eventTypeFilters" :key="type" class="filter-item" v-if="menuSelection.events">
-        <label class="toggle-label">
-          <input type="checkbox" v-model="eventTypeFilters[type]" class="toggle-input" />
-          <span class="toggle-slider"></span>
-          {{ formatLabel(type) }}
-        </label>
-      </div>
-    </div>
-  </aside>
-</template>
-
 <script setup lang="ts">
 defineProps<{
   menuSelection: { markers: boolean; events: boolean };
@@ -46,20 +14,52 @@ const formatLabel = (label: string) => {
 };
 </script>
 
+<template>
+  <aside class="sidebar">
+    <!-- Buttons for toggling visibility of filter sections -->
+    <div class="sidebar-nav">
+      <button @click="$emit('toggle-section', 'markers')" :class="{ active: menuSelection.markers }" class="sidebar-btn">Nøkkelsteder</button>
+      <button @click="$emit('toggle-section', 'events')" :class="{ active: menuSelection.events }" class="sidebar-btn">Faretilstander</button>
+    </div>
+
+    <div class="sidebar-toggle">
+      <!-- Nøkkelsteder -->
+      <h2 v-if="menuSelection.markers">Nøkkelsteder</h2>
+      <div v-for="(enabled, category) in markerCategoryFilters" :key="category" class="list" v-if="menuSelection.markers">
+        <label class="toggle-label">
+          <input type="checkbox" v-model="markerCategoryFilters[category]" class="toggle-input" />
+          <span class="toggle-slider"></span>
+          {{ formatLabel(category) }}
+        </label>
+      </div>
+
+      <!-- Faretilstander -->
+      <h2 v-if="menuSelection.events">Faretilstander</h2>
+      <div v-for="(enabled, type) in eventTypeFilters" :key="type" class="list" v-if="menuSelection.events">
+        <label class="toggle-label">
+          <input type="checkbox" v-model="eventTypeFilters[type]" class="toggle-input" />
+          <span class="toggle-slider"></span>
+          {{ formatLabel(type) }}
+        </label>
+      </div>
+    </div>
+  </aside>
+</template>
+
 <style scoped>
 .sidebar {
-  width: auto;
   min-width: 200px;
+  max-width: 100%;
+  width: auto;
+  max-height: 80vh;
   height: 100%;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  border-right: #ccc;
+  flex-shrink: 0;
+  border-right: 1px solid #ccc;
   padding-left: 1.5rem;
   padding-right: 1.5rem;
-  flex-shrink: 0;
-  max-width: 100%;
-  overflow-y: auto;
-  max-height: 80vh;
 }
 
 .sidebar-nav {
@@ -74,11 +74,12 @@ const formatLabel = (label: string) => {
   width: 100%;
   padding: 10px;
   border: none;
-  border-radius: 4px;
+  border-radius: 0.2rem;
   font-size: 0.9rem;
   text-align: center;
   cursor: pointer;
   transition: background-color 0.3s ease;
+  margin-top: 0;
 }
 
 .sidebar-toggle {
@@ -102,7 +103,7 @@ h2 {
   font-size: 1.5rem;
 }
 
-.filter-item {
+.list {
   margin-bottom: 0.5rem;
 }
 
