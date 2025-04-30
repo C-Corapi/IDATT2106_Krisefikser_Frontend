@@ -4,11 +4,13 @@ import type { MarkerDto as Marker } from '@/types/dto/MarkerDto';
 import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
 import type { MarkerCategory } from '@/types/dto/MarkerDto';
 import type { EventDTO as Event } from '@/types/dto/EventDTO';
+import { EVENT_TYPES } from '@/types/dto/EventDTO';
 import type { EventTypes } from '@/types/dto/EventDTO';
 import { CRISIS_LEVEL_LIST } from '../../composables/useMapIcons.ts';
-import { Pencil, X, Trash2, Check} from 'lucide-vue-next';
-import MapInput from '@/components/map/MapInputText.vue';
-import MapInputSelector from '@/components/map/MapInputSelector.vue';
+import { Pencil, X, Trash2, Check } from 'lucide-vue-next';
+import MapInput from '@/components/common/InputText.vue';
+import MapInputSelector from '@/components/common/InputSelect.vue';
+import { RotateCcw as Restore } from 'lucide-vue-next';
 
 const props = defineProps<{
   selectedItem: Marker | Event | null;
@@ -54,8 +56,24 @@ const markerCategoryOptions = Object.entries(MARKER_CATEGORIES).map(([value, lab
   label
 }));
 
-function saveItem() {
-  // backend logic to save item
+// SEE IF SAVE/DELETE/RESTORE BUTTONS CAN BE CONSOLIDATED
+
+function saveMarker() {
+  // backend logic to save marker
+  // update view ? Perhaps done automatically by sockets
+}
+
+function restoreMarker() {
+  // logic to reset fields to original values
+}
+
+function saveEvent() {
+  // backend logic to save event
+  // update view ? Perhaps done automatically by sockets
+}
+
+function deleteEvent() {
+  // backend logic to delete event
   // update view ? Perhaps done automatically by sockets
 }
 
@@ -79,24 +97,33 @@ watch(() => props.selectedItem, (newVal) => {
           <div v-if="isAdmin" class="group admin">
             <div class="group-title admin">ADMIN</div>
             <div class="admin-btn-group">
-              <button
-                v-if="!editMode"
-                class="admin-btn"
-                @click="editMode = true"
-              >
-                <Pencil :size="20" />
-              </button>
-              <button
-                v-if="editMode"
-                class="admin-btn save"
-                @click="saveItem(), editMode = false"
-              >
-                <Pencil :size="20" />
-              </button>
+              <div class="admin-btn-left">
+                <button
+                  v-if="!editMode"
+                  class="admin-btn"
+                  @click="editMode = true"
+                  >
+                  <Pencil :size="20" />
+                </button>
+                <button
+                  v-if="editMode"
+                  class="admin-btn save"
+                  @click="saveMarker(), editMode = false"
+                  >
+                  <Check :size="20" />
+                </button>
+                <button
+                  v-if="editMode"
+                  class="admin-btn restore"
+                  @click=restoreMarker()
+                  >
+                  <Restore :size="20" />
+                </button>
+              </div>
               <button
                 class="admin-btn delete"
                 @click="emit('delete-event', selectedItem as Event), editMode = true"
-              >
+                >
                 <Trash2 :size="20" />
               </button>
             </div>
@@ -173,15 +200,22 @@ watch(() => props.selectedItem, (newVal) => {
             <div class="group-title admin">ADMIN</div>
             <div class="admin-btn-group">
               <button
+                v-if="!editMode"
                 class="admin-btn"
-                @click="emit('edit-event', selectedItem as Event)"
+                @click="editMode = true"
               >
                 <Pencil :size="20" />
               </button>
               <button
+                v-if="editMode"
+                class="admin-btn save"
+                @click="saveEvent(), editMode = false"
+              >
+                <Check :size="20" />
+              </button>
+              <button
                 class="admin-btn delete"
-                @click="emit('delete-event', selectedItem as Event)"
-                title="Slett markør"
+                @click="deleteEvent()"
               >
                 <Trash2 :size="20" />
               </button>
@@ -206,7 +240,17 @@ watch(() => props.selectedItem, (newVal) => {
           <!-- EVENT DESCRIPTION -->
           <div class="group">
             <div class="group-title">Beskrivelse</div>
-            <p>{{ (selectedItem as Event).description }}</p>
+            <template v-if="editMode">
+              <MapInput
+                id="event-description"
+                label="Beskrivelse"
+                v-model="(localItem as Event).description"
+                multiline
+              />
+            </template>
+            <template v-else>
+              <p>{{ (selectedItem as Event).description }}</p>
+            </template>
           </div>
 
           <!-- EVENT TIME -->
@@ -219,14 +263,33 @@ watch(() => props.selectedItem, (newVal) => {
           <!-- EVENT COORDINATES & RADIUS-->
           <div class="group">
             <div class="group-title">Posisjon</div>
-            <p><strong>Radius:</strong> {{ (selectedItem as Event).radius }} km</p>
-            <p><strong>Lat:</strong> {{ (selectedItem as Event).latitude }}</p>
-            <p><strong>Lon:</strong> {{ (selectedItem as Event).longitude }}</p>
+            <template v-if="editMode">
+              <div class="group-coordinates">
+                <MapInput
+                  id="event-latitude"
+                  label="Latitude"
+                  v-model="(localItem as Event).latitude"
+                  type="number"
+                />
+                <MapInput
+                  id="event-longitude"
+                  label="Longitude"
+                  v-model="(selectedItem as Event).longitude"
+                  type="number"
+                />
+              </div>
+            </template>
+            <template v-else>
+              <div class="group-coordinates">
+                <p><strong>Lat:</strong> {{ (selectedItem as Event).latitude }}</p>
+                <p><strong>Lon:</strong> {{ (selectedItem as Event).longitude }}</p>
+              </div>
+            </template>
           </div>
         </div>
       </template>
       <button class="close-button" @click="emit('close')">
-        <X :size="20" />
+        <X :size="20"  />
       </button>
     </div>
   </div>
@@ -271,7 +334,7 @@ watch(() => props.selectedItem, (newVal) => {
   position: absolute;
   top: 10px;
   right: 10px;
-  background: var(--color-orange);
+  background: var(--color-blue);
   border: none;
   border-radius: 50%;
   width: 40px;
@@ -329,6 +392,11 @@ watch(() => props.selectedItem, (newVal) => {
 
 .admin-btn-group {
   display: flex;
+  justify-content: space-between;
+}
+
+.admin-btn-left {
+  display: flex;
   gap: 1rem;
 }
 
@@ -352,6 +420,10 @@ watch(() => props.selectedItem, (newVal) => {
 
 .admin-btn.save {
   background: rgb(0, 189, 0);
+}
+
+.admin-btn.restore {
+  background: rgb(208, 163, 0);
 }
 
 .crisis-levels {

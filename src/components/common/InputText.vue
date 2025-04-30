@@ -40,7 +40,6 @@ const attrs = useAttrs();
 <style scoped>
 .input-wrapper {
   position: relative;
-  width: 100%;
 }
 
 .custom-input {
