@@ -1,11 +1,39 @@
+export const EVENT_TYPES = {
+  OVERSVØMMELSE: 'Oversvømmelse',
+  JORDSKJELV: 'Jordskjelv',
+  ORKAN: 'Orkan',
+  TORNADO: 'Tornado',
+  SKOGBRANN: 'Skogbrann',
+  JORDSKRED: 'Jordskred',
+  TSUNAMI: 'Tsunami',
+  SKYTEEPISODE: 'Skyteepisode',
+  BOMBING: 'Bombing',
+  ATOMUHELD: 'Atomuhell',
+  STRØMBRUDD: 'Strømbrudd',
+  VANNMANGEL: 'Vannmangel',
+  BROKOLLAPS: 'Brokollaps',
+  SYKDOMSUTBRUDD: 'Sykdomsutbrudd'
+} as const;
+
+export type EventTypes = keyof typeof EVENT_TYPES;
+
+export const CRISIS_LEVELS = {
+  LOW: 'Lav',
+  MEDIUM: 'Moderat',
+  HIGH: 'Høy',
+  CRITICAL: 'Kritisk'
+} as const;
+
+export type CrisisLevels = keyof typeof CRISIS_LEVELS;
+
 export interface EventDTO {
   eventId: number;
   description: string;
-  eventType: 'OVERSVØMMELSE' | 'BRANN' | 'JORDSKJELV' | 'ATOMUHELL';
+  eventType: EventTypes;
   latitude: number;
   longitude: number;
   radius: number;
-  crisisLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  crisisLevel: CrisisLevels;
   startTime: number;
   endTime: number;
 }

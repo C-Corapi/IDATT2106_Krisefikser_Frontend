@@ -64,7 +64,7 @@ const formatLabel = (label: string) => {
       <div v-for="marker in props.markers" :key="'marker-' + marker.id" class="list">
         <div class="list-entry">
           <div class="left-group">
-            <button class="edit-btn" @click="emit('edit-marker', marker)">
+            <button class="admin-btn" @click="emit('edit-marker', marker)">
               <Pencil :size="20" />
             </button>
             <span>{{ marker.name || formatLabel(marker.category) }}</span>
@@ -79,7 +79,7 @@ const formatLabel = (label: string) => {
       <div v-for="event in props.events" :key="'event-' + event.eventId" class="list">
         <div class="list-entry">
           <div class="left-group">
-            <button class="edit-btn" @click="emit('edit-event', event)">
+            <button class="admin-btn" @click="emit('edit-event', event)">
               <Pencil :size="20" />
             </button>
             <span>{{ event.description || formatLabel(event.eventType) }}</span>
@@ -156,19 +156,18 @@ h2 {
   gap: 1rem;
 }
 
-.edit-btn {
-  margin-top: 0px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  padding: 0;
-  font-size: 0.8rem;
-  cursor: pointer;
+.admin-btn {
   display: flex;
   align-items: center;
-  justify-content: center;
-  background-color: var(--color-heading);
+  background: var(--color-orange);
   border: 1px solid #ffffff;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  cursor: pointer;
+  justify-content: center;
+  margin-top: 0px;
 }
 
 .left-group span {

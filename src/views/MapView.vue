@@ -133,7 +133,7 @@ onMounted(async () => {
       <div v-else-if="error" class="error">
         <p>{{ error }}</p>
       </div>
-      <TheMap v-else :markers="filteredMarkers" :events="filteredEvents" />
+      <TheMap v-else :markers="filteredMarkers" :events="filteredEvents" :is-admin="isAdmin" />
     </main>
     <AdminSidebar
       v-if="isAdmin"

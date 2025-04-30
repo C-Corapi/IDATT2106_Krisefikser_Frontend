@@ -1,16 +1,27 @@
 <script setup lang="ts">
-import { defineProps, defineEmits } from 'vue';
+import { defineProps, defineEmits, watch, ref } from 'vue';
 import type { MarkerDto as Marker } from '@/types/dto/MarkerDto';
+import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
+import type { MarkerCategory } from '@/types/dto/MarkerDto';
 import type { EventDTO as Event } from '@/types/dto/EventDTO';
+import type { EventTypes } from '@/types/dto/EventDTO';
 import { CRISIS_LEVEL_LIST } from '../../composables/useMapIcons.ts';
+import { Pencil, X, Trash2, Check} from 'lucide-vue-next';
+import MapInput from '@/components/map/MapInputText.vue';
+import MapInputSelector from '@/components/map/MapInputSelector.vue';
 
 const props = defineProps<{
   selectedItem: Marker | Event | null;
-  selectedType: 'marker' | 'event' | null;
+  selectedType: 'marker' | 'event' | null; // TODO: REMOVABLE?
+  isAdmin: boolean;
 }>();
 
 const emit = defineEmits<{
   (e: 'close'): void;
+  (e: 'edit-marker', marker: Marker): void;
+  (e: 'edit-event', event: Event): void;
+  (e: 'delete-marker', marker: Marker): void;
+  (e: 'delete-event', event: Event): void;
 }>();
 
 function isActiveLevel(level: string): boolean {
@@ -34,7 +45,24 @@ function formatDateTime(value: string | number | Date): string {
 
   return `${dateString}, klokken ${time}`;
 }
+// ADMIN EDITING
+const editMode = ref(false);
+const localItem = ref<Marker | Event | null>(null);
 
+const markerCategoryOptions = Object.entries(MARKER_CATEGORIES).map(([value, label]) => ({
+  value: value as MarkerCategory,
+  label
+}));
+
+function saveItem() {
+  // backend logic to save item
+  // update view ? Perhaps done automatically by sockets
+}
+
+watch(() => props.selectedItem, (newVal) => {
+  localItem.value = newVal ? JSON.parse(JSON.stringify(newVal)) : null;
+  editMode.value = false;
+});
 
 </script>
 
@@ -42,33 +70,125 @@ function formatDateTime(value: string | number | Date): string {
   <div v-if="selectedItem" class="container" @click.self="emit('close')">
     <div class="content">
 
-      <!-- DETAILS FOR MARKER -->
+      <!-- MARKER -->
       <template v-if="selectedType === 'marker'">
         <h2 class="content-title">{{ (selectedItem as Marker).name }}</h2>
         <div class="content-details">
 
+          <!-- ADMIN BUTTONS -->
+          <div v-if="isAdmin" class="group admin">
+            <div class="group-title admin">ADMIN</div>
+            <div class="admin-btn-group">
+              <button
+                v-if="!editMode"
+                class="admin-btn"
+                @click="editMode = true"
+              >
+                <Pencil :size="20" />
+              </button>
+              <button
+                v-if="editMode"
+                class="admin-btn save"
+                @click="saveItem(), editMode = false"
+              >
+                <Pencil :size="20" />
+              </button>
+              <button
+                class="admin-btn delete"
+                @click="emit('delete-event', selectedItem as Event), editMode = true"
+              >
+                <Trash2 :size="20" />
+              </button>
+            </div>
+          </div>
+
+          <!-- MARKER DESCRIPTION -->
           <div class="group">
             <div class="group-title">Beskrivelse</div>
-            <p>{{ (selectedItem as Marker).description }}</p>
+            <template v-if="editMode">
+              <MapInput
+                id="marker-description"
+                label="Beskrivelse"
+                v-model="(localItem as Marker).description"
+                multiline
+              />
+            </template>
+            <template v-else>
+              <p>{{ (selectedItem as Marker).description }}</p>
+            </template>
           </div>
 
+          <!-- MARKER CATEGORY -->
           <div class="group">
             <div class="group-title">Kategori</div>
-            <p>{{ (selectedItem as Marker).category }}</p>
+            <template v-if="editMode">
+              <MapInputSelector
+                id="marker-category"
+                label="Kategori"
+                v-model="(localItem as Marker).category"
+                :options="markerCategoryOptions"
+              />
+            </template>
+            <template v-else>
+              <p>{{ (selectedItem as Marker).description }}</p>
+            </template>
           </div>
 
+          <!-- MARKER COORDINATES -->
           <div class="group">
             <div class="group-title">Posisjon</div>
-            <p><strong>Latitude:</strong> {{ (selectedItem as Marker).latitude }}</p>
-            <p><strong>Longitude:</strong> {{ (selectedItem as Marker).longitude }}</p>
+            <template v-if="editMode">
+              <div class="group-coordinates">
+                <MapInput
+                  id="marker-latitude"
+                  label="Latitude"
+                  v-model="(localItem as Marker).latitude"
+                  type="number"
+                />
+                <MapInput
+                  id="marker-longitude"
+                  label="Longitude"
+                  v-model="(localItem as Marker).longitude"
+                  type="number"
+                />
+              </div>
+            </template>
+            <template v-else>
+              <div class="group-coordinates">
+                <p><strong>Lat:</strong> {{ (selectedItem as Marker).latitude }}</p>
+                <p><strong>Lon:</strong> {{ (selectedItem as Marker).longitude }}</p>
+              </div>
+            </template>
           </div>
         </div>
       </template>
 
-      <!-- DETAILS FOR EVENT -->
+      <!-- EVENT -->
       <template v-else-if="selectedType === 'event'">
         <h2 class="content-title">{{ (selectedItem as Event).eventType }}</h2>
         <div class="content-details">
+
+          <!-- ADMIN BUTTONS -->
+          <div v-if="isAdmin" class="group admin">
+            <div class="group-title admin">ADMIN</div>
+            <div class="admin-btn-group">
+              <button
+                class="admin-btn"
+                @click="emit('edit-event', selectedItem as Event)"
+              >
+                <Pencil :size="20" />
+              </button>
+              <button
+                class="admin-btn delete"
+                @click="emit('delete-event', selectedItem as Event)"
+                title="Slett markør"
+              >
+                <Trash2 :size="20" />
+              </button>
+            </div>
+          </div>
+
+          <!-- EVENT CRISIS LEVEL -->
           <div class="crisis-levels">
             <div class="crisis-level-list">
               <div
@@ -83,26 +203,31 @@ function formatDateTime(value: string | number | Date): string {
             </div>
           </div>
 
+          <!-- EVENT DESCRIPTION -->
           <div class="group">
             <div class="group-title">Beskrivelse</div>
             <p>{{ (selectedItem as Event).description }}</p>
           </div>
 
+          <!-- EVENT TIME -->
           <div class="group">
             <div class="group-title">Tid</div>
             <p><strong>Startet</strong> {{ formatDateTime((selectedItem as Event).startTime) }}</p>
             <p><strong>Ferdig</strong> {{ formatDateTime((selectedItem as Event).endTime) }}</p>
           </div>
 
+          <!-- EVENT COORDINATES & RADIUS-->
           <div class="group">
             <div class="group-title">Posisjon</div>
             <p><strong>Radius:</strong> {{ (selectedItem as Event).radius }} km</p>
-            <p><strong>Latitude:</strong> {{ (selectedItem as Event).latitude }}</p>
-            <p><strong>Longitude:</strong> {{ (selectedItem as Event).longitude }}</p>
+            <p><strong>Lat:</strong> {{ (selectedItem as Event).latitude }}</p>
+            <p><strong>Lon:</strong> {{ (selectedItem as Event).longitude }}</p>
           </div>
         </div>
       </template>
-      <button class="close-button" @click="emit('close')">✕</button>
+      <button class="close-button" @click="emit('close')">
+        <X :size="20" />
+      </button>
     </div>
   </div>
 </template>
@@ -118,6 +243,7 @@ function formatDateTime(value: string | number | Date): string {
   z-index: 1000; /* Ensures container is above other elements */
   backdrop-filter: blur(2px);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  overflow-y: auto;
 }
 
 .content {
@@ -134,7 +260,7 @@ function formatDateTime(value: string | number | Date): string {
 .content-title {
   font-size: 2.5rem;
   color: white;
-  padding-right: 2rem;
+  padding-right: 3rem;
 }
 
 .content-details p {
@@ -148,17 +274,27 @@ function formatDateTime(value: string | number | Date): string {
   background: var(--color-orange);
   border: none;
   border-radius: 50%;
-  width: 24px;
-  height: 24px;
+  width: 40px;
+  height: 40px;
   font-size: 18px;
   cursor: pointer;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  justify-content: center;
+  display: flex;
   align-items: center;
+  justify-content: center;
+  border: 1px solid #ffffff;
+  margin-top: 0px;
 }
 
 .group {
   margin-top: 1.5rem;
+}
+
+.group-coordinates {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 1rem;
 }
 
 .group-title {
@@ -177,6 +313,45 @@ function formatDateTime(value: string | number | Date): string {
   flex: 1;
   height: 1px;
   background-color: var(--color-orange);
+}
+
+.group-title.admin::before,
+.group-title.admin::after {
+  height: 5px;
+  border-top: 10px dotted var(--color-orange); /* Makes the line dotted */
+  background-color: transparent; /* Ensures the background doesn't overlap the dotted border */
+}
+
+.group.admin {
+  border-bottom: 10px dotted var(--color-orange);
+  padding-bottom: 1rem;
+}
+
+.admin-btn-group {
+  display: flex;
+  gap: 1rem;
+}
+
+.admin-btn {
+  display: flex;
+  align-items: center;
+  background: var(--color-orange);
+  border: 1px solid #ffffff;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  justify-content: center;
+  margin-top: 0px;
+}
+
+.admin-btn.delete {
+  background: rgb(189, 0, 0);
+}
+
+.admin-btn.save {
+  background: rgb(0, 189, 0);
 }
 
 .crisis-levels {

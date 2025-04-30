@@ -16,6 +16,7 @@ const props = defineProps<{
   events: Event[];
   zoom?: number;
   center?: [number, number] | undefined;
+  isAdmin: boolean;
 }>();
 
 // Reactive variables
@@ -116,6 +117,8 @@ const getUserLocation = () => {
   );
 };
 
+// OVERLAY HANDLING
+const leafletMap = ref<any>(null);
 
 // Method to show overlay for either marker or event
 const showOverlay = (item: Marker | Event, type: 'marker' | 'event') => {
@@ -128,6 +131,18 @@ const closeOverlay = () => {
   selectedItem.value = null;
   selectedType.value = null;
 };
+
+// Watch for changes in selected item to enable/disable scroll wheel zoom
+watch(selectedItem, (newVal) => {
+  const map = leafletMap.value?.leafletObject;
+  if (map) {
+    if (newVal) {
+      map.scrollWheelZoom.disable();
+    } else {
+      map.scrollWheelZoom.enable();
+    }
+  }
+});
 
 // Only show event markers if icon is ready
 const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
@@ -158,6 +173,7 @@ onMounted(async () => {
 <template>
   <div class="map-container">
     <LMap
+      ref="leafletMap"
       v-if="isMounted"
       :zoom="props.zoom || 13.5"
       :center="userCoordinates || props.center || centerCoordinates"
@@ -210,6 +226,7 @@ onMounted(async () => {
       <MapItemDetail
         :selected-item="selectedItem"
         :selected-type="selectedType"
+        :is-admin="props.isAdmin"
         @close="closeOverlay"
       />
     </LMap>

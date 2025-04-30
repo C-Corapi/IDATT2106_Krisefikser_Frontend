@@ -23,12 +23,15 @@
   --vt-c-text-dark-2: var(--vt-c-white-soft);
 
   --color-blue: rgb(27, 42, 65); /* Primær (FRA MAL) */
+  --color-blue-light: rgb(75, 106, 154); /* Primær HOVER */
   --color-orange: rgb(200, 85, 61); /* Sekundær (FRA MAL) */
   --color-accent-1: rgb(244, 241, 236); /* Accent 1 (FRA MAL) */
   --color-accent-2: rgb(229, 142, 38); /* Accent 2 (FRA MAL) */
   --color-body-text:  rgb(61, 61, 61); /* Text (FRA MAL) */
   --color-red-light: rgb(235, 139, 132);
   --color-red-dominant: rgb(226, 72, 72); /* Danger (FRA MAL) */
+
+  --color-green: rgb(0, 128, 0);
 }
 
 /* semantic color variables for this project */
@@ -66,7 +69,6 @@
     --color-header-text: var(--color-body-text);
 
     --hover-brightness: var(--vt-c-black-hover-brightness);
-
   }
 }
 
