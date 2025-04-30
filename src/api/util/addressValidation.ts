@@ -30,7 +30,7 @@ export const validateAddress = async (
   // - Optional apartment/unit number
   // - City, state/province, and postal code
 
-  const addressRegex = /^([0-9]+\s)?[A-Za-zøæåØÆÅ0-9\s,.'-]+$/;
+  const addressRegex = /^([0-9]+\s)?[\p{L}øæåØÆÅ0-9\s,.'-]+$/u;
   const isFormatValid = addressRegex.test(address);
 
   if (!isFormatValid) {

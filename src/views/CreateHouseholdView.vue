@@ -1,13 +1,14 @@
 <script setup lang="ts">
-  import { ref, watch } from 'vue';
+  import { onMounted, ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/FormInput.vue';
   import { validateAddress }  from '@/api/util/addressValidation.ts';
   import type { MemberRequest } from '@/types/dto/MemberRequest';
-  import { createHousehold } from '@/api/apiHousehold.ts';
+  import { createHousehold, hasHousehold } from '@/api/apiHousehold.ts';
   import { createMarker } from '@/api/apiMapMarker.ts';
   import type { HouseholdDto } from '@/types/dto/HouseholdDto';
   import type { MarkerDto } from '@/types/dto/MarkerDto';
+import AlertModal from '@/components/AlertModal.vue';
 
   const title = 'Opprett husstand';
   const description = 'Vennligst oppgi nødvendig informasjon for å opprette husstand.';
@@ -29,6 +30,7 @@
   const router = useRouter();
 
   const errorMessage = ref('');
+  const showModal = ref(false);
   const householdName = ref('');
   const address = ref('');
   const meetingPoint = ref('');
@@ -52,8 +54,8 @@
     console.log('Navigating to house invite code page...');
   };
 
-  const validateHouseholdName = (householdName: string): boolean => /^[a-zA-Z]+(?: [a-zA-Z]+)*$/.test(householdName.trim());
-
+  const validateHouseholdName = (householdName: string): boolean =>
+  /^[\p{L}]+(?: [\p{L}]+)*$/u.test(householdName.trim());
   // Watchers for dynamic validation
   watch(householdName, (newValue) => {
     isHouseholdNameValid.value = validateHouseholdName(newValue);
@@ -134,6 +136,31 @@ const handleSaveEmergencyItem = (event: any) => {
   console.log('Saved emergency item:', event);
 };
 
+onMounted(() => {
+  // Perform any necessary setup or data fetching here
+  console.log('Component mounted');
+  // Check if the user is already part of a household
+  hasHousehold()
+    .then((response: boolean) => {
+      if (response) {
+        console.log('User is already part of a household');
+        showModal.value = true; // Show the modal
+
+      } else {
+        console.log('User is not part of a household');
+      }
+    })
+    .catch((error) => {
+      console.error('Error checking household membership:', error);
+    });
+
+});
+
+const closeModal = () => {
+  showModal.value = false;
+  router.push({ path: '/storage' }); // Redirect to another page if needed
+};
+
 </script>
 
 <template>
@@ -142,9 +169,16 @@ const handleSaveEmergencyItem = (event: any) => {
     <p>{{ description }}</p>
 
     <!-- Error message display -->
-    <div v-if="errorMessage" class="error-message">
-      {{ errorMessage }}
-    </div>
+
+    <AlertModal
+      v-if="showModal"
+      title="Already in a Household"
+      description="You are already part of a household. To create a new one, you must leave your current household first."
+      :visible="showModal"
+      @close="closeModal"
+    >
+    </AlertModal>
+
     <form @submit.prevent="handleCreate">
       <div class="form-columns">
         <div class="column">
@@ -183,6 +217,9 @@ const handleSaveEmergencyItem = (event: any) => {
       </div>
       <div>
         <button type="submit" :style="{ marginTop: '50px' }">{{ createButton }}</button>
+      </div>
+      <div v-if="errorMessage" class="error-message">
+        {{ errorMessage }}
       </div>
     </form>
 

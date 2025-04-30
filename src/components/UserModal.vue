@@ -15,7 +15,7 @@ interface NewMember {
 }
 
 const props = defineProps<{
-  user: User | null
+  user: User
   newMember: NewMember
   mode: 'view' | 'create'
 }>()

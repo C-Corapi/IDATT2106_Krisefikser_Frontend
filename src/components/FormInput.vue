@@ -144,6 +144,7 @@ const charCount = computed(() => {
 .input-wrapper {
   position: relative;
   width: 100%;
+  z-index: 1;
 }
 
 .requirements {

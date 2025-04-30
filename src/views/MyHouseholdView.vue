@@ -79,12 +79,12 @@ const handleDeleteUser = () => {
       </ul>
     </div>
 
-    <UserModal
+    <!-- <UserModal
       :user="selectedUser"
       :mode="modalMode"
       @close="closeModal"
       @delete-user="handleDeleteUser"
-    />
+    /> -->
     <div class="invite-container">
         <h2 class="invite-title">Invitasjons Kode</h2>
         <h2 class="invite-code">{{ inviteCode }}</h2>

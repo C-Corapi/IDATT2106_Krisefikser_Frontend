@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import HouseholdCard from '@/components/HouseholdCard.vue';
 import type { UserDTO } from '@/types/dto/UserDTO';
 
 
 const users = ref<UserDTO[]>([]);
 
-defineProps({
+const props = defineProps({
   users: {
     type: Array<UserDTO>,
     default: () => [],
@@ -14,7 +14,7 @@ defineProps({
 });
 
 
-const emit = defineEmits(['saveUsers']);
+const emit = defineEmits(['removedUser']);
 
 const handleRemoveUser = (index: number) => {
   console.log('Fjerner bruker: ', users.value[index]);
@@ -22,8 +22,14 @@ const handleRemoveUser = (index: number) => {
   users.value.splice(index, 1);
   console.log('Oppdaterte brukere: ', users.value); // Log the updated array
   // Emit the event to the parent component
-  emit('saveUsers', { users: users.value });
+  emit('removedUser', { users: users.value });
 };
+
+// Watch for changes in the users prop and update the local users array
+watch(() => props.users, (fetchedUsers) => {
+  users.value = fetchedUsers;
+  console.log('Oppdaterte brukere fra props: ', users.value); // Log the updated array
+}, { immediate: true });
 
 </script>
 <template>
