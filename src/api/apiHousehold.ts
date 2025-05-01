@@ -4,6 +4,7 @@ import { apiClient } from "./apiClient";
 import type { MemberDto } from "@/types/dto/MemberDto";
 import { getUserId } from "./authentication";
 import type { UserDTO } from "@/types/dto/UserDTO";
+import { getCurrentUser } from "./user";
 
 const BASE_URL = '/household';
 
@@ -118,10 +119,9 @@ export async function addMember(memberDto: MemberDto): Promise<string> {
 
 export async function hasHousehold(): Promise<boolean> {
   try {
-    const response = await getCurrentUserHousehold();
-    if (response.status === 200) {
-      const household: HouseholdDto = response.data;
-      console.log('Current user household:', household);
+    const user = await getCurrentUser()
+    console.log('Current user:', user);
+    if (user.householdId !== -1) {
       return true; // Return true if household exists, false otherwis
     } else {
       console.log('No household found for the current user');
