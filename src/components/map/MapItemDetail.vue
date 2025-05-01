@@ -90,44 +90,56 @@ watch(() => props.selectedItem, (newVal) => {
 
       <!-- MARKER -->
       <template v-if="selectedType === 'marker'">
-        <h2 class="content-title">{{ (selectedItem as Marker).name }}</h2>
-        <div class="content-details">
-
-          <!-- ADMIN BUTTONS -->
-          <div v-if="isAdmin" class="group admin">
-            <div class="group-title admin">ADMIN</div>
-            <div class="admin-btn-group">
-              <div class="admin-btn-left">
-                <button
-                  v-if="!editMode"
-                  class="admin-btn"
-                  @click="editMode = true"
-                  >
-                  <Pencil :size="20" />
-                </button>
-                <button
-                  v-if="editMode"
-                  class="admin-btn save"
-                  @click="saveMarker(), editMode = false"
-                  >
-                  <Check :size="20" />
-                </button>
-                <button
-                  v-if="editMode"
-                  class="admin-btn restore"
-                  @click=restoreMarker()
-                  >
-                  <Restore :size="20" />
-                </button>
-              </div>
+        <!-- ADMIN BUTTONS -->
+        <div v-if="isAdmin" class="group admin">
+          <div class="group-title admin">ADMIN</div>
+          <div class="admin-btn-group">
+            <div class="admin-btn-left">
               <button
-                class="admin-btn delete"
-                @click="emit('delete-event', selectedItem as Event), editMode = true"
+                v-if="!editMode"
+                class="admin-btn"
+                @click="editMode = true"
                 >
-                <Trash2 :size="20" />
+                <Pencil :size="20" />
+              </button>
+              <button
+                v-if="editMode"
+                class="admin-btn save"
+                @click="saveMarker(), editMode = false"
+                >
+                <Check :size="20" />
+              </button>
+              <button
+                v-if="editMode"
+                class="admin-btn restore"
+                @click=restoreMarker()
+                >
+                <Restore :size="20" />
               </button>
             </div>
+            <button
+              class="admin-btn delete"
+              @click="emit('delete-event', selectedItem as Event), editMode = true"
+              >
+              <Trash2 :size="20" />
+            </button>
           </div>
+        </div>
+
+        <!-- MARKER TITLE -->
+        <template v-if="editMode">
+              <MapInput
+                id="event-title"
+                label="Navn"
+                v-model="(localItem as Marker).name"
+                multiline
+              />
+            </template>
+            <template v-else>
+              <h2 class="content-title">{{ (selectedItem as Marker).name }}</h2>
+            </template>
+
+        <div class="content-details">
 
           <!-- MARKER DESCRIPTION -->
           <div class="group">
@@ -192,8 +204,6 @@ watch(() => props.selectedItem, (newVal) => {
 
       <!-- EVENT -->
       <template v-else-if="selectedType === 'event'">
-        <h2 class="content-title">{{ (selectedItem as Event).eventType }}</h2>
-        <div class="content-details">
 
           <!-- ADMIN BUTTONS -->
           <div v-if="isAdmin" class="group admin">
@@ -221,6 +231,21 @@ watch(() => props.selectedItem, (newVal) => {
               </button>
             </div>
           </div>
+
+          <!-- EVENT TITLE -->
+          <template v-if="editMode">
+              <MapInput
+                id="event-title"
+                label="Tittel"
+                v-model="(localItem as Event).eventType"
+                multiline
+              />
+            </template>
+            <template v-else>
+              <h2 class="content-title">{{ (selectedItem as Event).eventType }}</h2>
+            </template>
+
+          <div class="content-details">
 
           <!-- EVENT CRISIS LEVEL -->
           <div class="crisis-levels">
@@ -333,7 +358,7 @@ watch(() => props.selectedItem, (newVal) => {
 .close-button {
   position: absolute;
   top: 10px;
-  right: 10px;
+  right: 15px;
   background: var(--color-blue);
   border: none;
   border-radius: 50%;
@@ -386,13 +411,15 @@ watch(() => props.selectedItem, (newVal) => {
 }
 
 .group.admin {
-  border-bottom: 10px dotted var(--color-orange);
-  padding-bottom: 1rem;
+  padding-top: 1rem;
+  padding-bottom: 2rem;
 }
 
 .admin-btn-group {
   display: flex;
   justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 10px dotted var(--color-orange);
 }
 
 .admin-btn-left {
