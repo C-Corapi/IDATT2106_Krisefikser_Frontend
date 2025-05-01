@@ -24,7 +24,7 @@
   const inviteCode = ref('');
   const address = ref<MarkerDto>(Object() as MarkerDto);
   const meetingPoint = ref<MarkerDto>(Object() as MarkerDto);
-  const ownerId = ref();
+  const ownerId = ref<number>(0);
   const isLoading = ref(true);
   const members = ref<MemberDto[]>([]);
   const users = ref<UserDTO[]>([]);
