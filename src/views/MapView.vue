@@ -6,27 +6,10 @@ import AdminSidebar from '../components/map/MapSidebarAdmin.vue';
 import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '../api/apiMapMarker';
 import type { MarkerCategory } from '../api/apiMapMarker';
 import { isAuthenticated } from '@/api/authentication';
-
-interface Marker {
-  id: number;
-  name: string;
-  description: string;
-  latitude: number;
-  longitude: number;
-  category: MarkerCategory;
-}
-
-interface Event {
-  eventId: number;
-  description: string;
-  eventType: 'OVERSVØMMELSE' | 'BRANN' | 'JORDSKJELV' | 'ATOMUHELL';
-  latitude: number;
-  longitude: number;
-  radius: number;
-  crisisLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-  startTime: number;
-  endTime: number;
-}
+import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto';
+import type { EventDTO as Event, EventTypes } from '@/types/dto/EventDTO';
+import { EVENT_TYPES } from '@/types/dto/EventDTO';
+import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
 
 // Sample event fetching logic
 const fetchEvents = async (): Promise<Event[]> => {
@@ -53,27 +36,20 @@ const menuSelection = ref({
   events: true,
 });
 
-const markerCategoryFilters = ref<Record<string, boolean>>({
-  HJEM: true,
-  MØTESTED: true,
-  SYKEHUS: true,
-  TILFLUKTSROM: true,
-  BRANNSTASJON: true,
-  HJERTESTARTER: true,
-  DRIVSTOFF: true,
-  VANNSTASJON: true,
-  MAT: true,
-  INFORMASJON: true,
-  UTSTYRSENTRAL: true,
-  POLITISTASJON: true,
-});
+const markerCategoryFilters = ref<Record<MarkerCategory, boolean>>(
+  Object.keys(MARKER_CATEGORIES).reduce((acc, key) => {
+    acc[key as MarkerCategory] = true;
+    return acc;
+  }, {} as Record<MarkerCategory, boolean>)
+);
 
-const eventTypeFilters = ref({
-  OVERSVØMMELSE: true,
-  JORDSKJELV: true,
-  BRANN: true,
-  ATOMUHELL: true,
-});
+const eventTypeFilters = ref<Record<EventTypes, boolean>>(
+  Object.keys(EVENT_TYPES).reduce((acc, key) => {
+    acc[key as EventTypes] = ['BRANN', 'OVERSVØMMELSE', 'JORDSKJELV', 'ATOMUHELL'].includes(key);
+    return acc;
+  }, {} as Record<EventTypes, boolean>)
+);
+
 
 const filteredMarkers = computed(() =>
   markers.value.filter(marker => markerCategoryFilters.value[marker.category])

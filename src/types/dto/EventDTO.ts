@@ -1,4 +1,5 @@
 export const EVENT_TYPES = {
+  BRANN: 'Brann',
   OVERSVØMMELSE: 'Oversvømmelse',
   JORDSKJELV: 'Jordskjelv',
   ORKAN: 'Orkan',
@@ -8,7 +9,7 @@ export const EVENT_TYPES = {
   TSUNAMI: 'Tsunami',
   SKYTEEPISODE: 'Skyteepisode',
   BOMBING: 'Bombing',
-  ATOMUHELD: 'Atomuhell',
+  ATOMUHELL: 'Atomuhell',
   STRØMBRUDD: 'Strømbrudd',
   VANNMANGEL: 'Vannmangel',
   BROKOLLAPS: 'Brokollaps',
@@ -34,8 +35,8 @@ export interface EventDTO {
   longitude: number;
   radius: number;
   crisisLevel: CrisisLevels;
-  startTime: number;
-  endTime: number;
+  startTime: Date;
+  endTime: Date;
 }
 
 

@@ -1,29 +1,9 @@
 <script setup lang="ts">
 import { defineProps, defineEmits } from 'vue';
-import { iconComponents as mapIcons } from '../../composables/useMapIcons.ts';
+import { iconComponents as mapIcons } from './useMapIcons.ts';
 import { Pencil } from 'lucide-vue-next';
-
-// Define interfaces for Marker and Event (matching Map.vue and TheMap.vue)
-interface Marker {
-  id: number;
-  name: string;
-  description: string;
-  latitude: number;
-  longitude: number;
-  category: keyof typeof mapIcons;
-}
-
-interface Event {
-  eventId: number;
-  description: string;
-  eventType: keyof typeof mapIcons;
-  latitude: number;
-  longitude: number;
-  radius: number;
-  crisisLevel: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-  startTime: number;
-  endTime: number;
-}
+import type { EventDTO as Event } from '@/types/dto/EventDTO';
+import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto.ts';
 
 // Define props
 const props = defineProps<{

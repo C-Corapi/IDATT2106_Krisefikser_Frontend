@@ -6,11 +6,15 @@ import type { MarkerCategory } from '@/types/dto/MarkerDto';
 import type { EventDTO as Event } from '@/types/dto/EventDTO';
 import { EVENT_TYPES } from '@/types/dto/EventDTO';
 import type { EventTypes } from '@/types/dto/EventDTO';
-import { CRISIS_LEVEL_LIST } from '../../composables/useMapIcons.ts';
+import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
 import { Pencil, X, Trash2, Check } from 'lucide-vue-next';
+import { RotateCcw as Restore } from 'lucide-vue-next';
 import MapInput from '@/components/common/InputText.vue';
 import MapInputSelector from '@/components/common/InputSelect.vue';
-import { RotateCcw as Restore } from 'lucide-vue-next';
+import InputTime from '@/components/common/InputTime.vue';
+import VueDatePicker from '@vuepic/vue-datepicker';
+import { nb } from 'date-fns/locale';
+import '@vuepic/vue-datepicker/dist/main.css'
 
 const props = defineProps<{
   selectedItem: Marker | Event | null;
@@ -27,7 +31,8 @@ const emit = defineEmits<{
 }>();
 
 function isActiveLevel(level: string): boolean {
-  return props.selectedType === 'event' && (props.selectedItem as Event)?.crisisLevel === level;
+  const item = editMode.value ? (localItem.value as Event) : (props.selectedItem as Event);
+  return props.selectedType === 'event' && item?.crisisLevel === level;
 }
 
 function formatDateTime(value: string | number | Date): string {
@@ -76,6 +81,23 @@ function deleteEvent() {
   // backend logic to delete event
   // update view ? Perhaps done automatically by sockets
 }
+
+const startDate = ref<Date | null>(null);
+const endDate = ref<Date | null>(null);
+
+
+// WATCHERS FOR LOCAL ITEM
+watch(
+  () => localItem.value,
+  (val) => {
+    if (props.selectedType === 'event' && val) {
+      const event = val as Event;
+      startDate.value = new Date(event.startTime);
+      endDate.value = new Date(event.endTime);
+    }
+  },
+  { immediate: true }
+);
 
 watch(() => props.selectedItem, (newVal) => {
   localItem.value = newVal ? JSON.parse(JSON.stringify(newVal)) : null;
@@ -249,13 +271,15 @@ watch(() => props.selectedItem, (newVal) => {
 
           <!-- EVENT CRISIS LEVEL -->
           <div class="crisis-levels">
+            <div class="group-title">Krisenivå</div>
             <div class="crisis-level-list">
               <div
                 v-for="{ level, color } in CRISIS_LEVEL_LIST"
                 :key="level"
                 class="crisis-level"
                 :class="{ 'active-crisis-level': isActiveLevel(level) }"
-                :style="{ backgroundColor: color }"
+                :style="{ backgroundColor: color, cursor: editMode ? 'pointer' : 'default' }"
+                @click="editMode ? (localItem as Event).crisisLevel = level as 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' : null"
               >
                 {{ level }}
               </div>
@@ -281,9 +305,32 @@ watch(() => props.selectedItem, (newVal) => {
           <!-- EVENT TIME -->
           <div class="group">
             <div class="group-title">Tid</div>
-            <p><strong>Startet</strong> {{ formatDateTime((selectedItem as Event).startTime) }}</p>
-            <p><strong>Ferdig</strong> {{ formatDateTime((selectedItem as Event).endTime) }}</p>
+            <template v-if="editMode">
+              <div class="vue-datepicker">
+                <label>Starttid</label>
+                <VueDatePicker
+                  v-model="startDate"
+                  teleport="body"
+                  :format="'dd.MM.yyyy HH:mm'"
+                  locale="nb"
+                  enable-time-picker
+                />
+                <label>Sluttid</label>
+                <VueDatePicker
+                  v-model="endDate"
+                  teleport="body"
+                  :format="'dd.MM.yyyy HH:mm'"
+                  :locale="nb"
+                  enable-time-picker
+                />
+              </div>
+            </template>
+            <template v-else>
+              <p><strong>Startet:</strong> {{ formatDateTime((selectedItem as Event).startTime) }}</p>
+              <p><strong>Ferdig:</strong> {{ formatDateTime((selectedItem as Event).endTime) }}</p>
+            </template>
           </div>
+
 
           <!-- EVENT COORDINATES & RADIUS-->
           <div class="group">
@@ -328,10 +375,17 @@ watch(() => props.selectedItem, (newVal) => {
   height: 100%;
   justify-content: center;
   align-items: center;
-  z-index: 1000; /* Ensures container is above other elements */
+  z-index: 1000; /* IMPORTANT! Ensures container is above other elements */
   backdrop-filter: blur(2px);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   overflow-y: auto;
+}
+
+.vue-datepicker {
+  display: flex;
+  flex-direction: column;
+  font-family: inherit;
+  gap: 1rem;
 }
 
 .content {

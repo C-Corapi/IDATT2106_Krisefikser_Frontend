@@ -4,11 +4,11 @@ import { renderToString } from 'vue/server-renderer';
 import L from 'leaflet';
 import { LMap, LTileLayer, LMarker, LCircle} from '@vue-leaflet/vue-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { iconComponents as mapIcons } from '../../composables/useMapIcons.ts';
-import { CRISIS_LEVELS } from '../../composables/useMapIcons.ts';
+import { iconComponents as mapIcons } from './useMapIcons.ts';
 import MapItemDetail from './MapItemDetail.vue';
 import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto';
 import type { EventDTO as Event } from '@/types/dto/EventDTO';
+import { CRISIS_LEVELS } from './useMapIcons.ts';
 
 // Props
 const props = defineProps<{

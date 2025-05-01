@@ -18,8 +18,8 @@
     "format": "prettier --write src/"
   },
   "dependencies": {
-    "lucide-vue-next": "^0.503.0",
     "@vue-leaflet/vue-leaflet": "^0.10.1",
+    "@vuepic/vue-datepicker": "^11.0.2",
     "jwt-decode": "^4.0.0",
     "leaflet": "^1.9.4",
     "lucide-vue-next": "^0.503.0",
