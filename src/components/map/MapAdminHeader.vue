@@ -2,8 +2,8 @@
 import { defineEmits } from 'vue'
 
 const emit = defineEmits<{
-  (e: 'add-marker'): void;
-  (e: 'add-event'): void;
+  (e: 'create-marker'): void;
+  (e: 'create-event'): void;
 }>()
 </script>
 
@@ -15,11 +15,11 @@ const emit = defineEmits<{
     </div>
 
     <nav class="admin-nav">
-      <button class="admin-btn" @click="$emit('add-marker')">
+      <button class="admin-btn" @click="$emit('create-marker')">
         <IconPlus class="icon" /> Legg til markør
       </button>
 
-      <button class="admin-btn" @click="$emit('add-event')">
+      <button class="admin-btn" @click="$emit('create-event')">
         <IconPlus class="icon" /> Legg til hendelse
       </button>
     </nav>

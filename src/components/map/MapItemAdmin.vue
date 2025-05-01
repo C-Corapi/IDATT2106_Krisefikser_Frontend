@@ -18,14 +18,8 @@ import { nb } from 'date-fns/locale';
 // =============================
 const props = defineProps<{
   selectedItem: Marker | Event | null;
-}>();
-
-const emit = defineEmits<{
-  (e: 'close'): void;
-  (e: 'edit-marker', marker: Marker): void;
-  (e: 'edit-event', event: Event): void;
-  (e: 'delete-marker', marker: Marker): void;
-  (e: 'delete-event', event: Event): void;
+  createMarker: boolean;
+  createEvent: boolean;
 }>();
 
 // =============================
@@ -37,6 +31,29 @@ const endDate = ref<Date | null>(null);
 const localItem = ref<Marker | Event | null>(null);
 const editMode = ref(false);
 const createMode = ref(false);
+
+// Define temporary marker and event objects
+const blankMarker: Marker = {
+  id: 0,
+  name: '',
+  description: '',
+  category: "SYKEHUS",
+  latitude: 0,
+  longitude: 0
+};
+
+const blankEvent: Event = {
+  eventId: 0,
+  eventType: 'BRANN',
+  description: '',
+  latitude: 0,
+  longitude: 0,
+  radius: 0,
+  crisisLevel: 'LOW',
+  startTime: new Date(),
+  endTime: new Date(),
+};
+
 
 // =============================
 // COMPUTED
@@ -72,6 +89,31 @@ watch(
     editMode.value = false;
   },
   { immediate: true, deep: true }
+);
+
+// *** Watch createMarker and createEvent to initialize blank items ***
+watch(
+  () => [props.createMarker, props.createEvent],
+  ([createMarker, createEvent]) => {
+    if (createMarker) {
+      console.log('Initializing blank marker');
+      localItem.value = JSON.parse(JSON.stringify(blankMarker));
+      createMode.value = true;
+      editMode.value = false;
+      startDate.value = null;
+      endDate.value = null;
+    } else if (createEvent) {
+      console.log('Initializing blank event');
+      localItem.value = JSON.parse(JSON.stringify(blankEvent));
+      createMode.value = true;
+      editMode.value = false;
+      startDate.value = new Date();
+      endDate.value = new Date();
+    } else {
+      createMode.value = false;
+    }
+  },
+  { immediate: true }
 );
 
 // =============================
@@ -116,10 +158,8 @@ function save() {
     event.startTime = startDate.value;
     event.endTime = endDate.value;
     console.log('Saving event:', event); // Debug
-    emit('edit-event', event);
   } else if (isMarker.value) {
     console.log('Saving marker:', localItem.value); // Debug
-    emit('edit-marker', localItem.value as Marker);
   }
 
   editMode.value = false;
@@ -142,10 +182,8 @@ function remove() {
 
   if (isEvent.value) {
     console.log('Deleting event:', localItem.value); // Debug
-    emit('delete-event', localItem.value as Event);
   } else {
     console.log('Deleting marker:', localItem.value); // Debug
-    emit('delete-marker', localItem.value as Marker);
   }
 }
 </script>
