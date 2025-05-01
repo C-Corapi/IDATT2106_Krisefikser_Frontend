@@ -4,6 +4,7 @@ import TheMap from '../components/TheMap.vue';
 import { getAllMarkers, getMarkerByHousehold } from '../api/apiMapMarker';
 import type { MarkerCategory } from '../api/apiMapMarker';
 import { isAuthenticated } from '@/api/authentication';
+import { hasHousehold } from '@/api/apiHousehold';
 
 interface Marker {
   id: number;
@@ -105,7 +106,7 @@ onMounted(async () => {
     // Household marker is separate
     let fetchedHousehold: Marker | null = null;
 
-    if (isAuthenticated.value) {
+    if (await hasHousehold()) {
       fetchedHousehold = await getMarkerByHousehold();
     }
 
