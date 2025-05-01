@@ -21,8 +21,9 @@ defineProps({
 <template>
 <div class="list-container">
 
-  <h1 class="list-title">Brukere</h1>
+  <h1 class="list-title">Beboere</h1>
   <ul class="entry-list">
+    <h2 class="underline">Brukere</h2>
     <li
       v-for="user in users"
       class="entry"
@@ -35,6 +36,8 @@ defineProps({
         </div>
       </div>
     </li>
+
+    <h2 class="underline">Medlemmer</h2>
     <li
       v-for="(member, index) in members"
       class="entry"

@@ -31,6 +31,8 @@ h2 {
   font-size: 1rem;
   font-weight: 500;
   margin-bottom: 0.5rem;
+  margin-top: 0.5rem;
+
 }
 
 h3 {
@@ -159,7 +161,9 @@ body {
   border-radius: 1rem;
   padding: 1rem;
 }
-
+.underline {
+  text-decoration: underline;
+}
 .list-column {
   display: flex;
   flex-direction: column;

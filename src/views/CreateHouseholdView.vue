@@ -49,14 +49,13 @@ import AlertModal from '@/components/AlertModal.vue';
 
 
   const routeToHouseInviteCode = () => {
-    // Replace with your desired navigation logic
-    router.push({ path: 'house-invite-code' }); // Assuming you have a route named 'Register'
+    router.push({ path: 'house-invite-code' });
     console.log('Navigating to house invite code page...');
   };
 
   const validateHouseholdName = (householdName: string): boolean =>
   /^[\p{L}]+(?: [\p{L}]+)*$/u.test(householdName.trim());
-  // Watchers for dynamic validation
+  
   watch(householdName, (newValue) => {
     isHouseholdNameValid.value = validateHouseholdName(newValue);
   });

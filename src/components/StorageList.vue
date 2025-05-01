@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import type { ItemThumbnail } from '@/types/ItemThumbnail';
 import type { Item } from '@/types/Item';
 import router from '@/router';
+import { Underline } from 'lucide-vue-next';
 
 
 const props = defineProps({
@@ -47,8 +48,8 @@ const routeToStorage = () => {
 <template>
   <div class="list-container" :class="{'clickable': isClickable}" @click="isClickable ? routeToStorage() : null">
     <h1 class="section-title">{{ title }}</h1>
-    <h2 v-if="isClickable" class="" @click="routeToStorage()">
-      Press to view all items
+    <h2 v-if="isClickable" class="underline" @click="routeToStorage()">
+      Trykk for å se hele beredskapslageret
     </h2>
     <button v-if=isAdmin class="button" @click="isAdmin ? openNewItemModal() : null">Legg til ny</button>
     <ul class="item-list">
