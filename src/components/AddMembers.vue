@@ -3,10 +3,11 @@ import { computed, ref, watch } from 'vue';
 import MemberInput from '@/components/MemberInput.vue';
 import type { MemberDto } from '@/types/dto/MemberDto';
 import HouseholdCard from '@/components/HouseholdCard.vue';
+import { addMember } from '@/api/apiHousehold';
 
 const addNewButton = 'Legg til medlem +';
 
-const members = ref<MemberDto[]>([]);
+const members = ref<Array<MemberDto>>([]);
 
 const displayAddMember = ref(false);
 const props = defineProps({
@@ -16,11 +17,9 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['saveMembers']);
-
-const handleSavedMember = (member: MemberDto) => {
+const handleSavedMember = async (member: MemberDto) => {
   // Logic to handle adding a member
-  console.log('Legger til medlem...');
+  console.log('Legger til medlem...', member);
 
   // Add the new member to the members array
   members.value.push(member);
@@ -30,7 +29,13 @@ const handleSavedMember = (member: MemberDto) => {
   // Reset the input fields in MemberInput
   displayAddMember.value = false; // Hide the input field after saving
   // Emit the event to the parent component
-  emit('saveMembers', { members: members.value });
+  try {
+    // Call the API to add the member
+    await addMember(member);
+    console.log('Medlem lagt til: ', member);
+  } catch (error) {
+    console.error('Feil ved lagring av medlem: ', error);
+  }
 };
 
 
@@ -38,9 +43,9 @@ const handleRemoveMember = (index: number) => {
   console.log('Fjerner medlem: ', members.value[index]);
   // Remove the member from the members array
   members.value.splice(index, 1);
-  console.log('Oppdaterte medlemmer: ', members.value); // Log the updated array
+  console.log('Medlemmer etter sletting: ', members.value); // Log the updated array
   // Emit the event to the parent component
-  emit('saveMembers', { members: members.value });
+
 };
 
 watch(() => props.members, (fetchedMembers) => {

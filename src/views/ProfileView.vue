@@ -5,11 +5,10 @@ import InformationCard from '@/components/InformationCard.vue'
 </script>
 
 <template>
-  <main>
     <div class="intro">
       <h1>Din profil</h1>
     </div>
-    <div class="cards-wrapper">
+    <div class="grid-container">
       <InformationCard
         title="Din beredskap"
         description="Få en oversikt over din husstands og dine gruppers beredskap"
@@ -29,21 +28,8 @@ import InformationCard from '@/components/InformationCard.vue'
         @click.native="logout()"
         title="Logg ut"
         description="Logg ut av denne brukeren. Du vil bli sendt til hjem-siden"
-        link="/"
+        link="/login"
         :danger=true
       />
     </div>
-  </main>
 </template>
-
-<style scoped>
-
-.cards-wrapper {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  gap: 2rem;
-  margin-top: 4rem;
-}
-</style>

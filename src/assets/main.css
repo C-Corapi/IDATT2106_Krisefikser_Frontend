@@ -8,6 +8,8 @@
   margin-top: 70px;
   font-weight: normal;
   width: 100vw;
+  justify-content: center;
+  align-items: center;
 }
 
 a,
@@ -42,6 +44,28 @@ h4 {
 }
 header{
   background-color: var(--color-background-mute);
+}
+
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  width: 90%;
+  justify-items: center;
+  gap: 1.5rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .grid-container {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Responsive adjustments */
+@media (min-width: 1400px) {
+  .grid-container {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .card{
@@ -129,11 +153,11 @@ body {
 
 .list-container {
   display: flex;
-  flex-direction: row;
-  align-items: flex-start;
-  justify-content: flex-start;
-  text-align: left;
-  gap: 2rem;
+  flex-direction: column;
+  width: 100%;
+  border: 1px solid var(--color-border, #ccc);
+  border-radius: 1rem;
+  padding: 1rem;
 }
 
 .list-column {

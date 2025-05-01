@@ -7,7 +7,10 @@ import type { HouseholdDto } from '@/types/dto/HouseholdDto';
 import { getUserId } from '@/api/authentication';
 import type { MemberDto } from '@/types/dto/MemberDto';
 import { getLocationByCoordinates } from '@/api/apiLocation';
-import HouseholdInviteCodeView from './HouseholdInviteCodeView.vue';
+import AllUsersList from '@/components/AllUsersList.vue';
+import StorageList from '@/components/StorageList.vue';
+import type { ItemThumbnail } from '@/types/ItemThumbnail';
+import { getAllItemsByType } from '@/api/storage';
 
 
 const showUserModal = ref(false);
@@ -20,7 +23,7 @@ const showUserModal = ref(false);
   const meetingPoint = ref('');
   const members = ref<MemberDto[]>([]);
   const users = ref<UserDTO[]>([]);
-  const storageItems = ref([]);
+  const storageItems = ref<ItemThumbnail[]>([]);
 
 
 
@@ -61,6 +64,8 @@ onMounted(() => {
         householdName.value = household.name;
         inviteCode.value = household.inviteCode;
 
+        storageItems.value = await getAllItemsByType();
+
         members.value = await getHouseholdMembers(household.id);
         users.value = await getHouseholdUsers(household.id);
       }
@@ -79,38 +84,14 @@ onMounted(() => {
       <h3>{{ householdName }}</h3>
   </div>
 
-  <div class="container">
-    <div class="list-container">
-
-      <h1 class="list-title">Brukere</h1>
-      <ul class="entry-list">
-        <li
-          v-for="user in users"
-          class="entry"
-          :key="user.id"
-        >
-          <div class="entry-container">
-            <div class="entry-text">
-              <div class="entry-title">{{ user.firstName }} {{ user.lastName }}</div>
-              <div class="entry-subtitle">{{ user.email }}</div>
-            </div>
-          </div>
-        </li>
-        <li
-          v-for="(member, index) in members"
-          class="entry"
-          :key="index"
-        >
-          <div class="entry-container">
-            <div class="entry-text">
-              <div class="entry-title">{{ member.firstName }} {{ member.lastName }}</div>
-              <div class="entry-subtitle">{{ member.memberType }}</div>
-            </div>
-          </div>
-        </li>
-      </ul>
-    </div>
-
+  <div class="grid-container">
+    <StorageList
+      :title="'Beredskapslager'"
+      :items="storageItems"
+      :category="'ALL'"
+      :is-clickable="true"
+    />
+    <AllUsersList :users="users" :members="members"/>
     <div class="invite-container">
         <h2 class="invite-title">Invitasjonskode</h2>
         <h2 class="invite-code">{{ inviteCode }}</h2>
@@ -123,21 +104,11 @@ onMounted(() => {
 
 /** SE OGSÅ MAIN.CSS */
 
-.container {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
-  margin: 2rem;
-}
-
 .invite-container {
   background-color: var(--color-blue);
   text-align: center;
   font-size: 1.2rem;
   color: var(--color-header-text);
-
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -161,15 +132,7 @@ onMounted(() => {
   margin-bottom: 1rem;
 }
 
-.list-container {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  border: 1px solid var(--color-border, #ccc);
-  border-radius: 1rem;
-  padding: 1rem;
-  background-color: var(--color-background-soft, #f5f5f5);
-}
+
 
 .entry-container {
   display: flex;
@@ -179,27 +142,5 @@ onMounted(() => {
   gap: 2rem;
 }
 
-.entry-buttons {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.edit-button {
-  width: 20px;
-  height: 20px;
-  background-color: var(--color-orange);
-  border-radius: 1rem;
-  padding: 0.1rem;
-  color: var(--color-white);
-  cursor: pointer;
-}
-
-.edit-button.one {
-  background-color: rgb(41, 188, 0)
-
-}
-.edit-button.two {
-  background-color: rgb(255, 0, 0)
-}
 
 </style>

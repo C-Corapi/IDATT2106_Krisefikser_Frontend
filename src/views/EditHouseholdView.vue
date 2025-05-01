@@ -3,7 +3,6 @@
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/FormInput.vue';
   import AddMember from '@/components/AddMembers.vue';
-  import AddStorageItem from '@/components/AddStorageItem.vue';
   import type { MemberDto } from '@/types/dto/MemberDto';
   import UsersList from '@/components/UsersList.vue';
   import type { UserDTO } from '@/types/dto/UserDTO';
@@ -227,7 +226,7 @@ onMounted(() => {
       </div>
 
         <div class="column">
-          <AddMember :members="members" @saveMembers="(event) => handleSaveMembers(event)"/>
+          <AddMember :members="members"/>
         </div>
 
         <div class="column">

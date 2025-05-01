@@ -156,14 +156,12 @@ onMounted(async () => {
       </div>
     </aside>
 
-    <main class="map-area">
       <div v-if="loading" class="loading">Loading map...</div>
       <div v-else-if="error" class="error">
         <p>{{ error }}</p>
         <!-- The map is still rendered even if there's an error -->
       </div>
       <TheMap v-else :markers="filteredMarkers" :events="filteredEvents"  />
-    </main>
   </div>
 </template>
 
@@ -173,8 +171,8 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: auto 1fr; /* Sidebar auto width, Map fills remaining space */
   height: 80vh;;
-  justify-content: center;
-  align-items: center;
+  justify-content: start;
+  align-items: start;
   padding-right: 1rem;
   padding-top: 1rem;
 }

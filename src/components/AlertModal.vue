@@ -7,25 +7,31 @@
         <p>{{ description }}</p>
       </div>
       <div class="modal-footer">
-        <button @click="closeModal">OK</button>
+        <button @click="closeModal">{{ cancleText }}</button>
+        <button @click="confirmModal">{{ confirmText }}</button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, defineProps, defineEmits } from 'vue';
+import { defineProps, defineEmits } from 'vue';
 
 defineProps({
   title: String,
   description: String,
   visible: Boolean,
+  cancleText: String,
+  confirmText: String,
 });
 
-const emit = defineEmits(['close']);
+const emit = defineEmits(['close', 'confirm']);
 
 const closeModal = () => {
   emit('close');
+};
+const confirmModal = () => {
+  emit('confirm');
 };
 </script>
 

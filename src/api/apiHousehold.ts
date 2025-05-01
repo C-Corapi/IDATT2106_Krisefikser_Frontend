@@ -3,6 +3,8 @@ import type { HouseholdDto } from "@/types/dto/HouseholdDto";
 import { apiClient } from "./apiClient";
 import type { MemberExpression } from "typescript";
 import type { MemberDto } from "@/types/dto/MemberDto";
+import { getCurrentUser } from "./user";
+import { getUserId } from "./authentication";
 
 const BASE_URL = '/household';
 
@@ -53,6 +55,19 @@ export async function updateHousehold(householdDto: HouseholdDto): Promise<strin
   }
 }
 
+export async function deleteHousehold(householdId: number): Promise<string> {
+  try {
+    console.log('Deleting household with ID:', householdId);
+    const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/delete/${householdId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error deleting household:', error);
+    throw new Error('Error deleting household');
+  }
+}
+
+
+
 export async function leaveHousehold(householdId: number): Promise<string> {
   try {
     const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/leave/${householdId}`);
@@ -92,6 +107,16 @@ export async function getHouseholdMembers(householdId: number): Promise<Array<Me
   }
 }
 
+export async function addMember(memberDto: MemberDto): Promise<string> {
+  try {
+    const response: AxiosResponse<string> = await apiClient.post(`${BASE_URL}/member`, memberDto);
+    return response.data;
+  } catch (error) {
+    console.error('Error adding member to household:', error);
+    throw new Error('Error adding member to household');
+  }
+}
+
 export async function hasHousehold(): Promise<boolean> {
   try {
     const response = await getCurrentUserHousehold();
@@ -107,4 +132,24 @@ export async function hasHousehold(): Promise<boolean> {
     console.error('Error checking if user has a household:', error);
     throw new Error('Error checking if user has a household');
   }
+}
+
+
+export async function isHouseholdOwner(): Promise<boolean> {
+  try {
+    const response: AxiosResponse<HouseholdDto> = await getCurrentUserHousehold();
+    if(response.data.adminId === getUserId()) {
+      console.log('User is the owner of the household');
+      return true; // Return true if the user is the owner
+    }
+    else {
+      console.log('User is not the owner of the household');
+      return false; // Return false if the user is not the owner
+    }
+  }
+  catch (error) {
+    console.error('Error checking if user is household owner:', error);
+    throw new Error('Error checking if user is household owner');
+  }
+
 }

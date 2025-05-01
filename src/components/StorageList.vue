@@ -2,9 +2,15 @@
 import { ref, computed } from 'vue';
 import type { ItemThumbnail } from '@/types/ItemThumbnail';
 import type { Item } from '@/types/Item';
+import router from '@/router';
 
 
 const props = defineProps({
+  title: {
+    type: String,
+    default: '',
+    required: false,
+  },
   category: {
     type: String,
     required: true,
@@ -14,6 +20,10 @@ const props = defineProps({
     required: true,
   },
   isAdmin: {
+    type: Boolean,
+    default: false,
+  },
+  isClickable: {
     type: Boolean,
     default: false,
   },
@@ -28,11 +38,18 @@ const openModal = (item: ItemThumbnail) => {
   emit('openModal', item);
 };
 
+const routeToStorage = () => {
+  router.push({ name: 'storage' });
+};
+
 </script>
 
 <template>
-  <div class="column">
-    <h1 class="section-title">{{ category }}</h1>
+  <div class="list-container" :class="{'clickable': isClickable}" @click="isClickable ? routeToStorage() : null">
+    <h1 class="section-title">{{ title }}</h1>
+    <h2 v-if="isClickable" class="" @click="routeToStorage()">
+      Press to view all items
+    </h2>
     <button v-if=isAdmin class="button" @click="isAdmin ? openNewItemModal() : null">Legg til ny</button>
     <ul class="item-list">
       <li
@@ -50,16 +67,8 @@ const openModal = (item: ItemThumbnail) => {
 
 <style scoped>
 
-
-.column {
-  display: flex;
-  flex-direction: column;
-  margin: 1rem;
-  width: 33%;
-  border: 1px solid var(--color-border, #ccc);
-  border-radius: 1rem;
-  padding: 1rem;
-  background-color: var(--color-background-soft, #f5f5f5);
+.clickable {
+  cursor: pointer;
 }
 
 .section-title {

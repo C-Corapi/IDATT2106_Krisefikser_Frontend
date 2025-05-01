@@ -5,11 +5,13 @@ import type { ItemThumbnail } from '@/types/ItemThumbnail.ts'
 import type { NewItem } from '@/types/dto/NewItem.ts'
 import StorageList from './StorageList.vue'
 import { deleteAllItemsOfType, getAllItemsByType } from '@/api/storage.ts'
+import { isHouseholdOwner } from '@/api/apiHousehold.ts'
 
 type Mode = 'view' | 'create'
 
 const categoryMap = ref<Map<string, ItemThumbnail[]>>(new Map())
 const selectedItem = ref<ItemThumbnail | NewItem | null>(null)
+const isOwner = ref(false) // Replace with actual admin check
 const modalMode = ref<Mode>('view')
 
 const openModal = (item: ItemThumbnail) => {
@@ -95,6 +97,7 @@ const checklistSections = [
 
 onMounted(async () => {
   categoryMap.value = groupItemsByCategory(await getAllItemsByType())
+  isOwner.value = await isHouseholdOwner();
 })
 </script>
 
@@ -102,7 +105,9 @@ onMounted(async () => {
   <div class="container">
     <StorageList v-for="[category, items] of categoryMap"
       :key="category"
+      
       :items="items"
+      :is-admin="isOwner"
       :category="category"
       @open-modal="openModal"
       @open-new-item-modal="openNewItemModal"
