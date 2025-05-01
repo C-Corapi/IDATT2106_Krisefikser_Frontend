@@ -53,7 +53,7 @@ function formatDateTime(value: string | number | Date): string {
   return `${dateString}, klokken ${time}`;
 }
 // ADMIN EDITING
-const editMode = ref(false);
+const editMode = ref(true); // SET TO FALSE
 const localItem = ref<Marker | Event | null>(null);
 
 const markerCategoryOptions = Object.entries(MARKER_CATEGORIES).map(([value, label]) => ({
@@ -150,16 +150,16 @@ watch(() => props.selectedItem, (newVal) => {
 
         <!-- MARKER TITLE -->
         <template v-if="editMode">
-              <MapInput
-                id="event-title"
-                label="Navn"
-                v-model="(localItem as Marker).name"
-                multiline
-              />
-            </template>
-            <template v-else>
-              <h2 class="content-title">{{ (selectedItem as Marker).name }}</h2>
-            </template>
+          <MapInput
+            id="event-title"
+            label="Navn"
+            v-model="(localItem as Marker).name"
+            multiline
+          />
+        </template>
+        <template v-else>
+          <h2 class="content-title">{{ (selectedItem as Marker).name }}</h2>
+        </template>
 
         <div class="content-details">
 
@@ -256,16 +256,16 @@ watch(() => props.selectedItem, (newVal) => {
 
           <!-- EVENT TITLE -->
           <template v-if="editMode">
-              <MapInput
-                id="event-title"
-                label="Tittel"
-                v-model="(localItem as Event).eventType"
-                multiline
-              />
-            </template>
-            <template v-else>
-              <h2 class="content-title">{{ (selectedItem as Event).eventType }}</h2>
-            </template>
+            <MapInput
+              id="event-title"
+              label="Tittel"
+              v-model="(localItem as Event).eventType"
+              multiline
+            />
+          </template>
+          <template v-else>
+            <h2 class="content-title">{{ (selectedItem as Event).eventType }}</h2>
+          </template>
 
           <div class="content-details">
 
@@ -310,18 +310,28 @@ watch(() => props.selectedItem, (newVal) => {
                 <label>Starttid</label>
                 <VueDatePicker
                   v-model="startDate"
-                  teleport="body"
-                  :format="'dd.MM.yyyy HH:mm'"
-                  locale="nb"
                   enable-time-picker
+                  teleport="body"
+                  locale="nb"
+                  :min-date="new Date()"
+                  :format="'dd.MM.yyyy HH:mm'"
+                  :clearable="false"
+                  :month-change-on-scroll="false"
+                  :auto-apply="true"
+                  :state="true"
                 />
                 <label>Sluttid</label>
                 <VueDatePicker
                   v-model="endDate"
                   teleport="body"
-                  :format="'dd.MM.yyyy HH:mm'"
-                  :locale="nb"
                   enable-time-picker
+                  locale="nb"
+                  :min-date="startDate"
+                  :format="'dd.MM.yyyy HH:mm'"
+                  :clearable="false"
+                  :month-change-on-scroll="false"
+                  :auto-apply="true"
+                  :state="true"
                 />
               </div>
             </template>
@@ -386,6 +396,21 @@ watch(() => props.selectedItem, (newVal) => {
   flex-direction: column;
   font-family: inherit;
   gap: 1rem;
+}
+
+.vue-datepicker .dp__menu {
+  max-height: 300px !important;  /* Set your desired width */
+  max-width: 300px !important; /* Set your desired height */
+}
+
+.vue-datepicker ::v-deep(.dp__menu) {
+  --dp-menu-min-width: 300px;
+  --dp-cell-size: 30px;
+  --dp-font-size: 0.9rem;
+  --dp-month-year-row-height: 30px;
+  --dp-button-height: 30px;
+  max-height: 300px;
+  overflow-y: auto;
 }
 
 .content {

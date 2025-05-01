@@ -55,6 +55,13 @@
   --section-gap: 160px;
 }
 
+.dp__menu {
+  --dp-cell-size: 30px;
+  --dp-font-size: 0.9rem;
+  --dp-button-height: 30px;
+  width: 300px;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --color-background: var(--color-blue);
