@@ -1,8 +1,8 @@
 <script setup lang="ts">
-  import { onMounted, ref, watch } from 'vue'
+  import { onMounted, ref, computed } from 'vue'
   import UserModal from '../components/UserModal.vue'
   import type { UserDTO } from '@/types/dto/UserDTO';
-  import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers } from '@/api/apiHousehold';
+  import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers, leaveHousehold } from '@/api/apiHousehold';
   import type { HouseholdDto } from '@/types/dto/HouseholdDto';
   import { getUserId } from '@/api/authentication';
   import type { MemberDto } from '@/types/dto/MemberDto';
@@ -11,33 +11,66 @@
   import StorageList from '@/components/StorageList.vue';
   import type { ItemThumbnail } from '@/types/ItemThumbnail';
   import { getAllItemsByType } from '@/api/storage';
-  import TheMap from '@/components/TheMap.vue';
   import type { MarkerDto } from '@/types/dto/MarkerDto';
-import MiniMap from '@/components/MiniMap.vue';
-import { Marker } from '@vue-leaflet/vue-leaflet/dist/src/functions';
-import InviteCodeCard from '@/components/InviteCodeCard.vue';
+  import MiniMap from '@/components/MiniMap.vue';
+  import InviteCodeCard from '@/components/InviteCodeCard.vue';
+  import InformationCard from '@/components/InformationCard.vue';
+  import AlertModal from '@/components/AlertModal.vue';
+  import router from '@/router';
 
-
-  const showUserModal = ref(false);
 
   const householdId = ref();
   const householdName = ref('');
   const inviteCode = ref('');
   const address = ref<MarkerDto>(Object() as MarkerDto);
   const meetingPoint = ref<MarkerDto>(Object() as MarkerDto);
-  const isAdmin = ref(false);
+  const ownerId = ref();
   const isLoading = ref(true);
   const members = ref<MemberDto[]>([]);
   const users = ref<UserDTO[]>([]);
   const storageItems = ref<ItemThumbnail[]>([]);
 
 
-  const selectedUser = ref<UserDTO>()
+  const showModal = ref(false);
+  const alertTitle = ref('Vil du forlate husstand?');
+  const alertDescription = ref('Dersom du forlater husstanden, vil du miste tilgang til alle lagrede data og funksjoner knyttet til husstanden.');
+  const cancleButtonText = ref('Avbryt');
+  const confirmButtonText = ref('Bekreft');
+  const closeAlert = () => {
+    showModal.value = false;
+  };
 
-  const closeModal = () => {
-    showUserModal.value = false
-    selectedUser.value = undefined;
-  }
+  const isOwner = computed(() => {
+    console.log('Current user ID:', getUserId());
+    return ownerId.value === getUserId();
+  });
+
+  const handleConfirm = async () => {
+    showModal.value = false;
+    if(isOwner.value) {
+      router.push('/edit-household');
+      return;
+    }
+    else {
+      try {
+        await leaveHousehold();
+        console.log('User has left the household');
+        router.push('/create-household'); // Redirect to CreateHouseholdView
+        // Optionally, redirect or show a success message
+      } catch (error) {
+        console.error('Error leaving household:', error);
+      }
+    }
+  };
+
+  const handleLeaveHousehold = async () => {
+      if(isOwner.value) {
+        alertTitle.value = 'Du kan ikke forlate husstand';
+        alertDescription.value = 'Du er administrator av husstanden. Før du kan forlate husstanden må du overføre eierskap til en annen bruker. Dette gjøres i husstandens administrasjonsside.';
+        confirmButtonText.value = 'Gå til administrasjonsside';
+      }
+      showModal.value = true;
+  };
 
   onMounted(() => {
     // Fetch initial data if needed
@@ -47,19 +80,26 @@ import InviteCodeCard from '@/components/InviteCodeCard.vue';
       .then(async (householdResponse) => {
         isLoading.value = true;
         const household = householdResponse.data;
-        if (household) {
+        if (!household || householdResponse.status !== 200) {
+          console.log('User has no household. Redirecting to CreateHouseholdView...');
+          router.push('/create-household'); // Redirect to CreateHouseholdView
+          return;
+        }
+        else {
           householdId.value = household.id;
           console.log('Household ID: ', household.id);
 
-          isAdmin.value = household.adminId === getUserId();
-          console.log('User is admin: ', isAdmin.value);
+          ownerId.value = household.adminId;
+          console.log('User is admin: ', isOwner.value);
 
           householdName.value = household.name;
           console.log('Household name: ', household.name);
-          if(isAdmin.value) {
+
+          if(isOwner.value) {
             inviteCode.value = household.inviteCode;
             console.log('Household invite code: ', household.inviteCode);
           }
+
           address.value = household.location;
           console.log('Household address: ', household.location);
 
@@ -76,7 +116,10 @@ import InviteCodeCard from '@/components/InviteCodeCard.vue';
       })
       .catch((error) => {
         console.error('Error fetching household data:', error);
-
+        if(error.response && error.response.status === 404) {
+          console.log('Household not found. Redirecting to CreateHouseholdView...');
+          router.push('/create-household'); // Redirect to CreateHouseholdView
+        }
       });
 
   });
@@ -88,7 +131,17 @@ import InviteCodeCard from '@/components/InviteCodeCard.vue';
       <h1>Husstand</h1>
       <h3>{{ householdName }}</h3>
   </div>
-
+  <AlertModal
+      v-if="showModal"
+      :title="alertTitle"
+      :description="alertDescription"
+      :visible="showModal"
+      :close-text="cancleButtonText"
+      :confirm-text="confirmButtonText"
+      @close="closeAlert"
+      @confirm="handleConfirm"
+    >
+    </AlertModal>
   <div class="grid-container">
     <StorageList
       :title="'Beredskapslager'"
@@ -96,15 +149,33 @@ import InviteCodeCard from '@/components/InviteCodeCard.vue';
       :category="'ALL'"
       :is-clickable="true"
     />
-    <AllUsersList :users="users" :members="members"/>
+    <AllUsersList :users="users" :members="members" :ownerId="ownerId"/>
 
     <div v-if="isLoading" class="loading">Laster inn kart...</div>
 
     <MiniMap v-else :markers="[address, meetingPoint]" :center="[address.latitude, address.longitude]" :zoom="15" />
 
-    <InviteCodeCard
-      v-if="isAdmin"
-      :invite-code="inviteCode"
+
+  </div>
+
+  <div class="grid-container">
+    <InformationCard
+      v-if="isOwner"
+      :title="'Administrer husstand'"
+      :description="'Her kan du se og redigere husstands informasjon.'"
+      :link="'/edit-household'"
       />
+      <InformationCard
+      @click="handleLeaveHousehold()"
+      :title="'Forlat husstand'"
+      :description="'Trykk her for å forlate husstanden.'"
+      :danger="true"
+      />
+  </div>
+  <div class="grid-container">
+    <InviteCodeCard
+        v-if="isOwner"
+        :invite-code="inviteCode"
+        />
   </div>
 </template>

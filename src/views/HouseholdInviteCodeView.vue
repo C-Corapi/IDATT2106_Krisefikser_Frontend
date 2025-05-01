@@ -45,7 +45,7 @@ import { joinHousehold } from '@/api/apiHousehold';
     try {
       await joinHousehold(inviteCode.value);
       errorMessage.value = '';
-      router.push({ path: '/' });
+      router.push({ path: '/household' });
     } catch (error) {
       console.error('Joining failed:', error);
       errorMessage.value = 'Feilet å bli med i husstanden. Vennligst sjekk invitasjonskoden din.';

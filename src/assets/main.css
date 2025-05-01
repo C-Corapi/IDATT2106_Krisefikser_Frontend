@@ -45,12 +45,13 @@ h4 {
   font-size: 20px;
 }
 header{
+  z-index: 100;
   background-color: var(--color-background-mute);
 }
 
 .grid-container {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   width: 90%;
   justify-items: center;
   gap: 1.5rem;
@@ -63,12 +64,6 @@ header{
   }
 }
 
-/* Responsive adjustments */
-@media (min-width: 1400px) {
-  .grid-container {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
 
 .card{
   background-color: var(--color-heading);
@@ -150,6 +145,16 @@ body {
   padding: 0; /* Remove default padding */
   box-sizing: border-box; /* Ensure consistent box model */
 }
+
+.leaflet-container {
+  z-index: 0; /* Lower the map's z-index */
+}
+
+.leaflet-control {
+  z-index: 0; /* Lower the controls' z-index */
+}
+
+
 
 /******* LIST STYLES *******/
 

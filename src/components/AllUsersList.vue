@@ -1,18 +1,36 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import type { UserDTO } from '@/types/dto/UserDTO';
 import type { MemberDto } from '@/types/dto/MemberDto';
+import { getUserId } from '@/api/authentication';
 
-defineProps({
+const props = defineProps({
   users: {
     type: Array as () => UserDTO[],
     default: () => [],
+    required: false,
   },
   members: {
     type: Array as () => MemberDto[],
     default: () => [],
+    required: false,
   },
+  ownerId: {
+    type: Number,
+    required: true,
+  },
+
 })
+
+const isOwner = (userId: Number) => {
+  console.log('Current user ID:', getUserId());
+  return userId === props.ownerId;
+};
+
+const isCurrentUser = (userId: Number) => {
+  console.log('Current user ID:', getUserId());
+  return userId === getUserId();
+};
 
 </script>
 
@@ -31,7 +49,10 @@ defineProps({
     >
       <div class="entry-container">
         <div class="entry-text">
-          <div class="entry-title">{{ user.firstName }} {{ user.lastName }}</div>
+          <div class="entry-title">{{ user.firstName }} {{ user.lastName }}
+            <span v-if="user.id !== undefined && isOwner(user.id)"> - Eier</span>
+            <span v-if="user.id !== undefined && isCurrentUser(user.id)"> - Deg</span>
+          </div>
           <div class="entry-subtitle">{{ user.email }}</div>
         </div>
       </div>

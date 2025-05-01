@@ -1,10 +1,9 @@
 import type { Axios, AxiosResponse } from "axios";
 import type { HouseholdDto } from "@/types/dto/HouseholdDto";
 import { apiClient } from "./apiClient";
-import type { MemberExpression } from "typescript";
 import type { MemberDto } from "@/types/dto/MemberDto";
-import { getCurrentUser } from "./user";
 import { getUserId } from "./authentication";
+import type { UserDTO } from "@/types/dto/UserDTO";
 
 const BASE_URL = '/household';
 
@@ -68,9 +67,9 @@ export async function deleteHousehold(householdId: number): Promise<string> {
 
 
 
-export async function leaveHousehold(householdId: number): Promise<string> {
+export async function leaveHousehold(): Promise<string> {
   try {
-    const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/leave/${householdId}`);
+    const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/leave`);
     return response.data;
   } catch (error) {
     console.error('Error leaving household:', error);
@@ -84,13 +83,13 @@ export async function getCurrentUserHousehold(): Promise<AxiosResponse<Household
     return response;
   } catch (error) {
     console.error('Error fetching current user household:', error);
-    throw new Error('Error fetching current user household');
+    throw error;
   }
 }
 
-export async function getHouseholdUsers(householdId: number): Promise<any> {
+export async function getHouseholdUsers(householdId: number): Promise<UserDTO[]> {
   try {
-    const response: AxiosResponse<any> = await apiClient.get(`${BASE_URL}/users?householdId=${householdId}`);
+    const response: AxiosResponse<UserDTO[]> = await apiClient.get(`${BASE_URL}/users?householdId=${householdId}`);
       return response.data;
   } catch (error) {
 

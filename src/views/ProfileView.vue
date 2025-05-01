@@ -25,7 +25,7 @@ import InformationCard from '@/components/InformationCard.vue'
         link="/edit-profile"
       />
       <InformationCard
-        @click.native="logout()"
+        @click="logout()"
         title="Logg ut"
         description="Logg ut av denne brukeren. Du vil bli sendt til hjem-siden"
         link="/login"
