@@ -19,9 +19,16 @@ const props = defineProps<{
   isAdmin: boolean;
 }>();
 
+// Emit selectedItem to the parent (MapView)
+const emit = defineEmits(['update:selectedItem']);
+
+const handleItemSelect = (item: Marker | Event) => {
+  console.log('Item selected:', item); // This is to log the selected item for debugging
+  emit('update:selectedItem', item); // Emit the event
+};
+
 // Reactive variables
 const selectedItem = ref<Marker | Event | null>(null);
-const selectedType = ref<'marker' | 'event' | null>(null);
 const isMounted = ref(false);
 const userCoordinates = ref<[number, number] | null>(null);
 const centerCoordinates = ref<[number, number]>([63.43, 10.39]); // DEFAULT CENTER (TRONDHEIM)
@@ -123,13 +130,11 @@ const leafletMap = ref<any>(null);
 // Method to show overlay for either marker or event
 const showOverlay = (item: Marker | Event, type: 'marker' | 'event') => {
   selectedItem.value = item;
-  selectedType.value = type;
 };
 
 // Close overlay
 const closeOverlay = () => {
   selectedItem.value = null;
-  selectedType.value = null;
 };
 
 // Watch for changes in selected item to enable/disable scroll wheel zoom
@@ -189,17 +194,22 @@ onMounted(async () => {
         :key="'marker-' + marker.id"
         :lat-lng="[marker.latitude, marker.longitude]"
         :icon="markerIcons[marker.category]"
-        @click="showOverlay(marker, 'marker')"
+        @click="() => {
+          showOverlay(marker, 'marker');
+          handleItemSelect(marker);
+        }"
       />
 
       <!-- EVENTS (krisetilstander, e.g. brann) -->
       <LMarker
-        v-if="showEvents"
         v-for="event in props.events"
         :key="'event-' + event.eventId"
         :lat-lng="[event.latitude, event.longitude]"
         :icon="eventIcons[event.eventType]"
-        @click="showOverlay(event, 'event')"
+        @click="() => {
+          showOverlay(event, 'event');
+          handleItemSelect(event);
+        }"
       />
 
       <!-- EVENT RADIUS CIRCLES -->
@@ -225,7 +235,6 @@ onMounted(async () => {
       <!-- OVERLAY SHOWING ITEM DETAILS WHEN CLICKED -->
       <MapItemDetail
         :selected-item="selectedItem"
-        :selected-type="selectedType"
         :is-admin="props.isAdmin"
         @close="closeOverlay"
       />

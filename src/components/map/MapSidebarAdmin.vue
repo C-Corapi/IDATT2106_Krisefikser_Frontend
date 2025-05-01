@@ -73,12 +73,15 @@ const formatLabel = (label: string) => {
 
 <style scoped>
 .sidebar {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
+  min-width: 200px;
+  max-width: 100%;
+  width: auto;
   max-height: 80vh;
   height: 100%;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
   border-right: 1px solid #ccc;
   padding-left: 1.5rem;
   padding-right: 1.5rem;

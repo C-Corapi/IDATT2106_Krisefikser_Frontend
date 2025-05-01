@@ -71,7 +71,7 @@ header {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: 1001;
   box-sizing: border-box;
   background-color: var(--color-heading);
 }

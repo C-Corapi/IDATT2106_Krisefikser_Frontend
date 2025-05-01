@@ -1,24 +1,17 @@
 <script setup lang="ts">
-import { defineProps, defineEmits, watch, ref } from 'vue';
+import { defineProps, defineEmits } from 'vue';
 import type { MarkerDto as Marker } from '@/types/dto/MarkerDto';
 import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
 import type { MarkerCategory } from '@/types/dto/MarkerDto';
 import type { EventDTO as Event } from '@/types/dto/EventDTO';
-import { EVENT_TYPES } from '@/types/dto/EventDTO';
-import type { EventTypes } from '@/types/dto/EventDTO';
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
-import { Pencil, X, Trash2, Check } from 'lucide-vue-next';
-import { RotateCcw as Restore } from 'lucide-vue-next';
-import MapInput from '@/components/common/InputText.vue';
-import MapInputSelector from '@/components/common/InputSelect.vue';
-import InputTime from '@/components/common/InputTime.vue';
+import { X } from 'lucide-vue-next';
 import VueDatePicker from '@vuepic/vue-datepicker';
 import { nb } from 'date-fns/locale';
-import '@vuepic/vue-datepicker/dist/main.css'
+import '@vuepic/vue-datepicker/dist/main.css';
 
 const props = defineProps<{
   selectedItem: Marker | Event | null;
-  selectedType: 'marker' | 'event' | null; // TODO: REMOVABLE?
   isAdmin: boolean;
 }>();
 
@@ -30,9 +23,23 @@ const emit = defineEmits<{
   (e: 'delete-event', event: Event): void;
 }>();
 
-function isActiveLevel(level: string): boolean {
-  const item = editMode.value ? (localItem.value as Event) : (props.selectedItem as Event);
-  return props.selectedType === 'event' && item?.crisisLevel === level;
+// Type guard to check if selectedItem is a Marker
+function isMarker(item: Marker | Event | null): item is Marker {
+  return (item as Marker).category !== undefined;
+}
+
+// Type guard to check if selectedItem is an Event
+function isEvent(item: Marker | Event | null): item is Event {
+  return (item as Event).eventType !== undefined;
+}
+
+// Function to check if an item is active (used for crisis levels in events)
+function isActive(level: string, selectedItem: Event | null): boolean {
+  // Implement the logic to check if a level is active for a specific event
+  if (!selectedItem) return false;
+
+  // Example: You could have logic here that checks the selectedEvent's current level
+  return selectedItem.crisisLevel === level;
 }
 
 function formatDateTime(value: string | number | Date): string {
@@ -52,58 +59,6 @@ function formatDateTime(value: string | number | Date): string {
 
   return `${dateString}, klokken ${time}`;
 }
-// ADMIN EDITING
-const editMode = ref(true); // SET TO FALSE
-const localItem = ref<Marker | Event | null>(null);
-
-const markerCategoryOptions = Object.entries(MARKER_CATEGORIES).map(([value, label]) => ({
-  value: value as MarkerCategory,
-  label
-}));
-
-// SEE IF SAVE/DELETE/RESTORE BUTTONS CAN BE CONSOLIDATED
-
-function saveMarker() {
-  // backend logic to save marker
-  // update view ? Perhaps done automatically by sockets
-}
-
-function restoreMarker() {
-  // logic to reset fields to original values
-}
-
-function saveEvent() {
-  // backend logic to save event
-  // update view ? Perhaps done automatically by sockets
-}
-
-function deleteEvent() {
-  // backend logic to delete event
-  // update view ? Perhaps done automatically by sockets
-}
-
-const startDate = ref<Date | null>(null);
-const endDate = ref<Date | null>(null);
-
-
-// WATCHERS FOR LOCAL ITEM
-watch(
-  () => localItem.value,
-  (val) => {
-    if (props.selectedType === 'event' && val) {
-      const event = val as Event;
-      startDate.value = new Date(event.startTime);
-      endDate.value = new Date(event.endTime);
-    }
-  },
-  { immediate: true }
-);
-
-watch(() => props.selectedItem, (newVal) => {
-  localItem.value = newVal ? JSON.parse(JSON.stringify(newVal)) : null;
-  editMode.value = false;
-});
-
 </script>
 
 <template>
@@ -111,163 +66,43 @@ watch(() => props.selectedItem, (newVal) => {
     <div class="content">
 
       <!-- MARKER -->
-      <template v-if="selectedType === 'marker'">
-        <!-- ADMIN BUTTONS -->
-        <div v-if="isAdmin" class="group admin">
-          <div class="group-title admin">ADMIN</div>
-          <div class="admin-btn-group">
-            <div class="admin-btn-left">
-              <button
-                v-if="!editMode"
-                class="admin-btn"
-                @click="editMode = true"
-                >
-                <Pencil :size="20" />
-              </button>
-              <button
-                v-if="editMode"
-                class="admin-btn save"
-                @click="saveMarker(), editMode = false"
-                >
-                <Check :size="20" />
-              </button>
-              <button
-                v-if="editMode"
-                class="admin-btn restore"
-                @click=restoreMarker()
-                >
-                <Restore :size="20" />
-              </button>
-            </div>
-            <button
-              class="admin-btn delete"
-              @click="emit('delete-event', selectedItem as Event), editMode = true"
-              >
-              <Trash2 :size="20" />
-            </button>
-          </div>
-        </div>
+      <template v-if="isMarker(selectedItem)">
 
         <!-- MARKER TITLE -->
-        <template v-if="editMode">
-          <MapInput
-            id="event-title"
-            label="Navn"
-            v-model="(localItem as Marker).name"
-            multiline
-          />
-        </template>
-        <template v-else>
-          <h2 class="content-title">{{ (selectedItem as Marker).name }}</h2>
-        </template>
+        <h2 class="content-title">{{ selectedItem.name }}</h2>
 
         <div class="content-details">
 
           <!-- MARKER DESCRIPTION -->
           <div class="group">
             <div class="group-title">Beskrivelse</div>
-            <template v-if="editMode">
-              <MapInput
-                id="marker-description"
-                label="Beskrivelse"
-                v-model="(localItem as Marker).description"
-                multiline
-              />
-            </template>
-            <template v-else>
-              <p>{{ (selectedItem as Marker).description }}</p>
-            </template>
+            <p>{{ selectedItem.description }}</p>
           </div>
 
           <!-- MARKER CATEGORY -->
           <div class="group">
             <div class="group-title">Kategori</div>
-            <template v-if="editMode">
-              <MapInputSelector
-                id="marker-category"
-                label="Kategori"
-                v-model="(localItem as Marker).category"
-                :options="markerCategoryOptions"
-              />
-            </template>
-            <template v-else>
-              <p>{{ (selectedItem as Marker).description }}</p>
-            </template>
+            <p>{{ selectedItem.category }}</p>
           </div>
 
           <!-- MARKER COORDINATES -->
           <div class="group">
             <div class="group-title">Posisjon</div>
-            <template v-if="editMode">
-              <div class="group-coordinates">
-                <MapInput
-                  id="marker-latitude"
-                  label="Latitude"
-                  v-model="(localItem as Marker).latitude"
-                  type="number"
-                />
-                <MapInput
-                  id="marker-longitude"
-                  label="Longitude"
-                  v-model="(localItem as Marker).longitude"
-                  type="number"
-                />
-              </div>
-            </template>
-            <template v-else>
-              <div class="group-coordinates">
-                <p><strong>Lat:</strong> {{ (selectedItem as Marker).latitude }}</p>
-                <p><strong>Lon:</strong> {{ (selectedItem as Marker).longitude }}</p>
-              </div>
-            </template>
+            <div class="group-coordinates">
+              <p><strong>Lat:</strong> {{ selectedItem.latitude }}</p>
+              <p><strong>Lon:</strong> {{ selectedItem.longitude }}</p>
+            </div>
           </div>
         </div>
       </template>
 
       <!-- EVENT -->
-      <template v-else-if="selectedType === 'event'">
+      <template v-else-if="isEvent(selectedItem)">
 
-          <!-- ADMIN BUTTONS -->
-          <div v-if="isAdmin" class="group admin">
-            <div class="group-title admin">ADMIN</div>
-            <div class="admin-btn-group">
-              <button
-                v-if="!editMode"
-                class="admin-btn"
-                @click="editMode = true"
-              >
-                <Pencil :size="20" />
-              </button>
-              <button
-                v-if="editMode"
-                class="admin-btn save"
-                @click="saveEvent(), editMode = false"
-              >
-                <Check :size="20" />
-              </button>
-              <button
-                class="admin-btn delete"
-                @click="deleteEvent()"
-              >
-                <Trash2 :size="20" />
-              </button>
-            </div>
-          </div>
+        <!-- EVENT TITLE -->
+        <h2 class="content-title">{{ selectedItem.eventType }}</h2>
 
-          <!-- EVENT TITLE -->
-          <template v-if="editMode">
-            <MapInput
-              id="event-title"
-              label="Tittel"
-              v-model="(localItem as Event).eventType"
-              multiline
-            />
-          </template>
-          <template v-else>
-            <h2 class="content-title">{{ (selectedItem as Event).eventType }}</h2>
-          </template>
-
-          <div class="content-details">
+        <div class="content-details">
 
           <!-- EVENT CRISIS LEVEL -->
           <div class="crisis-levels">
@@ -277,9 +112,8 @@ watch(() => props.selectedItem, (newVal) => {
                 v-for="{ level, color } in CRISIS_LEVEL_LIST"
                 :key="level"
                 class="crisis-level"
-                :class="{ 'active-crisis-level': isActiveLevel(level) }"
-                :style="{ backgroundColor: color, cursor: editMode ? 'pointer' : 'default' }"
-                @click="editMode ? (localItem as Event).crisisLevel = level as 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' : null"
+                :style="{ backgroundColor: color }"
+                :class="{ 'active-crisis-level': isActive(level, selectedItem) }"
               >
                 {{ level }}
               </div>
@@ -289,89 +123,29 @@ watch(() => props.selectedItem, (newVal) => {
           <!-- EVENT DESCRIPTION -->
           <div class="group">
             <div class="group-title">Beskrivelse</div>
-            <template v-if="editMode">
-              <MapInput
-                id="event-description"
-                label="Beskrivelse"
-                v-model="(localItem as Event).description"
-                multiline
-              />
-            </template>
-            <template v-else>
-              <p>{{ (selectedItem as Event).description }}</p>
-            </template>
+            <p>{{ selectedItem.description }}</p>
           </div>
 
           <!-- EVENT TIME -->
           <div class="group">
             <div class="group-title">Tid</div>
-            <template v-if="editMode">
-              <div class="vue-datepicker">
-                <label>Starttid</label>
-                <VueDatePicker
-                  v-model="startDate"
-                  enable-time-picker
-                  teleport="body"
-                  locale="nb"
-                  :min-date="new Date()"
-                  :format="'dd.MM.yyyy HH:mm'"
-                  :clearable="false"
-                  :month-change-on-scroll="false"
-                  :auto-apply="true"
-                  :state="true"
-                />
-                <label>Sluttid</label>
-                <VueDatePicker
-                  v-model="endDate"
-                  teleport="body"
-                  enable-time-picker
-                  locale="nb"
-                  :min-date="startDate"
-                  :format="'dd.MM.yyyy HH:mm'"
-                  :clearable="false"
-                  :month-change-on-scroll="false"
-                  :auto-apply="true"
-                  :state="true"
-                />
-              </div>
-            </template>
-            <template v-else>
-              <p><strong>Startet:</strong> {{ formatDateTime((selectedItem as Event).startTime) }}</p>
-              <p><strong>Ferdig:</strong> {{ formatDateTime((selectedItem as Event).endTime) }}</p>
-            </template>
+            <p><strong>Startet:</strong> {{ formatDateTime(selectedItem.startTime) }}</p>
+            <p><strong>Ferdig:</strong> {{ formatDateTime(selectedItem.endTime) }}</p>
           </div>
-
 
           <!-- EVENT COORDINATES & RADIUS-->
           <div class="group">
             <div class="group-title">Posisjon</div>
-            <template v-if="editMode">
-              <div class="group-coordinates">
-                <MapInput
-                  id="event-latitude"
-                  label="Latitude"
-                  v-model="(localItem as Event).latitude"
-                  type="number"
-                />
-                <MapInput
-                  id="event-longitude"
-                  label="Longitude"
-                  v-model="(selectedItem as Event).longitude"
-                  type="number"
-                />
-              </div>
-            </template>
-            <template v-else>
-              <div class="group-coordinates">
-                <p><strong>Lat:</strong> {{ (selectedItem as Event).latitude }}</p>
-                <p><strong>Lon:</strong> {{ (selectedItem as Event).longitude }}</p>
-              </div>
-            </template>
+            <div class="group-coordinates">
+              <p><strong>Lat:</strong> {{ selectedItem.latitude }}</p>
+              <p><strong>Lon:</strong> {{ selectedItem.longitude }}</p>
+            </div>
           </div>
         </div>
       </template>
+
       <button class="close-button" @click="emit('close')">
-        <X :size="20"  />
+        <X :size="20" />
       </button>
     </div>
   </div>
@@ -391,32 +165,10 @@ watch(() => props.selectedItem, (newVal) => {
   overflow-y: auto;
 }
 
-.vue-datepicker {
-  display: flex;
-  flex-direction: column;
-  font-family: inherit;
-  gap: 1rem;
-}
-
-.vue-datepicker .dp__menu {
-  max-height: 300px !important;  /* Set your desired width */
-  max-width: 300px !important; /* Set your desired height */
-}
-
-.vue-datepicker ::v-deep(.dp__menu) {
-  --dp-menu-min-width: 300px;
-  --dp-cell-size: 30px;
-  --dp-font-size: 0.9rem;
-  --dp-month-year-row-height: 30px;
-  --dp-button-height: 30px;
-  max-height: 300px;
-  overflow-y: auto;
-}
-
 .content {
   position: relative;
   min-width: 300px;
-  max-height: 80%;
+  max-height: 90%;
   overflow-y: auto;
   padding: 1rem;
   border-radius: 10px;

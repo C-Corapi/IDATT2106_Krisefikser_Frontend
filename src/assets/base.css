@@ -61,6 +61,20 @@
   --dp-button-height: 30px;
   width: 300px;
 }
+.dp__month_year_wrap {
+  height: 50px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dp--overlay-absolute {
+  width: 300px !important;
+}
+
+.dp__overlay {
+  width: 300px;
+}
 
 @media (prefers-color-scheme: dark) {
   :root {
