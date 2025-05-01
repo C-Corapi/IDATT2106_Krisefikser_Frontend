@@ -6,7 +6,8 @@ import type { AuthResponse } from '@/types/dto/AuthResponse.ts'
 import {errorHandler} from '@/api/errorHandler.ts'
 import { jwtDecode } from 'jwt-decode'
 import { ref, computed } from 'vue'
-import router from '@/router'
+import { createWsAuthClient, deactivateWsClient } from '@/api/ws/WsAuthClient.ts'
+import { getAllEvents, subscribeToEvents, updateEvent } from './apiMapEvent'
 
 const token = ref(sessionStorage.getItem('jwt') ?? null)
 
@@ -23,6 +24,7 @@ export async function login(username: string, password: string) {
       password: password,
     })
     setToken(response.data.accessToken ?? null)
+    initAuthWsClient()
 
   } catch (error) {
     if (isAxiosError(error)) {
@@ -32,10 +34,20 @@ export async function login(username: string, password: string) {
   }
 }
 
-export function logout() {
+export async function logout() {
+  try {
+/*     const response: AxiosResponse<AuthResponse> = await authClient.post('/logout')
+ */
     removeToken();
+    await deactivateWsClient();
     console.log('Logout successful')
-    router.push({ name: 'login' })
+    /* return response */
+  } catch (error) {
+    /* if (isAxiosError(error)) {
+      errorHandler(error)
+    }
+    throw error */
+  }
 }
 
 export async function register(request: RegisterRequest) {
@@ -107,3 +119,38 @@ const removeToken = () => {
   sessionStorage.removeItem('jwt')
 }
 
+function initAuthWsClient() {
+  const token = sessionStorage.getItem('jwt')
+  if (token) {
+    createWsAuthClient(token)
+      .then(() => {
+
+        console.log('WebSocket client created successfully');
+        subscribeToEvents()
+
+        getAllEvents()
+          .then(() => {
+            console.log('Fetched all events')
+
+            updateEvent({
+              eventId: 1,
+              description: 'Varsel om flom i region',
+              latitude: 63.428817,
+              longitude: 10.407845,
+              radius: 1000,
+              crisisLevel: 'HIGH',
+              startTime: new Date('2025-08-01T12:00:00'),
+              endTime: new Date('2025-08-01T14:00:00'),
+              eventType: 'OVERSVØMMELSE',
+            })
+          })
+        })
+      .catch((error) => {
+        console.error('Error creating WebSocket client:', error)
+      })
+  }
+}
+
+if (isAuthenticated.value) {
+  initAuthWsClient()
+}
