@@ -7,25 +7,33 @@
         <p>{{ description }}</p>
       </div>
       <div class="modal-footer">
-        <button @click="closeModal">OK</button>
+        <button @click="closeModal">{{ closeText }}</button>
+        <button v-if=confirmText @click="confirmModal">{{ confirmText }}</button>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, defineProps, defineEmits } from 'vue';
 
-defineProps({
+const props = defineProps({
   title: String,
   description: String,
   visible: Boolean,
+  closeText: String,
+  confirmText: {
+    type: String,
+    required: false
+  }
 });
 
-const emit = defineEmits(['close']);
+const emit = defineEmits(['close', 'confirm']);
 
 const closeModal = () => {
   emit('close');
+};
+const confirmModal = () => {
+  emit('confirm');
 };
 </script>
 
@@ -50,7 +58,7 @@ const closeModal = () => {
   border-radius: 8px;
   width: 400px;
   text-align: center;
-  z-index: 11;
+  z-index: 1000;
 }
 
 .modal-header h3 {

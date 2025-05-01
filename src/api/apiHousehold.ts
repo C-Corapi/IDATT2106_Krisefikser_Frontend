@@ -1,8 +1,12 @@
 import type { Axios, AxiosResponse } from "axios";
 import type { HouseholdDto } from "@/types/dto/HouseholdDto";
 import { apiClient } from "./apiClient";
+import type { MemberDto } from "@/types/dto/MemberDto";
+import { getUserId } from "./authentication";
+import type { UserDTO } from "@/types/dto/UserDTO";
+import { getCurrentUser } from "./user";
 
-const BASE_URL = 'http://localhost:8080/household';
+const BASE_URL = '/household';
 
 
 export async function createHousehold(householdDto: HouseholdDto): Promise<string> {
@@ -51,9 +55,22 @@ export async function updateHousehold(householdDto: HouseholdDto): Promise<strin
   }
 }
 
-export async function leaveHousehold(householdId: number): Promise<string> {
+export async function deleteHousehold(householdId: number): Promise<string> {
   try {
-    const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/leave/${householdId}`);
+    console.log('Deleting household with ID:', householdId);
+    const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/delete/${householdId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error deleting household:', error);
+    throw new Error('Error deleting household');
+  }
+}
+
+
+
+export async function leaveHousehold(): Promise<string> {
+  try {
+    const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/leave`);
     return response.data;
   } catch (error) {
     console.error('Error leaving household:', error);
@@ -67,13 +84,13 @@ export async function getCurrentUserHousehold(): Promise<AxiosResponse<Household
     return response;
   } catch (error) {
     console.error('Error fetching current user household:', error);
-    throw new Error('Error fetching current user household');
+    throw error;
   }
 }
 
-export async function getHouseholdUsers(householdId: number): Promise<any> {
+export async function getHouseholdUsers(householdId: number): Promise<UserDTO[]> {
   try {
-    const response: AxiosResponse<any> = await apiClient.get(`${BASE_URL}/users?householdId=${householdId}`);
+    const response: AxiosResponse<UserDTO[]> = await apiClient.get(`${BASE_URL}/users?householdId=${householdId}`);
       return response.data;
   } catch (error) {
 
@@ -81,21 +98,30 @@ export async function getHouseholdUsers(householdId: number): Promise<any> {
   }
 }
 
-export async function getHouseholdMembers(householdId: number): Promise<any> {
+export async function getHouseholdMembers(householdId: number): Promise<Array<MemberDto>> {
   try {
-    const response: AxiosResponse<any> = await apiClient.get(`${BASE_URL}/members?householdId=${householdId}`);
+    const response: AxiosResponse<Array<MemberDto>> = await apiClient.get(`${BASE_URL}/members?householdId=${householdId}`);
         return response.data;
   } catch (error) {
     throw new Error('Error fetching household members');
   }
 }
 
+export async function addMember(memberDto: MemberDto): Promise<string> {
+  try {
+    const response: AxiosResponse<string> = await apiClient.post(`${BASE_URL}/member`, memberDto);
+    return response.data;
+  } catch (error) {
+    console.error('Error adding member to household:', error);
+    throw new Error('Error adding member to household');
+  }
+}
+
 export async function hasHousehold(): Promise<boolean> {
   try {
-    const response = await getCurrentUserHousehold();
-    if (response.status === 200) {
-      const household: HouseholdDto = response.data;
-      console.log('Current user household:', household);
+    const user = await getCurrentUser()
+    console.log('Current user:', user);
+    if (user.householdId !== -1) {
       return true; // Return true if household exists, false otherwis
     } else {
       console.log('No household found for the current user');
@@ -105,4 +131,24 @@ export async function hasHousehold(): Promise<boolean> {
     console.error('Error checking if user has a household:', error);
     throw new Error('Error checking if user has a household');
   }
+}
+
+
+export async function isHouseholdOwner(): Promise<boolean> {
+  try {
+    const response: AxiosResponse<HouseholdDto> = await getCurrentUserHousehold();
+    if(response.data.adminId === getUserId()) {
+      console.log('User is the owner of the household');
+      return true; // Return true if the user is the owner
+    }
+    else {
+      console.log('User is not the owner of the household');
+      return false; // Return false if the user is not the owner
+    }
+  }
+  catch (error) {
+    console.error('Error checking if user is household owner:', error);
+    throw new Error('Error checking if user is household owner');
+  }
+
 }

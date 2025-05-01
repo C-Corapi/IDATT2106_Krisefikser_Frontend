@@ -1,176 +1,181 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import UserModal from '../components/UserModal.vue'
+  import { onMounted, ref, computed } from 'vue'
+  import UserModal from '../components/UserModal.vue'
+  import type { UserDTO } from '@/types/dto/UserDTO';
+  import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers, leaveHousehold } from '@/api/apiHousehold';
+  import type { HouseholdDto } from '@/types/dto/HouseholdDto';
+  import { getUserId } from '@/api/authentication';
+  import type { MemberDto } from '@/types/dto/MemberDto';
+  import { getLocationByCoordinates } from '@/api/apiLocation';
+  import AllUsersList from '@/components/AllUsersList.vue';
+  import StorageList from '@/components/StorageList.vue';
+  import type { ItemThumbnail } from '@/types/ItemThumbnail';
+  import { getAllItemsByType } from '@/api/storage';
+  import type { MarkerDto } from '@/types/dto/MarkerDto';
+  import MiniMap from '@/components/MiniMap.vue';
+  import InviteCodeCard from '@/components/InviteCodeCard.vue';
+  import InformationCard from '@/components/InformationCard.vue';
+  import AlertModal from '@/components/AlertModal.vue';
+  import router from '@/router';
 
-interface NewUser {
-  username: string;
-  email: string;
-}
 
-interface User {
-  id: number;
-  email: string;
-  firstName: string;
-  lastName: string;
-}
+  const householdId = ref();
+  const householdName = ref('');
+  const inviteCode = ref('');
+  const address = ref<MarkerDto>(Object() as MarkerDto);
+  const meetingPoint = ref<MarkerDto>(Object() as MarkerDto);
+  const ownerId = ref<number>(0);
+  const isLoading = ref(true);
+  const members = ref<MemberDto[]>([]);
+  const users = ref<UserDTO[]>([]);
+  const storageItems = ref<ItemThumbnail[]>([]);
 
-const inviteCode = '1234-5678-9101'
 
-type Mode = 'view' | 'create'
+  const showModal = ref(false);
+  const alertTitle = ref('Vil du forlate husstand?');
+  const alertDescription = ref('Dersom du forlater husstanden, vil du miste tilgang til alle lagrede data og funksjoner knyttet til husstanden.');
+  const cancleButtonText = ref('Avbryt');
+  const confirmButtonText = ref('Bekreft');
+  const closeAlert = () => {
+    showModal.value = false;
+  };
 
-// Dummy user data
-const users = ref<User[]>([
-  { id: 1, email: 'john@example.com', firstName: 'John', lastName: 'Doe' },
-  { id: 2, email: 'jane@example.com', firstName: 'Jane', lastName: 'Smith' },
-  { id: 3, email: 'alice@example.com', firstName: 'Alice', lastName: 'Brown' },
-])
+  const isOwner = computed(() => {
+    console.log('Current user ID:', getUserId());
+    return ownerId.value === getUserId();
+  });
 
-const selectedUser = ref<User | null | NewUser>(null)
-const modalMode = ref<Mode>('view')
+  const handleConfirm = async () => {
+    showModal.value = false;
+    if(isOwner.value) {
+      router.push('/edit-household');
+      return;
+    }
+    else {
+      try {
+        await leaveHousehold();
+        console.log('User has left the household');
+        router.push('/create-household'); // Redirect to CreateHouseholdView
+        // Optionally, redirect or show a success message
+      } catch (error) {
+        console.error('Error leaving household:', error);
+      }
+    }
+  };
 
-const openModal = (user: User) => {
-  modalMode.value = 'view'
-  selectedUser.value = user
-}
+  const handleLeaveHousehold = async () => {
+      if(isOwner.value) {
+        alertTitle.value = 'Du kan ikke forlate husstand';
+        alertDescription.value = 'Du er administrator av husstanden. Før du kan forlate husstanden må du overføre eierskap til en annen bruker. Dette gjøres i husstandens administrasjonsside.';
+        confirmButtonText.value = 'Gå til administrasjonsside';
+      }
+      showModal.value = true;
+  };
 
-const closeModal = () => {
-  selectedUser.value = null
-}
+  onMounted(() => {
+    // Fetch initial data if needed
+    // For example, you can fetch existing household data here
+    console.log('Fetching initial data...');
+    getCurrentUserHousehold()
+      .then(async (householdResponse) => {
+        isLoading.value = true;
+        const household = householdResponse.data;
+        if (!household || householdResponse.status !== 200) {
+          console.log('User has no household. Redirecting to CreateHouseholdView...');
+          router.push('/create-household'); // Redirect to CreateHouseholdView
+          return;
+        }
+        else {
+          householdId.value = household.id;
+          console.log('Household ID: ', household.id);
 
-const openNewUserModal = () => {
-  modalMode.value = 'create'
-  selectedUser.value = {
-    username: '',
-    email: '',
-  }
-}
+          ownerId.value = household.adminId;
+          console.log('User is admin: ', isOwner.value);
 
-const handleDeleteUser = () => {
-  if (selectedUser.value && 'id' in selectedUser.value) {
-    users.value = users.value.filter(u => selectedUser.value && 'id' in selectedUser.value && u.id !== selectedUser.value.id)
-  }
-  closeModal()
-}
+          householdName.value = household.name;
+          console.log('Household name: ', household.name);
+
+          if(isOwner.value) {
+            inviteCode.value = household.inviteCode;
+            console.log('Household invite code: ', household.inviteCode);
+          }
+
+          address.value = household.location;
+          console.log('Household address: ', household.location);
+
+          meetingPoint.value = household.meetingPoint;
+          console.log('Household meeting point: ', household.meetingPoint);
+
+
+          storageItems.value = await getAllItemsByType();
+          members.value = await getHouseholdMembers(household.id);
+          users.value = await getHouseholdUsers(household.id);
+          isLoading.value = false;
+
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching household data:', error);
+        if(error.response && error.response.status === 404) {
+          console.log('Household not found. Redirecting to CreateHouseholdView...');
+          router.push('/create-household'); // Redirect to CreateHouseholdView
+        }
+      });
+
+  });
+
 
 </script>
-
 <template>
-  <div class="container">
-    <div class="list-container">
-      <h1 class="list-title">Min Husstand</h1>
-      <ul class="entry-list">
-        <li
-          v-for="user in users"
-          class="entry"
-          :key="user.id"
-          @click="openModal(user)"
-        >
-          <div class="entry-container">
-            <div class="entry-text">
-              <div class="entry-title">{{ user.firstName }} {{ user.lastName }}</div>
-              <div class="entry-subtitle">{{ user.email }}</div>
-            </div>
-            <div class="entry-buttons">
-              <button class="edit-button one" @click.stop=""></button>
-                <button class="edit-button two" @click.stop="handleDeleteUser"></button>
-            </div>
-          </div>
-        </li>
-      </ul>
-    </div>
+  <div class="intro">
+      <h1>Husstand</h1>
+      <h3>{{ householdName }}</h3>
+  </div>
+  <AlertModal
+      v-if="showModal"
+      :title="alertTitle"
+      :description="alertDescription"
+      :visible="showModal"
+      :close-text="cancleButtonText"
+      :confirm-text="confirmButtonText"
+      @close="closeAlert"
+      @confirm="handleConfirm"
+    >
+    </AlertModal>
+  <div class="grid-container">
+    <StorageList
+      :title="'Beredskapslager'"
+      :items="storageItems"
+      :category="'ALL'"
+      :is-clickable="true"
+    />
+    <AllUsersList :users="users" :members="members" :ownerId="ownerId"/>
 
-    <!-- <UserModal
-      :user="selectedUser"
-      :mode="modalMode"
-      @close="closeModal"
-      @delete-user="handleDeleteUser"
-    /> -->
-    <div class="invite-container">
-        <h2 class="invite-title">Invitasjons Kode</h2>
-        <h2 class="invite-code">{{ inviteCode }}</h2>
-    </div>
+    <div v-if="isLoading" class="loading">Laster inn kart...</div>
+
+    <MiniMap v-else :markers="[address, meetingPoint]" :center="[address.latitude, address.longitude]" :zoom="15" />
+
+
+  </div>
+
+  <div class="grid-container">
+    <InformationCard
+      v-if="isOwner"
+      :title="'Administrer husstand'"
+      :description="'Her kan du se og redigere husstands informasjon.'"
+      :link="'/edit-household'"
+      />
+      <InformationCard
+      @click="handleLeaveHousehold()"
+      :title="'Forlat husstand'"
+      :description="'Trykk her for å forlate husstanden.'"
+      :danger="true"
+      />
+  </div>
+  <div class="grid-container">
+    <InviteCodeCard
+        v-if="isOwner"
+        :invite-code="inviteCode"
+        />
   </div>
 </template>
-
-
-<style scoped>
-
-/** SE OGSÅ MAIN.CSS */
-
-.container {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
-}
-
-.invite-container {
-  border-radius: 0.5rem;
-  background-color: var(--color-blue);
-  text-align: center;
-  font-size: 1.2rem;
-  color: var(--color-header-text);
-  padding: 5rem;
-}
-
-.invite-title {
-  font-size: 2rem;
-  color: var(--color-header-text);
-  margin-bottom: 1rem;
-}
-
-.invite-code {
-  border: 4px solid var(--color-orange);
-  border-radius: 1rem;
-  background-color: var(--color-blue);
-  text-align: center;
-  font-size: 1.2rem;
-  color: var(--color-header-text);
-  margin-bottom: 1rem;
-}
-
-.list-container {
-  display: flex;
-  flex-direction: column;
-  margin: 1rem;
-  width: 100%;
-  border: 1px solid var(--color-border, #ccc);
-  border-radius: 1rem;
-  padding: 1rem;
-  background-color: var(--color-background-soft, #f5f5f5);
-}
-
-.entry-container {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  justify-content: space-between;
-  gap: 2rem;
-  align-items: left;
-}
-
-.entry-buttons {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.edit-button {
-  width: 20px;
-  height: 20px;
-  background-color: var(--color-orange);
-  border-radius: 1rem;
-  padding: 0.1rem;
-  color: var(--color-white);
-  cursor: pointer;
-}
-
-.edit-button.one {
-  background-color: rgb(41, 188, 0)
-
-}
-.edit-button.two {
-  background-color: rgb(255, 0, 0)
-}
-
-</style>

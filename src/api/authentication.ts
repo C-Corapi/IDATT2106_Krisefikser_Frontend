@@ -6,6 +6,7 @@ import type { AuthResponse } from '@/types/dto/AuthResponse.ts'
 import {errorHandler} from '@/api/errorHandler.ts'
 import { jwtDecode } from 'jwt-decode'
 import { ref, computed } from 'vue'
+import router from '@/router'
 
 const token = ref(sessionStorage.getItem('jwt') ?? null)
 
@@ -31,19 +32,10 @@ export async function login(username: string, password: string) {
   }
 }
 
-export async function logout() {
-  try {
-/*     const response: AxiosResponse<AuthResponse> = await authClient.post('/logout')
- */
+export function logout() {
     removeToken();
     console.log('Logout successful')
-    /* return response */
-  } catch (error) {
-    /* if (isAxiosError(error)) {
-      errorHandler(error)
-    }
-    throw error */
-  }
+    router.push({ name: 'login' })
 }
 
 export async function register(request: RegisterRequest) {

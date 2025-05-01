@@ -1,25 +1,32 @@
 <script setup lang="ts">
 
+import router from '@/router';
 import { defineProps, defineComponent } from 'vue';
 
 defineProps<{
   title: string;
   description: string;
-  link: string;
+  link?: string;
   danger?: boolean;
   component?: any;
 }>();
 
-</script>
+const handleClick = (link: string) => {
+  // Handle click event if needed
+  if (link) {
+    router.push(link);
+  }
+};
 
+</script>
 <template>
-  <router-link :to="link" :class="['card-container', { danger }]">
+  <div :class="['card-container', { danger }]" @click="link ? handleClick(link) : null">
     <p class="card-title">{{ title }}</p>
     <p class="card-description">{{ description }}</p>
     <div v-if ="component" class="card-component">
       <component :is="component" />
     </div>
-  </router-link>
+  </div>
 </template>
 
 <style scoped>

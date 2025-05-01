@@ -3,7 +3,7 @@
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/FormInput.vue';
   import { validateAddress }  from '@/api/util/addressValidation.ts';
-  import type { MemberRequest } from '@/types/dto/MemberRequest';
+  import type { MemberDto } from '@/types/dto/MemberDto';
   import { createHousehold, hasHousehold } from '@/api/apiHousehold.ts';
   import { createMarker } from '@/api/apiMapMarker.ts';
   import type { HouseholdDto } from '@/types/dto/HouseholdDto';
@@ -34,7 +34,7 @@ import AlertModal from '@/components/AlertModal.vue';
   const householdName = ref('');
   const address = ref('');
   const meetingPoint = ref('');
-  const members = ref<MemberRequest[]>([]);
+  const members = ref<MemberDto[]>([]);
   const emergencyItems = ref([]);
 
 
@@ -49,14 +49,13 @@ import AlertModal from '@/components/AlertModal.vue';
 
 
   const routeToHouseInviteCode = () => {
-    // Replace with your desired navigation logic
-    router.push({ path: 'house-invite-code' }); // Assuming you have a route named 'Register'
+    router.push({ path: 'house-invite-code' });
     console.log('Navigating to house invite code page...');
   };
 
   const validateHouseholdName = (householdName: string): boolean =>
   /^[\p{L}]+(?: [\p{L}]+)*$/u.test(householdName.trim());
-  // Watchers for dynamic validation
+  
   watch(householdName, (newValue) => {
     isHouseholdNameValid.value = validateHouseholdName(newValue);
   });
@@ -128,7 +127,7 @@ import AlertModal from '@/components/AlertModal.vue';
 };
 
 
-const handleSaveMembers = (event: MemberRequest[]) => {
+const handleSaveMembers = (event: MemberDto[]) => {
   members.value = event;
 };
 

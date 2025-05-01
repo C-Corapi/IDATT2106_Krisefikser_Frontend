@@ -8,7 +8,7 @@ import { onMounted, watch } from 'vue'
 
 
 const home = 'Hjem'
-const info = 'Informasjon'
+const household = 'Husstand'
 const map = 'Kart'
 const user = 'Profil'
 const login = 'Logg inn'
@@ -29,14 +29,16 @@ watch(
 
 <template>
   <header>
-    <img src="../assets/logo.svg" alt="Logo" class="logo" />
+    <RouterLink to="/" class="logo-link">
+      <img src="../assets/logo.svg" alt="Logo" class="logo" />
+    </RouterLink>
     <nav class="home-container">
-          <RouterLink to="/" class="nav-link">
-            {{ home }}
-          </RouterLink>
+      <RouterLink to="/" class="nav-link">
+        {{ home }}
+      </RouterLink>
     </nav>
     <nav class="nav">
-      <RouterLink to="/info" class="nav-link"> <IconInfo/> {{ info }}</RouterLink>
+      <RouterLink to="/household" class="nav-link"> <IconInfo/> {{ household }}</RouterLink>
 
       <RouterLink to="/map" class="nav-link"> <IconMap/> {{ map }}</RouterLink>
 
@@ -49,6 +51,18 @@ watch(
 
 
 <style scoped>
+
+.logo-link {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  background-color: var(--color-accent-1);
+}
+
+.logo {
+  height: 100%;
+  object-fit: contain; /* Ensure the logo scales proportionally without distortion */
+}
 
 .logo{
   height: 100%;
@@ -116,7 +130,7 @@ header {
 
 
 .nav-link:hover:after {
-  width: 100%;
+  width: 90%;
 }
 
 .nav-link.router-link-active {

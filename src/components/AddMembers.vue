@@ -1,32 +1,25 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import MemberInput from '@/components/MemberInput.vue';
-import type { MemberRequest } from '@/types/dto/MemberRequest.ts';
+import type { MemberDto } from '@/types/dto/MemberDto';
 import HouseholdCard from '@/components/HouseholdCard.vue';
+import { addMember } from '@/api/apiHousehold';
 
 const addNewButton = 'Legg til medlem +';
 
-const members = ref<MemberRequest[]>([]);
+const members = ref<Array<MemberDto>>([]);
 
 const displayAddMember = ref(false);
 const props = defineProps({
   members: {
-    type: Array<MemberRequest>,
+    type: Array<MemberDto>,
     default: () => [],
   },
 });
 
-const memberTypeOptions = [
-  { value: 'ADULT', text: 'Voksen' },
-  { value: 'CHILD', text: 'Barn' },
-  { value: 'PET', text: 'Dyr' }
-];
-
-const emit = defineEmits(['saveMembers']);
-
-const handleSavedMember = (member: MemberRequest) => {
+const handleSavedMember = async (member: MemberDto) => {
   // Logic to handle adding a member
-  console.log('Legger til medlem...');
+  console.log('Legger til medlem...', member);
 
   // Add the new member to the members array
   members.value.push(member);
@@ -36,7 +29,13 @@ const handleSavedMember = (member: MemberRequest) => {
   // Reset the input fields in MemberInput
   displayAddMember.value = false; // Hide the input field after saving
   // Emit the event to the parent component
-  emit('saveMembers', { members: members.value });
+  try {
+    // Call the API to add the member
+    await addMember(member);
+    console.log('Medlem lagt til: ', member);
+  } catch (error) {
+    console.error('Feil ved lagring av medlem: ', error);
+  }
 };
 
 
@@ -44,12 +43,12 @@ const handleRemoveMember = (index: number) => {
   console.log('Fjerner medlem: ', members.value[index]);
   // Remove the member from the members array
   members.value.splice(index, 1);
-  console.log('Oppdaterte medlemmer: ', members.value); // Log the updated array
+  console.log('Medlemmer etter sletting: ', members.value); // Log the updated array
   // Emit the event to the parent component
-  emit('saveMembers', { members: members.value });
+
 };
 
-watch(props.members, (fetchedMembers) => {
+watch(() => props.members, (fetchedMembers) => {
   members.value = fetchedMembers;
   console.log('Oppdaterte medlemmer fra props: ', members.value); // Log the updated array
 }, { immediate: true });
@@ -58,7 +57,7 @@ watch(props.members, (fetchedMembers) => {
 <template>
   <h4>Medlemmer</h4>
   <div v-for="(member, index) in members" :key="index">
-    <HouseholdCard :cardTitle="`${member.firstName} ${member.lastName}`" :cardDescription="`${memberTypeOptions.find(option => option.value === member.memberType)?.text}`"  @removeMember="() => handleRemoveMember(index)" />
+    <HouseholdCard :cardTitle="`${member.firstName} ${member.lastName}`" :cardDescription="member.memberType" @removeMember="() => handleRemoveMember(index)" />
   </div>
   <MemberInput v-if="displayAddMember" @addMember="(event) => handleSavedMember(event)"/>
   <button v-if="!displayAddMember" @click="() => displayAddMember = true" type="button">

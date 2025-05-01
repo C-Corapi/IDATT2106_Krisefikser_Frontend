@@ -4,6 +4,7 @@ import TheMap from '../components/TheMap.vue';
 import { getAllMarkers, getMarkerByHousehold } from '../api/apiMapMarker';
 import type { MarkerCategory } from '../api/apiMapMarker';
 import { isAuthenticated } from '@/api/authentication';
+import { hasHousehold } from '@/api/apiHousehold';
 
 interface Marker {
   id: number;
@@ -105,7 +106,7 @@ onMounted(async () => {
     // Household marker is separate
     let fetchedHousehold: Marker | null = null;
 
-    if (isAuthenticated.value) {
+    if (await hasHousehold()) {
       fetchedHousehold = await getMarkerByHousehold();
     }
 
@@ -156,14 +157,12 @@ onMounted(async () => {
       </div>
     </aside>
 
-    <main class="map-area">
       <div v-if="loading" class="loading">Loading map...</div>
       <div v-else-if="error" class="error">
         <p>{{ error }}</p>
         <!-- The map is still rendered even if there's an error -->
       </div>
       <TheMap v-else :markers="filteredMarkers" :events="filteredEvents"  />
-    </main>
   </div>
 </template>
 
@@ -173,8 +172,8 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: auto 1fr; /* Sidebar auto width, Map fills remaining space */
   height: 80vh;;
-  justify-content: center;
-  align-items: center;
+  justify-content: start;
+  align-items: start;
   padding-right: 1rem;
   padding-top: 1rem;
 }
