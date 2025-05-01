@@ -55,12 +55,17 @@
   --section-gap: 160px;
 }
 
+/* STYLES FOR VueDatePicker from '@vuepic/vue-datepicker'; */
+
 .dp__menu {
   --dp-cell-size: 30px;
   --dp-font-size: 0.9rem;
   --dp-button-height: 30px;
-  width: 300px;
+  --dp-menu-min-width: 300px; /* Ensure menu doesn't exceed 300px */
+  width: 300px !important; /* Force menu width */
+  max-width: 300px; /* Prevent overflow */
 }
+
 .dp__month_year_wrap {
   height: 50px;
   display: flex;
@@ -68,14 +73,44 @@
   align-items: center;
 }
 
-.dp--overlay-absolute {
+.dp__overlay_absolute {
   width: 300px !important;
+  max-width: 300px !important;
 }
 
 .dp__overlay {
-  width: 300px;
+  width: 300px !important;
+  max-width: 300px !important;
 }
 
+.dp__overlay_row {
+  width: 300px !important;
+  max-width: 300px !important;
+}
+
+/* Target time picker specifically */
+.dp__time_input {
+  width: 300px !important;
+  max-width: 300px !important;
+}
+
+.dp__overlay_container {
+  width: 300px !important;
+  max-width: 300px !important;
+}
+
+/* Ensure time picker columns (hour/min) are constrained */
+.dp__overlay_col {
+  width: 100% !important;
+  max-width: 300px !important;
+  padding: var(--dp-overlay-col-padding) !important;
+}
+
+/* Optional: Adjust inner time picker elements if needed */
+.dp__time_col {
+  width: 100% !important;
+  max-width: 300px !important;
+}
 @media (prefers-color-scheme: dark) {
   :root {
     --color-background: var(--color-blue);

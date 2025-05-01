@@ -31,12 +31,6 @@ const formatLabel = (label: string) => {
 
 <template>
   <aside class="sidebar">
-    <!-- TOP LEVEL BUTTONS -->
-    <div class="sidebar-nav">
-      <button @click="emit('create-marker')" class="sidebar-btn">Legg til nøkkelsted</button>
-      <button @click="emit('create-event')" class="sidebar-btn">Legg til faretilstand</button>
-    </div>
-
     <div class="sidebar-overview">
       <!-- LIST OF MARKERS -->
       <h2>Nøkkelsteder</h2>
@@ -49,7 +43,6 @@ const formatLabel = (label: string) => {
             </button>
             <span>{{ marker.name || formatLabel(marker.category) }}</span>
           </div>
-          <small class="type-label">{{ formatLabel(marker.category) }}</small>
         </div>
       </div>
 
@@ -64,7 +57,6 @@ const formatLabel = (label: string) => {
             </button>
             <span>{{ event.description || formatLabel(event.eventType) }}</span>
           </div>
-          <small class="type-label">{{ formatLabel(event.eventType) }}</small>
         </div>
       </div>
     </div>
@@ -154,7 +146,7 @@ h2 {
 }
 
 .left-group span {
-  max-width: 150px; /* Prevent long descriptions from breaking layout */
+  max-width: 300px; /* Prevent long descriptions from breaking layout */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -3,6 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue';
 import TheMap from '../components/map/TheMap.vue';
 import Sidebar from '../components/map/MapSidebar.vue';
 import AdminSidebar from '../components/map/MapSidebarAdmin.vue';
+import AdminHeader from '../components/map/MapAdminHeader.vue';
 import AdminItem from '../components/map/MapItemAdmin.vue';
 import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '../api/apiMapMarker';
 import type { MarkerCategory } from '../api/apiMapMarker';
@@ -128,20 +129,19 @@ onMounted(async () => {
         />
     </main>
   </div>
-  <div v-if="isAdmin" class="admin-title">
-    <h1>Administrator</h1>
-  </div>
-  <div class="admin-page">
-    <AdminSidebar
-      v-if="isAdmin"
-      :markers="markers"
-      :events="events"
-      :selectedItem="selectedItem"
-    />
-    <AdminItem
-      v-if="isAdmin"
-      :selectedItem="selectedItem"
-    />
+  <!-- ADMIN AREA -->
+  <div v-if="isAdmin" class="admin-area">
+    <AdminHeader />
+    <div class="admin-page">
+      <AdminSidebar
+        :markers="markers"
+        :events="events"
+        :selectedItem="selectedItem"
+      />
+      <AdminItem
+        :selectedItem="selectedItem"
+      />
+    </div>
   </div>
 </template>
 
@@ -165,27 +165,21 @@ onMounted(async () => {
   position: relative;
 }
 
-.admin-title {
+.admin-area {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 0rem;
-  padding-bottom: 0rem;
-}
-.admin-title::before,
-.admin-title::after {
-  content: "";
-  flex: 1;
-  height: 20px;
-  border-top: 30px dotted var(--color-orange);
-  background-color: transparent;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh; /* Admin area takes the full height of the viewport */
+  padding-top: 1rem;
+  border-top: 1px solid #ccc;
 }
 
 .admin-page {
   display: flex;
   width: 100%;
   height: 100%; /* Admin item takes the full height of the viewport */
-  padding-right: 10rem;
+  padding-top: 1rem;
+  gap: 1rem;
 }
 
 .loading,

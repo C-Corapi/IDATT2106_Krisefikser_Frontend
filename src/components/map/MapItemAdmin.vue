@@ -10,6 +10,7 @@ import InputText from '@/components/common/InputText.vue';
 import InputSelector from '@/components/common/InputSelect.vue';
 import InputTime from '@/components/common/InputTime.vue';
 import VueDatePicker from '@vuepic/vue-datepicker';
+import '@vuepic/vue-datepicker/dist/main.css'
 import { nb } from 'date-fns/locale';
 
 // =============================
@@ -51,6 +52,8 @@ const markerCategoryOptions = Object.entries(MARKER_CATEGORIES).map(([value, lab
 // =============================
 // WATCHERS
 // =============================
+// Watch for changes in selectedItem prop, and update localItem and backup accordingly
+// Backups is used to restore the item if the user cancels the edit
 watch(
   () => props.selectedItem,
   (val) => {
@@ -173,7 +176,7 @@ function remove() {
         <InputText
           id="marker-name"
           label="Navn"
-          v-model="(selectedItem as Marker).name"
+          v-model="(localItem as Marker).name"
           multiline
         />
       </div>
@@ -183,7 +186,7 @@ function remove() {
         <InputText
           id="marker-description"
           label="Beskrivelse"
-          v-model="(selectedItem as Marker).description"
+          v-model="(localItem as Marker).description"
           multiline
         />
       </div>
@@ -193,7 +196,7 @@ function remove() {
         <InputSelector
           id="marker-category"
           label="Kategori"
-          v-model="(selectedItem as Marker).category"
+          v-model="(localItem as Marker).category"
           :options="markerCategoryOptions"
         />
       </div>
@@ -205,13 +208,13 @@ function remove() {
             id="marker-latitude"
             label="Latitude"
             type="number"
-            v-model="(selectedItem as Marker).latitude"
+            v-model="(localItem as Marker).latitude"
           />
           <InputText
             id="marker-longitude"
             label="Longitude"
             type="number"
-            v-model="(selectedItem as Marker).longitude"
+            v-model="(localItem as Marker).longitude"
           />
         </div>
       </div>
@@ -224,7 +227,7 @@ function remove() {
         <InputText
           id="event-title"
           label="Tittel"
-          v-model="(selectedItem as Event).eventType"
+          v-model="(localItem as Event).eventType"
           multiline
         />
       </div>
@@ -253,7 +256,7 @@ function remove() {
         <InputText
           id="event-description"
           label="Beskrivelse"
-          v-model="(selectedItem as Event).description"
+          v-model="(localItem as Event).description"
           multiline
         />
       </div>
@@ -297,13 +300,13 @@ function remove() {
             id="event-latitude"
             label="Latitude"
             type="number"
-            v-model="(selectedItem as Event).latitude"
+            v-model="(localItem as Event).latitude"
           />
           <InputText
             id="event-longitude"
             label="Longitude"
             type="number"
-            v-model="(selectedItem as Event).longitude"
+            v-model="(localItem as Event).longitude"
           />
         </div>
       </div>
@@ -315,7 +318,7 @@ function remove() {
           id="event-radius"
           label="Radius"
           type="number"
-          v-model="(selectedItem as Event).radius"
+          v-model="(localItem as Event).radius"
         />
       </div>
     </div>
