@@ -178,7 +178,7 @@ onMounted(() => {
 <template>
   <div class="register-container">
     <h1>{{ title }}</h1>
-    <p>{{ description }}</p>
+    <h2>{{ description }}</h2>
 
     <!-- Error message display -->
     <div v-if="errorMessage" class="error-message">
@@ -186,7 +186,8 @@ onMounted(() => {
     </div>
       <div class="grid-container">
         <form @submit.prevent="handleSave">
-          <h4>Husstands informasjon</h4>
+          <div class="list-container">
+          <h4 class="list-title">Husstands informasjon</h4>
 
           <FormInput
             id="household-name"
@@ -220,9 +221,11 @@ onMounted(() => {
           <div>
             <button type="submit" :style="{ marginTop: '50px' }">{{ editButton }}</button>
           </div>
+          </div>
         </form>
         <AddMember :members="members"/>
-        <AllUsersList :users="users" :ownerId="ownerId"/>
+
+        <AllUsersList title="Brukere" :users="users" :ownerId="ownerId" :isEditable="true"/>
       </div>
 
 

@@ -30,8 +30,8 @@ h2 {
   color: var(--color-heading);
   font-size: 1rem;
   font-weight: 500;
-  margin-bottom: 0.5rem;
-  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+  margin-top: 1rem;
 
 }
 
@@ -115,7 +115,6 @@ form {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   height: 100%;
 }
 
@@ -161,6 +160,12 @@ body {
 
 /******* LIST STYLES *******/
 
+.container {
+  width: 100%;
+  align-items: center;
+  justify-items: center;
+}
+
 .list-container {
   display: flex;
   flex-direction: column;
@@ -169,6 +174,7 @@ body {
   border: 1px solid var(--color-border, #ccc);
   border-radius: 1rem;
   padding: 1rem;
+  align-items: center;
 }
 .underline {
   text-decoration: underline;
@@ -212,7 +218,12 @@ body {
   border-bottom: 1px solid var(--color-border, #ccc);
   color: var(--color-heading, #333);
   position: relative;
-  cursor: pointer;
+}
+
+.entry-title-container {
+  display: flex;
+  justify-content: space-between; /* Ensure space between text and button */
+  flex: 1;
 }
 
 .entry-title {

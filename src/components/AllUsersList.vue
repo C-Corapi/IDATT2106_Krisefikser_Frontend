@@ -6,6 +6,11 @@ import { getUserId } from '@/api/authentication';
 import { removeHouseholdMember, removeHouseholdUser } from '@/api/apiHousehold';
 
 const props = defineProps({
+  title: {
+    type: String,
+    default: 'Beboere',
+    required: false,
+  },
   users: {
     type: Array as () => UserDTO[],
     default: () => [],
@@ -23,7 +28,7 @@ const props = defineProps({
   isEditable: {
     type: Boolean,
     default: true,
-    required: false,
+    required: true,
   },
 })
 
@@ -43,19 +48,21 @@ const isCurrentUser = (userId: Number) => {
 const handleRemoveUser = async (userDto: UserDTO) => {
 
   try {
-    if(userDto.id !== undefined && (isOwner(userDto.id) || isCurrentUser(userDto.id))) {
-      emit('isOwnerAlert');
-      return;
+    if(userDto.id !== undefined){
+      if((isOwner(userDto.id) || isCurrentUser(userDto.id))) {
+        emit('isOwnerAlert');
+        return;
+      }
+      console.log('Removing user:', userDto);
+      // Call the API to remove the user from the household
+      await removeHouseholdUser(userDto.id);
+      props.users.splice(props.users.indexOf(userDto), 1);
+      console.log('Removed user:', userDto);
     }
-    console.log('Removing user:', event);
-    // Call the API to remove the user from the household
-    await removeHouseholdUser(userDto);
-    props.users.splice(props.users.indexOf(userDto), 1);
-    console.log('Removed user:', event);
-
   } catch (error) {
     console.error('Error removing user:', error);
   }
+
 };
 
 const handleRemoveMember = async (index: number) => {
@@ -81,28 +88,34 @@ const handleRemoveMember = async (index: number) => {
 <template>
 <div class="list-container">
 
-  <h1 class="list-title">Beboere</h1>
+  <h4 class="list-title">{{ title }}</h4>
   <ul class="entry-list">
+    <h2 v-if="users.length > 0 && !isEditable" class="underline">Brukere</h2>
     <li
-      v-for="user in users"
+      v-for="(user, index) in users"
       class="entry"
-      :key="user.id"
+      :style="{ cursor: isEditable ? 'pointer' : 'default' }"
+      :key="index"
     >
       <div class="entry-container">
         <div class="entry-text">
+          <div class="entry-title-container">
           <div class="entry-title">{{ user.firstName }} {{ user.lastName }}
             <span v-if="user.id !== undefined && isOwner(user.id)"> - Eier</span>
             <span v-if="user.id !== undefined && isCurrentUser(user.id)"> - Deg</span>
-            <button v-if="isEditable" class="remove-button" @click="() => handleRemoveUser(user)" aria-label="Remove member">
+
+          </div>
+
+          <button v-if="isEditable" class="remove-button" @click="() => handleRemoveUser(user)" aria-label="Remove member">
               ✕
-            </button>
+          </button>
           </div>
           <div class="entry-subtitle">{{ user.email }}</div>
         </div>
       </div>
     </li>
 
-    <h2 v-if="members.length > 0" class="underline">Medlemmer</h2>
+    <h2 v-if="members.length > 0 && !isEditable" class="underline">Medlemmer</h2>
     <li
       v-for="(member, index) in members"
       class="entry"
@@ -110,10 +123,15 @@ const handleRemoveMember = async (index: number) => {
     >
       <div class="entry-container">
         <div class="entry-text">
-          <div class="entry-title">{{ member.firstName }} {{ member.lastName }}</div>
-          <button v-if="isEditable "class="remove-button" @click="handleRemoveMember(index)" aria-label="Remove member">
+          <div class="entry-title-container">
+            <div class="entry-title">
+              {{ member.firstName }} {{ member.lastName }}
+            </div>
+            <button v-if="isEditable "class="remove-button" @click="handleRemoveMember(index)" aria-label="Remove member">
               ✕
-          </button>
+            </button>
+          </div>
+
           <div class="entry-subtitle">{{ member.memberType }}</div>
         </div>
       </div>
