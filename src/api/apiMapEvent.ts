@@ -4,12 +4,12 @@ import type { UpdateEventDto } from '@/types/dto/UpdateEventDto.ts'
 import { apiClient } from '@/api/apiClient.ts'
 import type { AxiosResponse } from 'axios'
 import type { EventDto } from '@/types/dto/EventDto.ts'
-import { publishMessage, wsAuthClientSubscriptions } from '@/api/ws/WsAuthClient.ts'
+import { wsClientSubscriptions, publishMessage } from '@/api/ws/wsClient.ts'
 
 export const events = ref<Event[]>([])
 
 export function subscribeToEvents() {
-  wsAuthClientSubscriptions.subscribeToTopic('/topic/events', (message) => {
+  wsClientSubscriptions.subscribeToTopic('/topic/events', (message) => {
     const messageEvent: UpdateEventDto = JSON.parse(message.body)
     if (!messageEvent) {
       console.error('Invalid event data:', message.body)
@@ -30,21 +30,21 @@ export function subscribeToEvents() {
     if (messageEvent.eventOperation === ' CREATE') {
       events.value.push(newEvent)
     } else if (messageEvent.eventOperation === 'DELETE') {
-      const index = events.value.findIndex((event) => event.eventId === newEvent.eventId)
+      const index = events.value.findIndex((event: Event) => event.eventId === newEvent.eventId)
       if (index !== -1) {
         events.value.splice(index, 1)
       } else {
         console.error('Event not found for deletion:', newEvent.eventId)
       }
     } else if (messageEvent.eventOperation === 'UPDATE') {
-      const index = events.value.findIndex((event) => event.eventId === newEvent.eventId)
+      const index = events.value.findIndex((event: Event) => event.eventId === newEvent.eventId)
       if (index !== -1) {
         events.value[index] = newEvent
       } else {
         console.error('Event not found for update:', newEvent.eventId)
       }
     }
-  }, {'Authorization': sessionStorage.getItem('jwt') ?? ''})
+  })
 }
 
 export async function getAllEvents() {

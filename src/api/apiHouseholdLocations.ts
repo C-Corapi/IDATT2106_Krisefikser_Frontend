@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import type { UserMarker } from '@/types/UserMarker.ts'
 import { apiClient } from '@/api/apiClient.ts'
-import { publishMessage, wsAuthClientSubscriptions } from '@/api/ws/WsAuthClient.ts'
+import { publishMessage, wsClientSubscriptions } from '@/api/ws/wsClient.ts'
 import type { UpdateLocationDto } from '@/types/dto/UpdateLocationDto.ts'
 
 export const locations = ref<UserMarker[]>([])
@@ -19,7 +19,7 @@ export async function fetchLocations() {
 
 export function subscribeToLocations() {
   // TODO: get the householdId from sessionStorage
-  wsAuthClientSubscriptions.subscribeToTopic('/topic/locations/1', (message) => {
+  wsClientSubscriptions.subscribeToTopic('/topic/locations/1', (message) => {
     console.log(message)
     const newLocation: UpdateLocationDto = JSON.parse(message.body)
     const existingLocation = locations.value.find((location) => location.email === newLocation.email)
@@ -29,12 +29,12 @@ export function subscribeToLocations() {
     } else {
       console.log('User not found in locations:', newLocation)
     }
-  }, {'Authorization': sessionStorage.getItem('jwt') ?? ''})
+  })
 }
 
 export function unsubscribeFromLocations() {
   // TODO: get the householdId from sessionStorage
-  wsAuthClientSubscriptions.unsubscribeFromTopic('/topic/locations/1')
+  wsClientSubscriptions.unsubscribeFromTopic('/topic/locations/1')
 }
 
 export function sendMyLocation(location: UpdateLocationDto) {
