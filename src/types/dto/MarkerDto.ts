@@ -25,10 +25,23 @@ export interface MarkerDto {
 }
 
 export interface MarkerDisplayDTO {
-  id: number;
+  id?: number;
   name: string;
   description: string;
   latitude: number;
   longitude: number;
   category: MarkerCategory;
 }
+
+// Define temporary marker and event objects
+export function createBlankMarker(): MarkerDisplayDTO {
+  return {
+    name: '',
+    description: '',
+    category: "HJEM",
+    latitude: 0,
+    longitude: 0
+  }
+};
+
+

@@ -94,15 +94,17 @@ function handleEditEvent(event: Event) {
 
 // Event handlers for adding new items
 function handleAddMarker() {
-  console.log("Add EVENT button clicked");
+  console.log("Add MARKER button clicked");
   selectedItem.value = null;
-  createMarker.value = true; // Show marker creation modal
-
+  createEvent.value = false;
+  createMarker.value = true; // Show marker creation
 }
+
 function handleAddEvent() {
   console.log("Add EVENT button clicked");
   selectedItem.value = null;
-  createEvent.value = true; // Show event creation modal
+  createMarker.value = false;
+  createEvent.value = true; // Show event creation
 }
 
 onMounted(async () => {

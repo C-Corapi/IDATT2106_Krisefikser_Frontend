@@ -16,7 +16,7 @@ export const EVENT_TYPES = {
   SYKDOMSUTBRUDD: 'Sykdomsutbrudd'
 } as const;
 
-export type EventTypes = keyof typeof EVENT_TYPES;
+export type EventTypes = keyof typeof EVENT_TYPES | '';
 
 export const CRISIS_LEVELS = {
   LOW: 'Lav',
@@ -28,7 +28,7 @@ export const CRISIS_LEVELS = {
 export type CrisisLevels = keyof typeof CRISIS_LEVELS;
 
 export interface EventDTO {
-  eventId: number;
+  eventId?: number;
   description: string;
   eventType: EventTypes;
   latitude: number;
@@ -38,5 +38,19 @@ export interface EventDTO {
   startTime: Date;
   endTime: Date;
 }
+
+export function createBlankEvent(): EventDTO {
+  return {
+    eventType: '',
+    description: '',
+    latitude: 0,
+    longitude: 0,
+    radius: 0,
+    crisisLevel: 'LOW',
+    startTime: new Date(),
+    endTime: new Date(),
+  };
+}
+
 
 

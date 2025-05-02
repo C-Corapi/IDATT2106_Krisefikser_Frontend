@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { Pencil, X, Trash2, Check, RotateCcw as Restore } from 'lucide-vue-next';
+
 import type { MarkerDto as Marker } from '@/types/dto/MarkerDto';
 import type { MarkerCategory } from '@/types/dto/MarkerDto';
-import type { EventDTO as Event } from '@/types/dto/EventDTO';
 import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
+import { createBlankMarker } from '@/types/dto/MarkerDto';
+
+import type { EventDTO as Event } from '@/types/dto/EventDTO';
+import { createBlankEvent } from '@/types/dto/EventDTO';
+
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
 import InputText from '@/components/common/InputText.vue';
 import InputSelector from '@/components/common/InputSelect.vue';
@@ -32,34 +37,11 @@ const localItem = ref<Marker | Event | null>(null);
 const editMode = ref(false);
 const createMode = ref(false);
 
-// Define temporary marker and event objects
-const blankMarker: Marker = {
-  id: 0,
-  name: '',
-  description: '',
-  category: "SYKEHUS",
-  latitude: 0,
-  longitude: 0
-};
-
-const blankEvent: Event = {
-  eventId: 0,
-  eventType: 'BRANN',
-  description: '',
-  latitude: 0,
-  longitude: 0,
-  radius: 0,
-  crisisLevel: 'LOW',
-  startTime: new Date(),
-  endTime: new Date(),
-};
-
-
 // =============================
 // COMPUTED
 // =============================
-const isMarker = computed(() => props.selectedItem && 'category' in props.selectedItem);
-const isEvent = computed(() => props.selectedItem && 'crisisLevel' in props.selectedItem);
+const isMarker = computed(() => isMarkerType(localItem.value));
+const isEvent = computed(() => isEventType(localItem.value));
 
 const markerCategoryOptions = Object.entries(MARKER_CATEGORIES).map(([value, label]) => ({
   value: value as MarkerCategory,
@@ -91,26 +73,24 @@ watch(
   { immediate: true, deep: true }
 );
 
-// *** Watch createMarker and createEvent to initialize blank items ***
+// CREATE MODE
 watch(
   () => [props.createMarker, props.createEvent],
   ([createMarker, createEvent]) => {
     if (createMarker) {
-      console.log('Initializing blank marker');
-      localItem.value = JSON.parse(JSON.stringify(blankMarker));
+      console.log('Initializing blank MARKER');
+      localItem.value = JSON.parse(JSON.stringify(createBlankMarker()));
       createMode.value = true;
       editMode.value = false;
       startDate.value = null;
       endDate.value = null;
     } else if (createEvent) {
-      console.log('Initializing blank event');
-      localItem.value = JSON.parse(JSON.stringify(blankEvent));
+      console.log('Initializing blank EVENT');
+      localItem.value = JSON.parse(JSON.stringify(createBlankEvent()));
       createMode.value = true;
       editMode.value = false;
       startDate.value = new Date();
       endDate.value = new Date();
-    } else {
-      createMode.value = false;
     }
   },
   { immediate: true }
@@ -119,6 +99,14 @@ watch(
 // =============================
 // METHODS
 // =============================
+function isMarkerType(item: Marker | Event | null): item is Marker {
+  return item !== null && 'category' in item;
+}
+
+function isEventType(item: Marker | Event | null): item is Event {
+  return item !== null && 'crisisLevel' in item;
+}
+
 function isActiveLevel(level: string): boolean {
   if (localItem.value && isEvent.value) {
     const item = localItem.value as Event;
@@ -189,7 +177,7 @@ function remove() {
 </script>
 
 <template>
-  <div v-if="selectedItem" class="container">
+  <div v-if="selectedItem || createMode" class="container">
     <!-- Admin buttons -->
     <div class="group admin">
       <div class="admin-btn-group">
