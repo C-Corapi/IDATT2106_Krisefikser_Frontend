@@ -19,21 +19,6 @@ import { events } from '../api/apiMapEvent'; // LIST OF EVENTS
 import { EVENT_CATEGORIES } from '@/types/Event';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 
-/* Sample event fetching logic
-const fetchEvents = async (): Promise<Event[]> => {
-  return new Promise(resolve => {
-    setTimeout(() => {
-      resolve([
-        { id: 101, eventCategory: 'ATOMUHELL', description: 'Nuclear spill event', latitude: 63.431, longitude: 10.4, radius: 200, crisisLevel: 'HIGH', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 100000) },
-        { id: 102, eventCategory: 'OVERSVØMMELSE', description: 'Severe flooding in Trondheim', latitude: 63.433, longitude: 10.36, radius: 500, crisisLevel: 'MEDIUM', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 200000) },
-        { id: 103, eventCategory: 'BRANN', description: 'Forest fire near Trondheim', latitude: 63.434, longitude: 10.386, radius: 250, crisisLevel: 'CRITICAL', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 300000) },
-        { id: 104, eventCategory: 'JORDSKJELV', description: 'Minor earthquake detected', latitude: 63.436, longitude: 10.37, radius: 200, crisisLevel: 'LOW', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 400000) }
-      ]);
-    }, 500); // Simulated API delay
-  });
-};
-*/
-
 const markers = ref<Marker[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
