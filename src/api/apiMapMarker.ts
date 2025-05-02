@@ -51,7 +51,7 @@ export const getMarkerById = async (id: number): Promise<Marker> => {
   }
 };
 
-// Get all markers
+// Get public markers
 export const getAllMarkers = async (): Promise<Marker[]> => {
   try {
     const response: AxiosResponse<Marker[]> = await axios.get(`${BASE_URL}/get-all`);
@@ -71,7 +71,7 @@ export const getMarkersByCategory = async (category: string): Promise<Marker[]> 
   }
 };
 
-// Get marker by household ID
+// Get homemarker (location) by household ID
 export const getMarkerByHousehold = async (): Promise<Marker> => {
   try {
     const response: AxiosResponse<Marker> = await apiClient.get(`${BASE_HOUSEHOLD_URL}/get-location/`);
@@ -82,9 +82,9 @@ export const getMarkerByHousehold = async (): Promise<Marker> => {
 };
 
 // Get meeting point marker by household ID
-export const getMeetingPointMarkerByHousehold = async (householdId: number): Promise<Marker> => {
+export const getMeetingPointMarkerByHousehold = async (): Promise<Marker> => {
   try {
-    const response: AxiosResponse<Marker> = await axios.get(`${BASE_HOUSEHOLD_URL}/get-meeting-point/${householdId}`);
+    const response: AxiosResponse<Marker> = await apiClient.get(`${BASE_HOUSEHOLD_URL}/get-meeting-point`);
     return response.data;
   } catch (error) {
     throw new Error('Error fetching meeting point marker by household');

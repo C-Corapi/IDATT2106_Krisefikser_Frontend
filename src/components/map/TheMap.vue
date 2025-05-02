@@ -2,33 +2,13 @@
 import { ref, onMounted, computed, h, watch, type Ref } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import L from 'leaflet';
-import { LMap, LTileLayer, LMarker } from '@vue-leaflet/vue-leaflet';
+import { LMap, LTileLayer, LMarker, LCircle} from '@vue-leaflet/vue-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { iconComponents as mapIcons } from '../composables/useMapIcons.ts';
-
-// Interfaces for Marker and Event
-interface Marker {
-  id: number;
-  name: string;
-  latitude: number;
-  longitude: number;
-  category: keyof typeof mapIcons;
-  description: string;
-}
-
-type EventCategoryKey = keyof typeof mapIcons;
-
-interface Event {
-  eventId: number;
-  description: string;
-  eventType: EventCategoryKey;
-  latitude: number;
-  longitude: number;
-  radius: number;
-  crisisLevel: number;
-  startTime: number;
-  endTime: number;
-}
+import { iconComponents as mapIcons } from './useMapIcons.ts';
+import MapItemDetail from './MapItemDetail.vue';
+import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto';
+import type { EventDTO as Event } from '@/types/dto/EventDTO2.ts';
+import { CRISIS_LEVELS } from './useMapIcons.ts';
 
 // Props
 const props = defineProps<{
@@ -36,11 +16,19 @@ const props = defineProps<{
   events: Event[];
   zoom?: number;
   center?: [number, number] | undefined;
+  isAdmin: boolean;
 }>();
+
+// Emit selectedItem to the parent (MapView)
+const emit = defineEmits(['update:selectedItem']);
+
+const handleItemSelect = (item: Marker | Event) => {
+  console.log('Item selected:', item); // This is to log the selected item for debugging
+  emit('update:selectedItem', item); // Emit the event
+};
 
 // Reactive variables
 const selectedItem = ref<Marker | Event | null>(null);
-const selectedType = ref<'marker' | 'event' | null>(null);
 const isMounted = ref(false);
 const userCoordinates = ref<[number, number] | null>(null);
 const centerCoordinates = ref<[number, number]>([63.43, 10.39]); // DEFAULT CENTER (TRONDHEIM)
@@ -51,10 +39,11 @@ type LeafletAnyIcon = L.Icon | L.DivIcon;
 // Function to create map icons dynamically based on type (marker or event)
 const createMapIcon = async (
   type: 'marker' | 'event',
-  key: string
+  key: string,
 ): Promise<L.Icon<L.IconOptions>> => {
-  const iconSize: [number, number] = [40, 40];
-  const iconAnchor: [number, number] = [20, 40];
+
+  const iconAnchor: [number, number] = [17, 18]; // Center the icon at the coordinate
+  const iconSize: [number, number] = [30, 30];
 
   let iconHtml: string;
 
@@ -64,7 +53,7 @@ const createMapIcon = async (
     iconHtml = await renderToString(vnode);
   } else {
     // Fallback icon if not found
-    iconHtml = `<img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" width="40" height="40" />`;
+    iconHtml = `<img src="https://cdn-icons-png.flaticon.com/512/564/564619.png" width="30" height="30" />`;
   }
 
   return new L.DivIcon({
@@ -79,7 +68,7 @@ const createMapIcon = async (
 // Reactive map icon storage for markers and events
 const markerIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
 const eventIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
-  const userIcon = ref<L.Icon<L.IconOptions> | null>(null);
+const userIcon = ref<L.Icon<L.IconOptions> | null>(null);
 
 // User's location (if available)
 const userLocation = ref<{
@@ -135,18 +124,30 @@ const getUserLocation = () => {
   );
 };
 
+// OVERLAY HANDLING
+const leafletMap = ref<any>(null);
 
 // Method to show overlay for either marker or event
 const showOverlay = (item: Marker | Event, type: 'marker' | 'event') => {
   selectedItem.value = item;
-  selectedType.value = type;
 };
 
 // Close overlay
 const closeOverlay = () => {
   selectedItem.value = null;
-  selectedType.value = null;
 };
+
+// Watch for changes in selected item to enable/disable scroll wheel zoom
+watch(selectedItem, (newVal) => {
+  const map = leafletMap.value?.leafletObject;
+  if (map) {
+    if (newVal) {
+      map.scrollWheelZoom.disable();
+    } else {
+      map.scrollWheelZoom.enable();
+    }
+  }
+});
 
 // Only show event markers if icon is ready
 const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
@@ -154,6 +155,7 @@ const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
 // Mount event and marker icons
 onMounted(async () => {
   isMounted.value = true;
+  console.log('Map component mounted.');
 
   // await getUserLocation();
 
@@ -177,6 +179,7 @@ onMounted(async () => {
 <template>
   <div class="map-container">
     <LMap
+      ref="leafletMap"
       v-if="isMounted"
       :zoom="props.zoom || 13.5"
       :center="userCoordinates || props.center || centerCoordinates"
@@ -186,55 +189,56 @@ onMounted(async () => {
         attribution="© OpenStreetMap contributors"
       />
 
-      <!-- Markers for each category -->
+      <!-- MARKERS (posisjoner, e.g. hus) -->
       <LMarker
         v-for="marker in props.markers"
         :key="'marker-' + marker.id"
         :lat-lng="[marker.latitude, marker.longitude]"
         :icon="markerIcons[marker.category]"
-        @click="showOverlay(marker, 'marker')"
+        @click="() => {
+          showOverlay(marker, 'marker');
+          handleItemSelect(marker);
+        }"
       />
 
-      <!-- Event markers -->
+      <!-- EVENTS (krisetilstander, e.g. brann) -->
       <LMarker
-        v-if="showEvents"
         v-for="event in props.events"
         :key="'event-' + event.eventId"
         :lat-lng="[event.latitude, event.longitude]"
         :icon="eventIcons[event.eventType]"
-        @click="showOverlay(event, 'event')"
+        @click="() => {
+          showOverlay(event, 'event');
+          handleItemSelect(event);
+        }"
       />
 
-      <!-- User location marker -->
+      <!-- EVENT RADIUS CIRCLES -->
+      <l-circle
+        v-for="event in props.events"
+        :key="'circle-' + event.eventId"
+        :lat-lng="[event.latitude, event.longitude]"
+        :radius="event.radius"
+        :color="CRISIS_LEVELS[event.crisisLevel]"
+        :fill-color="CRISIS_LEVELS[event.crisisLevel]"
+        :fill-opacity="0.4"
+        :weight="4"
+        :dash-array="'20'"
+      />
+
+      <!-- USER CURRENT LOCATION MARKER -->
       <LMarker
         v-if="userCoordinates"
         :lat-lng="userCoordinates"
         :icon="L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/564/564619.png', iconSize: [40, 40], iconAnchor: [20, 40] })"
       />
 
-      <!-- Overlay to show selected item details -->
-      <div v-if="selectedItem" class="overlay" @click.self="closeOverlay">
-        <div class="overlay-content">
-          <template v-if="selectedType === 'marker'">
-            <h2>{{ (selectedItem as Marker).name }}</h2>
-            <p><strong>Category:</strong> {{ (selectedItem as Marker).category }}</p>
-            <p><strong>Description:</strong> {{ (selectedItem as Marker).description }}</p>
-            <p><strong>Latitude:</strong> {{ (selectedItem as Marker).latitude }}</p>
-            <p><strong>Longitude:</strong> {{ (selectedItem as Marker).longitude }}</p>
-          </template>
-          <template v-else-if="selectedType === 'event'">
-            <h2>{{ (selectedItem as Event).eventType }}</h2>
-            <p><strong>Description:</strong> {{ (selectedItem as Event).description }}</p>
-            <p><strong>Crisis Level:</strong> {{ (selectedItem as Event).crisisLevel }}</p>
-            <p><strong>Radius:</strong> {{ (selectedItem as Event).radius }} km</p>
-            <p><strong>Start:</strong> {{ new Date((selectedItem as Event).startTime).toLocaleString() }}</p>
-            <p><strong>End:</strong> {{ new Date((selectedItem as Event).endTime).toLocaleString() }}</p>
-            <p><strong>Latitude:</strong> {{ (selectedItem as Event).latitude }}</p>
-            <p><strong>Longitude:</strong> {{ (selectedItem as Event).longitude }}</p>
-          </template>
-          <button class="close-button" @click="closeOverlay">✕</button>
-        </div>
-      </div>
+      <!-- OVERLAY SHOWING ITEM DETAILS WHEN CLICKED -->
+      <MapItemDetail
+        :selected-item="selectedItem"
+        :is-admin="props.isAdmin"
+        @close="closeOverlay"
+      />
     </LMap>
   </div>
 </template>
@@ -243,46 +247,7 @@ onMounted(async () => {
 .map-container {
   width: 100%;
   height: 100%;
-  aspect-ratio: 16/9;
-  border-radius: 10px;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
-}
-
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-  backdrop-filter: blur(2px);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-}
-
-.overlay-content {
-  position: relative;
-  width: 300px;
-  max-height: 80%;
-  overflow-y: auto;
-  background: var(--color-accent-2);
-  padding: 1rem;
-  border-radius: 10px;
-}
-
-.close-button {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background: white;
-  border: none;
-  border-radius: 50%;
-  width: 24px;
-  height: 24px;
-  font-size: 16px;
-  cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 </style>
