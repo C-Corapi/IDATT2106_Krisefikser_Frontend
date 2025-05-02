@@ -2,17 +2,19 @@
 import { ref, computed, watch } from 'vue';
 import { Pencil, X, Trash2, Check, RotateCcw as Restore } from 'lucide-vue-next';
 
-import type { MarkerDto as Marker } from '@/types/dto/MarkerDto';
-import type { MarkerCategory } from '@/types/dto/MarkerDto';
-import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
-import { createBlankMarker } from '@/types/dto/MarkerDto';
+import type { Marker } from '@/types/Marker';
+import type { MarkerCategory } from '@/types/Marker';
+import type { AdminMarkerCategory } from '@/types/Marker';
+import { MARKER_CATEGORIES } from '@/types/Marker';
+import { createBlankMarker } from '@/types/Marker';
+import { createMarker } from '@/api/apiMapMarker';
 
 import type { Event } from '@/types/Event';
 import { createBlankEvent } from '@/types/Event';
-import { EVENT_CATEGORIES } from '@/types/dto/EventDto';
+import { EVENT_CATEGORIES } from '@/types/Event';
 import { createEvent, updateEvent, deleteEvent } from '@/api/apiMapEvent';
-
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
+
 import InputText from '@/components/common/InputText.vue';
 import InputSelector from '@/components/common/InputSelect.vue';
 import InputTime from '@/components/common/InputTime.vue';
@@ -45,10 +47,22 @@ const createMode = ref(false);
 const isMarker = computed(() => isMarkerType(localItem.value));
 const isEvent = computed(() => isEventType(localItem.value));
 
-const markerCategoryOptions = Object.entries(MARKER_CATEGORIES).map(([value, label]) => ({
-  value: value as MarkerCategory,
-  label,
-}));
+const EXCLUDED_MARKER_CATEGORIES: MarkerCategory[] = ['HJEM', 'MØTESTED'];
+
+const markerCategoryOptions = Object.entries(MARKER_CATEGORIES)
+  .filter(([value]) => !EXCLUDED_MARKER_CATEGORIES.includes(value as MarkerCategory))
+  .map(([value, label]) => ({
+    value: value as MarkerCategory,
+    label,
+  }));
+
+  const isRestrictedMarker = computed(() => {
+  if (localItem.value && isMarker.value) {
+    const item = localItem.value as Marker;
+    return item.category === 'HJEM' || item.category === 'MØTESTED';
+  }
+  return false;
+});
 
 const eventCategoryOptions = Object.entries(EVENT_CATEGORIES).map(([value, label]) => ({
   value: value as Event['eventCategory'],
@@ -63,12 +77,10 @@ const eventCategoryOptions = Object.entries(EVENT_CATEGORIES).map(([value, label
 watch(
   () => props.selectedItem,
   (val) => {
-    console.log('Watcher triggered, selectedItem:', val); // Debug
     // Update both localItem and backup
     localItem.value = val ? JSON.parse(JSON.stringify(val)) : null;
     backup.value = val ? JSON.parse(JSON.stringify(val)) : null;
     if (val && isEvent.value) {
-      console.log('Setting dates for event:', val); // Debug
       startDate.value = new Date((val as Event).startTime);
       endDate.value = new Date((val as Event).endTime);
     } else {
@@ -117,24 +129,22 @@ function isEventType(item: Marker | Event | null): item is Event {
 function isActiveLevel(level: string): boolean {
   if (localItem.value && isEvent.value) {
     const item = localItem.value as Event;
-    console.log('isActiveLevel check:', { level, crisisLevel: item.crisisLevel }); // Debug
     return item.crisisLevel === level;
   }
   return false;
 }
 
+
+
 function toggleCrisisLevel(level: string) {
-  console.log('toggleCrisisLevel called with level:', level); // Debug
-  console.log('localItem:', localItem.value, 'isEvent:', isEvent.value); // Debug
   if (localItem.value && isEvent.value) {
     const event = localItem.value as Event;
     event.crisisLevel = level as 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-    console.log('Updated crisisLevel:', event.crisisLevel); // Debug
   } else {
     console.warn('Cannot toggle crisis level: Invalid item or not an event', {
       localItem: localItem.value,
       isEvent: isEvent.value,
-    }); // Debug
+    });
   }
 }
 
@@ -153,7 +163,14 @@ function save() {
       updateEvent(event);
     }
   } else if (isMarker.value) {
-    console.log('Saving marker:', localItem.value); // Debug
+    if (createMode.value) {
+      createMarker(localItem.value as Marker);
+
+      console.log('Creating new marker:', localItem.value); // Debug
+    } else {
+      console.log('Updating existing marker:', localItem.value); // Debug
+
+    }
   }
 
   editMode.value = false;
@@ -232,6 +249,7 @@ function remove() {
           label="Kategori"
           v-model="(localItem as Marker).category"
           :options="markerCategoryOptions"
+          :disabled="isRestrictedMarker"
         />
       </div>
 
@@ -363,6 +381,8 @@ function remove() {
 
 <style scoped>
 .container {
+  display: flex;
+  flex-direction: column;
   padding: 1rem;
   background: var(--color-heading);
   color: white;

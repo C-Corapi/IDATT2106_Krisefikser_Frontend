@@ -1,4 +1,4 @@
-import type { MarkerCategory } from '@/api/apiMapMarker.ts'
+import type { MarkerCategory } from '@/types/Marker.ts'
 
 export interface UserMarker {
   name: string;
