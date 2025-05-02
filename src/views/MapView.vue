@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue';
+import { ref, onMounted, computed, watch, nextTick } from 'vue';
 import TheMap from '../components/map/TheMap.vue';
 import Sidebar from '../components/map/MapSidebar.vue';
 import AdminSidebar from '../components/map/MapSidebarAdmin.vue';
@@ -85,15 +85,25 @@ function handleAddMarker() {
   console.log("Add MARKER button clicked");
   selectedItem.value = null;
   createEvent.value = false;
-  createMarker.value = true; // Show marker creation
+
+  // Toggle to false before true to retrigger watcher
+  createMarker.value = false;
+  nextTick(() => {
+    createMarker.value = true;
+  });
 }
 
 function handleAddEvent() {
   console.log("Add EVENT button clicked");
   selectedItem.value = null;
   createMarker.value = false;
-  createEvent.value = true; // Show event creation
+
+  createEvent.value = false;
+  nextTick(() => {
+    createEvent.value = true;
+  });
 }
+
 
 
 onMounted(async () => {
