@@ -7,8 +7,8 @@ import type { MarkerCategory } from '@/types/dto/MarkerDto';
 import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
 import { createBlankMarker } from '@/types/dto/MarkerDto';
 
-import type { EventDTO as Event } from '@/types/dto/EventDto';
-import { createBlankEvent } from '@/types/dto/EventDto';
+import type { EventDTO as Event } from '@/types/dto/EventDTO2';
+import { createBlankEvent } from '@/types/dto/EventDTO2';
 
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
 import InputText from '@/components/common/InputText.vue';

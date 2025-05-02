@@ -9,8 +9,8 @@ import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold }
 import type { MarkerCategory } from '../api/apiMapMarker';
 import { isAuthenticated } from '@/api/authentication';
 import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto';
-import type { EventDTO as Event, EventTypes } from '@/types/dto/EventDto';
-import { EVENT_TYPES } from '@/types/dto/EventDto';
+import type { EventDTO as Event, EventTypes } from '@/types/dto/EventDTO2';
+import { EVENT_TYPES } from '@/types/dto/EventDTO2';
 import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
 
 // Sample event fetching logic
