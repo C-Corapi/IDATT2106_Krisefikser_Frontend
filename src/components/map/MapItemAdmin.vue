@@ -77,12 +77,10 @@ const eventCategoryOptions = Object.entries(EVENT_CATEGORIES).map(([value, label
 watch(
   () => props.selectedItem,
   (val) => {
-    console.log('Watcher triggered, selectedItem:', val); // Debug
     // Update both localItem and backup
     localItem.value = val ? JSON.parse(JSON.stringify(val)) : null;
     backup.value = val ? JSON.parse(JSON.stringify(val)) : null;
     if (val && isEvent.value) {
-      console.log('Setting dates for event:', val); // Debug
       startDate.value = new Date((val as Event).startTime);
       endDate.value = new Date((val as Event).endTime);
     } else {
@@ -131,7 +129,6 @@ function isEventType(item: Marker | Event | null): item is Event {
 function isActiveLevel(level: string): boolean {
   if (localItem.value && isEvent.value) {
     const item = localItem.value as Event;
-    console.log('isActiveLevel check:', { level, crisisLevel: item.crisisLevel }); // Debug
     return item.crisisLevel === level;
   }
   return false;
@@ -140,17 +137,14 @@ function isActiveLevel(level: string): boolean {
 
 
 function toggleCrisisLevel(level: string) {
-  console.log('toggleCrisisLevel called with level:', level); // Debug
-  console.log('localItem:', localItem.value, 'isEvent:', isEvent.value); // Debug
   if (localItem.value && isEvent.value) {
     const event = localItem.value as Event;
     event.crisisLevel = level as 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-    console.log('Updated crisisLevel:', event.crisisLevel); // Debug
   } else {
     console.warn('Cannot toggle crisis level: Invalid item or not an event', {
       localItem: localItem.value,
       isEvent: isEvent.value,
-    }); // Debug
+    });
   }
 }
 

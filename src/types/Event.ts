@@ -1,10 +1,9 @@
 export const EVENT_CATEGORIES = {
-  BRANN: 'Brann',
   OVERSVØMMELSE: 'Oversvømmelse',
   JORDSKJELV: 'Jordskjelv',
   ORKAN: 'Orkan',
   TORNADO: 'Tornado',
-  SKOGBRANN: 'Skogbrann',
+  BRANN: 'Brann',
   JORDSKRED: 'Jordskred',
   TSUNAMI: 'Tsunami',
   SKYTEEPISODE: 'Skyteepisode',
