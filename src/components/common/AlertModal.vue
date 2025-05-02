@@ -1,9 +1,34 @@
 <!-- filepath: src/components/Modal.vue -->
+<script setup lang="ts">
+defineProps({
+  title: String,
+  description: String,
+  visible: Boolean,
+  confirmText: {
+    type: String,
+    required: false
+  }
+});
+
+const closeText = "Lukk";
+
+const emit = defineEmits(['close', 'confirm']);
+
+const closeModal = () => {
+  emit('close');
+};
+const confirmModal = () => {
+  emit('confirm');
+};
+
+
+</script>
+
 <template>
   <div class="modal-overlay" v-if="visible">
-    <div class="modal">
-        <h2>{{ title }}</h2>
-      <div class="modal-body">
+    <div class="modal-content">
+        <div class="modal-title"> {{ title }}</div>
+      <div class="modal-content">
         <p>{{ description }}</p>
       </div>
       <div class="modal-footer">
@@ -14,61 +39,14 @@
   </div>
 </template>
 
-<script setup lang="ts">
-
-const props = defineProps({
-  title: String,
-  description: String,
-  visible: Boolean,
-  closeText: String,
-  confirmText: {
-    type: String,
-    required: false
-  }
-});
-
-const emit = defineEmits(['close', 'confirm']);
-
-const closeModal = () => {
-  emit('close');
-};
-const confirmModal = () => {
-  emit('confirm');
-};
-</script>
-
 <style scoped>
 .modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 10; /* Ensure this is higher than other elements */
+  z-index: 10;
 
 }
 
-.modal {
-  background-color: var(--color-background);
-  padding: 20px;
-  border-radius: 8px;
-  width: 400px;
-  text-align: center;
+.modal-content {
   z-index: 1000;
 }
-
-.modal-header h3 {
-  margin: 0;
-  font-size: 1.5rem;
-}
-
-.modal-body {
-  margin: 20px 0;
-}
-
 
 </style>

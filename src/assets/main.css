@@ -255,6 +255,10 @@ body {
   margin-bottom: 1rem;
 }
 
+.modal-content {
+  margin: 20px 0;
+}
+
 .modal-batch-display {
   display: flex;
   margin: 1rem 0;
