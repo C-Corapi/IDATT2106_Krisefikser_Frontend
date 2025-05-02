@@ -7,7 +7,7 @@
   import UsersList from '@/components/UsersList.vue';
   import type { UserDTO } from '@/types/dto/UserDTO';
   import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers } from '@/api/apiHousehold';
-  import { getLocationByCoordinates } from '@/api/apiLocation';
+  import { getCoordinatesFromAddress, getLocationByCoordinates } from '@/api/apiLocation'
   import { validateAddress } from '@/api/util/addressValidation.ts';
   import { getUserId } from '@/api/authentication';
   import { updateHousehold } from '@/api/apiHousehold.ts';
@@ -82,28 +82,32 @@ watch(address, async (newValue) => {
       return;
     }
 
+    // Get coordinates for address and meeting point
+    const addressCoordinates = await getCoordinatesFromAddress(address.value);
+    const meetingPointCoordinates = await getCoordinatesFromAddress(meetingPoint.value);
+
     const addressData = {
       name: address.value,
       description: 'Husstandens adresse',
       category: 'HJEM',
-      address: address.value,
+      latitude: addressCoordinates.latitude,
+      longitude: addressCoordinates.longitude,
     } as MarkerDto;
 
     const meetingPointData = {
-      name: 'Møtested',
+      name: meetingPoint.value,
       description: 'Møtested for husstanden',
       category: 'MØTESTED',
-      address: meetingPoint.value,
+      latitude: meetingPointCoordinates.latitude,
+      longitude: meetingPointCoordinates.longitude,
     } as MarkerDto;
 
-    const addressMarker: MarkerDto = await createMarker(addressData);
-    const meetingPointMarker: MarkerDto = await createMarker(meetingPointData);
 
     const householdData = {
       id: householdId.value,
       name: householdName.value,
-      location: addressMarker,
-      meetingPoint: meetingPointMarker,
+      location: addressData,
+      meetingPoint: meetingPointData,
     } as HouseholdDto;
     console.log('Household data:', householdData);
 
