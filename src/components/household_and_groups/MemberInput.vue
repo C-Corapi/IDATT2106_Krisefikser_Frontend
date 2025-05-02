@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import FormInput from '@/components/common/FormInput.vue';
 import FormSelect from '@/components/common/FormSelect.vue';
 import type { MemberDto } from '@/types/dto/MemberDto.ts';
+
+const props = defineProps({
+  member: {
+    type: Object as () => MemberDto,
+    default: null,
+  }
+});
 
 
 const firstNameText = 'Fornavn';
@@ -26,13 +33,27 @@ const memberType = ref('ADULT');
 const isFirstNameValid = ref<boolean | undefined>(undefined);
 const isLastNameValid = ref<boolean | undefined>(undefined);
 
-const emit = defineEmits(['addMember']);
-const handleAddMember = () => {
+const emit = defineEmits(['saveMember', 'close']);
+const handleSaveMember = () => {
   // Logic to handle adding a member
   console.log('Legger til medlem...');
   // Emit the event to the parent component
-  emit('addMember', { firstName: firstName.value, lastName: lastName.value, memberType: memberType.value} as MemberDto);
+  const newMember = {
+    id: props.member ? props.member.id : undefined,
+    firstName: firstName.value,
+    lastName: lastName.value,
+    memberType: memberType.value
+  } as MemberDto;
+  emit('saveMember', newMember);
 };
+
+onMounted(() => {
+  if (props.member) {
+    firstName.value = props.member.firstName;
+    lastName.value = props.member.lastName;
+    memberType.value = props.member.memberType;
+  }
+});
 
 </script>
 
@@ -68,8 +89,11 @@ const handleAddMember = () => {
     :options="memberTypeOptions"
     @update:model-value="(value) => (memberType = value)"
   />
-  <button type="submit" @click.prevent="handleAddMember">
+  <button type="submit" @click.prevent="handleSaveMember">
     {{ addButton }}
   </button>
+  <button type="button" @click="emit('close')">
+      Avbryt
+    </button>
   </form>
 </template>

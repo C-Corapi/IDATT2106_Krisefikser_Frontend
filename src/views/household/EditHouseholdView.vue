@@ -2,18 +2,18 @@
   import { onMounted, ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/common/FormInput.vue';
-  import AddMember from '@/components/household_and_groups/AddMembers.vue';
-  import type { MemberDto } from '@/types/dto/MemberDto.ts';
-  import UsersList from '@/components/household_and_groups/UsersList.vue';
-  import type { UserDTO } from '@/types/dto/UserDTO.ts';
-  import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers } from '@/api/apiHousehold.ts';
-  import { getCoordinatesFromAddress, getLocationByCoordinates } from '@/api/apiLocation.ts'
+  import type { MemberDto } from '@/types/dto/MemberDto';
+  import type { UserDTO } from '@/types/dto/UserDTO';
+  import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers, removeHouseholdUser } from '@/api/apiHousehold';
+  import { getCoordinatesFromAddress, getLocationByCoordinates } from '@/api/apiLocation';
   import { validateAddress } from '@/api/util/addressValidation.ts';
   import { getUserId } from '@/api/authentication.ts';
   import { updateHousehold } from '@/api/apiHousehold.ts';
-  import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts';
-  import type { MarkerDto } from '@/types/dto/MarkerDto.ts';
-  import { createMarker } from '@/api/apiMapMarker.ts';
+  import type { HouseholdDto } from '@/types/dto/HouseholdDto';
+  import type { MarkerDto } from '@/types/dto/MarkerDto';
+  import { createMarker } from '@/api/apiMapMarker';
+  import AllUsersList from '@/components/household_and_groups/AllUsersList.vue';
+
   const title = 'Rediger husstand';
   const description = 'Administrer informasjon, medlemmer og brukere i din husstand.';
 
@@ -39,7 +39,7 @@
   const meetingPoint = ref('');
   const members = ref<MemberDto[]>([]);
   const users = ref<UserDTO[]>([]);
-  const storageItems = ref([]);
+  const ownerId = ref<number>(0);
 
 
 
@@ -131,17 +131,6 @@ watch(address, async (newValue) => {
 };
 
 
-const handleSaveMembers = (event: MemberDto[]) => {
-  members.value = event;
-  console.log('Members:', members.value);
-
-};
-
-const handleRemovedUser = (event: UserDTO) => {
-  users.value = users.value.filter(user => user.id !== event.id);
-  console.log('Removed user:', event);
-};
-
 
 onMounted(() => {
   // Fetch initial data if needed
@@ -165,6 +154,8 @@ onMounted(() => {
           meetingPoint.value = await getLocationByCoordinates(household.meetingPoint.latitude, household.meetingPoint.longitude);
         }
 
+        ownerId.value = household.adminId;
+
 
         members.value = await getHouseholdMembers(household.id);
         console.log('Members:', members.value);
@@ -181,61 +172,54 @@ onMounted(() => {
 <template>
   <div class="register-container">
     <h1>{{ title }}</h1>
-    <p>{{ description }}</p>
+    <h2>{{ description }}</h2>
 
     <!-- Error message display -->
     <div v-if="errorMessage" class="error-message">
       {{ errorMessage }}
     </div>
-      <div class="form-columns">
-        <div class="column">
-          <form @submit.prevent="handleSave">
-
-          <h4>Husstands informasjon</h4>
+      <div class="grid-container">
+        <form @submit.prevent="handleSave">
+          <div class="list-container">
+          <h4 class="list-title">Husstands informasjon</h4>
 
           <FormInput
-          id="household-name"
-          :label="householddNameText"
-          :model-value="householdName"
-          :placeholder="householdNamePlaceholder"
-          :required="true"
-          :is-valid="isHouseholdNameValid"
-          @update:model-value="(value) => (householdName = value)"
-        />
+            id="household-name"
+            :label="householddNameText"
+            :model-value="householdName"
+            :placeholder="householdNamePlaceholder"
+            :required="true"
+            :is-valid="isHouseholdNameValid"
+            @update:model-value="(value) => (householdName = value)"
+          />
 
-        <FormInput
-          id="address"
-          :label="addressText"
-          :model-value="address"
-          :placeholder="addressPlaceholder"
-          :required="true"
-          :is-valid="isAddressValid"
-          @update:model-value="(value) => (address = value)"
-        />
+          <FormInput
+            id="address"
+            :label="addressText"
+            :model-value="address"
+            :placeholder="addressPlaceholder"
+            :required="true"
+            :is-valid="isAddressValid"
+            @update:model-value="(value) => (address = value)"
+          />
 
-        <FormInput
-          id="meeting-point"
-          :label="meetingPointText"
-          :model-value="meetingPoint"
-          :placeholder="meetingPointPlaceholder"
-          :required="true"
-          :is-valid="isMeetingPointValid"
-          @update:model-value="(value) => (meetingPoint = value)"
-        />
-        <div>
-          <button type="submit" :style="{ marginTop: '50px' }">{{ editButton }}</button>
-        </div>
-      </form>
+          <FormInput
+            id="meeting-point"
+            :label="meetingPointText"
+            :model-value="meetingPoint"
+            :placeholder="meetingPointPlaceholder"
+            :required="true"
+            :is-valid="isMeetingPointValid"
+            @update:model-value="(value) => (meetingPoint = value)"
+          />
+          <div>
+            <button type="submit" :style="{ marginTop: '50px' }">{{ editButton }}</button>
+          </div>
+          </div>
+        </form>
+        <AllUsersList title="Medlemmer" :members="members" :is-members="true" :isEditable="true"/>
 
-      </div>
-
-        <div class="column">
-          <AddMember :members="members"/>
-        </div>
-
-        <div class="column">
-          <UsersList :users="users" @removedUser="(event) => handleRemovedUser(event)" />
-        </div>
+        <AllUsersList title="Brukere" :users="users" :ownerId="ownerId" :isEditable="true"/>
       </div>
 
 

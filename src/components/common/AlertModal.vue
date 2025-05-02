@@ -2,13 +2,13 @@
 <template>
   <div class="modal-overlay" v-if="visible">
     <div class="modal">
-        <h2>{{ title }}</h2>
+        <h2 class="alert-title">{{ title }}</h2>
       <div class="modal-body">
         <p>{{ description }}</p>
       </div>
       <div class="modal-footer">
-        <button @click="closeModal">{{ closeText }}</button>
         <button v-if=confirmText @click="confirmModal">{{ confirmText }}</button>
+        <button class="close-button" @click="closeModal">{{ closeText }}</button>
       </div>
     </div>
   </div>
@@ -38,6 +38,13 @@ const confirmModal = () => {
 </script>
 
 <style scoped>
+
+.alert-title {
+  font-size: 2rem;
+  margin-bottom: 10px;
+
+}
+
 .modal-overlay {
   position: fixed;
   top: 0;
@@ -68,6 +75,14 @@ const confirmModal = () => {
 
 .modal-body {
   margin: 20px 0;
+}
+
+.close-button {
+  background-color: var(--color-heading);
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
 }
 
 
