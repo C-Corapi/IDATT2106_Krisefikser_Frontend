@@ -1,64 +1,138 @@
 <script setup lang="ts">
-  import { ref, watch } from 'vue';
-  import { useRouter } from 'vue-router';
-  import FormInput from '@/components/FormInput.vue';
-  import { login } from '@/api/authentication';
+import { computed, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router';
+import FormInput from '@/components/FormInput.vue';
+import VerificationModal from '@/components/VerificationModal.vue'
+import { login } from '@/api/authentication';
+import { apiClient } from '@/api/apiClient.ts'
+import { getCurrentUser } from '@/api/user.ts'
 
+//Labels
+const title = 'Logg inn';
+const description = 'Vennligst skriv inn påkrevde opplysninger for å logge inn.';
+const emailText = 'E-post';
+const emailPlaceholder = 'Skriv inn e-posten din';
+const passwordText = 'Passord';
+const passwordPlaceholder = 'Skriv inn passordet ditt';
+const forgotPassword = 'Glemt passord?';
+const loginButton = 'Logg inn';
+const newUser = 'Ny bruker?';
+const goToRegister = 'Registrer deg her';
 
-  const title = 'Logg inn';
-  const description = 'Vennligst skriv inn påkrevde opplysninger for å logge inn.';
-  const emailText = 'E-post';
-  const emailPlaceholder = 'Skriv inn e-posten din';
+const router = useRouter();
 
-  const passwordText = 'Passord';
-  const passwordPlaceholder = 'Skriv inn passordet ditt';
+//Form and validation state
+const email = ref('');
+const password = ref('');
+const role = ref('');
+const isEmailValid = ref<boolean>();
+const isPasswordValid = ref<boolean>();
+const errorMessage = ref('');
+const showVerificationModal = ref(false);
 
-  const forgotPassord = 'Glemt passord?';
+//Lockout state
+const failedAttempts = ref(0);
+const lockUntil = ref<Date | null>(null);
+const remainingTime = ref('');
+let interval: number | undefined;
 
-  const loginButton = 'Logg inn';
+const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length >= 6 && email.length <= 40;
+const validatePassword = (password: string): boolean => /^[a-zA-Z0-9@#$!%^&*\-_]{8,40}$/.test(password);
 
-  const newUser = 'Ny bruker?';
-  const goToRegister = 'Registrer deg her';
+watch(password, (newValue) => {
+  isPasswordValid.value = validatePassword(newValue);
+});
 
-  const router = useRouter();
+watch(email, (newValue) => {
+  isEmailValid.value = validateEmail(newValue);
+});
 
-  const errorMessage = ref('');
-  const email = ref('');
-  const password = ref('');
+const routeToRegistration = () => {
+  router.push({ path: 'register' });
+  console.log('Navigating to registration page...');
+};
 
+const canAttemptLogin = computed(() => !lockUntil.value || new Date() > lockUntil.value);
 
-  const isEmailValid = ref<boolean | undefined>(undefined);
-  const isPasswordValid = ref<boolean | undefined>(undefined);
+const startCountdown = () => {
+  if (!lockUntil.value) return;
+  clearInterval(interval);
 
-  const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length >= 6 && email.length <= 40;
-  const validatePassword = (password: string): boolean => /^[a-zA-Z0-9@#$!%^&*\-_]{8,20}$/.test(password);
-
-  watch(password, (newValue) => {
-    isPasswordValid.value = validatePassword(newValue);
-  });
-
-  watch(email, (newValue) => {
-    isEmailValid.value = validateEmail(newValue);
-  });
-
-  const routeToRegistration = () => {
-    // Replace with your desired navigation logic
-    router.push({ path: 'register' }); // Assuming you have a route named 'Register'
-    console.log('Navigating to registration page...');
-  };
-
-
-  const handleLogin = async () => {
-    try {
-      await login(email.value, password.value);
+  interval = setInterval(() => {
+    const diff = lockUntil.value!.getTime() - new Date().getTime();
+    if (diff <= 0) {
+      clearInterval(interval);
+      lockUntil.value = null;
+      failedAttempts.value = 0;
+      localStorage.removeItem('lockUntil');
+      localStorage.removeItem('failedAttempts');
       errorMessage.value = '';
-      router.push({ path: '/' });
-    } catch (error) {
-      console.error('Login failed:', error);
-      errorMessage.value = 'Invalid email or password';
+    } else {
+      const min = Math.floor(diff / 60000);
+      const sec = Math.floor((diff % 60000) / 1000);
+      remainingTime.value = `${min} min ${sec.toString().padStart(2, '0')} sekunder`;
+      errorMessage.value = `For mange mislykkede forsøk. Prøv igjen om ${remainingTime.value}.`;
     }
-  };
+  }, 1000);
+};
 
+onMounted(async () => {
+  const storedLock = localStorage.getItem('lockUntil');
+  const storedAttempts = localStorage.getItem('failedAttempts');
+
+  if (storedAttempts) failedAttempts.value = parseInt(storedAttempts, 10);
+
+  if (storedLock) {
+    const date = new Date(storedLock);
+    if (date > new Date()) {
+      lockUntil.value = date;
+      startCountdown();
+    } else {
+      localStorage.removeItem('lockUntil');
+      localStorage.removeItem('failedAttempts');
+    }
+  }
+});
+
+const handleLogin = async () => {
+  if (!canAttemptLogin.value) {
+    startCountdown();
+    return;
+  }
+
+  try {
+    await login(email.value, password.value);
+    errorMessage.value = '';
+    failedAttempts.value = 0;
+    lockUntil.value = null;
+    localStorage.removeItem('lockUntil');
+    localStorage.removeItem('failedAttempts');
+
+    const user = await getCurrentUser();
+    role.value = user.role;
+
+    if (role.value === 'ADMIN') {
+      await apiClient.post(`/auth/send-verification/${email.value}`);
+      showVerificationModal.value = true;
+    } else {
+      await router.push({ path: 'profile' });
+    }
+
+  } catch (error) {
+    failedAttempts.value++;
+    localStorage.setItem('failedAttempts', failedAttempts.value.toString());
+
+    if (failedAttempts.value >= 5) {
+      lockUntil.value = new Date(Date.now() + 10 * 60 * 1000); // 10 min lock
+      localStorage.setItem('lockUntil', lockUntil.value.toISOString());
+      startCountdown();
+    } else {
+      errorMessage.value = `Feil e-post eller passord. Du har ${5 - failedAttempts.value} forsøk igjen.`;
+    }
+
+    console.error('Login failed:', error);
+  }
+};
 
 </script>
 
@@ -97,7 +171,7 @@
             />
 
             <RouterLink to="/forgot-password" class="forgottenPassword">
-              {{ forgotPassord }}
+              {{ forgotPassword }}
             </RouterLink>
           </div>
         </div>
@@ -111,7 +185,13 @@
       <h3>{{ newUser }}</h3>
       <button class="register" @click="routeToRegistration">{{ goToRegister }}</button>
     </div>
+    <VerificationModal
+      v-if="showVerificationModal"
+      :email="email"
+      @close="showVerificationModal = false"
+    />
     </div>
+
 </template>
 
 <style scoped>
