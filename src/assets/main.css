@@ -40,6 +40,7 @@ h3 {
   margin-top: 20px;
   font-size: 24px;
 }
+
 h4 {
   margin-top: 20px;
   font-size: 20px;
@@ -55,6 +56,15 @@ header{
   width: 90%;
   justify-items: center;
   gap: 1.5rem;
+}
+
+.page-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.2rem;
+  margin: 3rem 3rem 3rem 3rem;
 }
 
 /* Responsive adjustments */
@@ -242,13 +252,13 @@ body {
   color: var(--color-text);
 }
 
-.modal-header {
+.modal-title {
   position: absolute;
   top: 1rem;
   right: 1rem;
 }
 
-.modal-title {
+.modal-header {
   font-size: 1.5rem;
   font-weight: bold;
   color: var(--color-orange);

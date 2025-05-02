@@ -8,9 +8,9 @@
       description?: string
     }[]
 
-    listTitle: string
-    listSubtitle: string
-    listItems: string[]
+    listTitle?: string
+    listSubtitle?: string
+    listItems?: string[]
 
     infoCard?: {
       title: string

@@ -34,8 +34,6 @@ import InformationCard from '@/components/common/InformationCard.vue'
 </template>
 
 <style scoped>
-
-
 .cards-wrapper {
   display: flex;
   flex-direction: row;

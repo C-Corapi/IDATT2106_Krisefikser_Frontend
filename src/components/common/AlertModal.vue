@@ -27,7 +27,7 @@ const confirmModal = () => {
 <template>
   <div class="modal-overlay" v-if="visible">
     <div class="modal-content">
-        <div class="modal-title"> {{ title }}</div>
+      <h4>{{ title }}</h4>
       <div class="modal-content">
         <p>{{ description }}</p>
       </div>
