@@ -42,7 +42,7 @@ const fetchEvents = async (): Promise<Event[]> => {
 };
 
 const markers = ref<Marker[]>([]);
-const events = ref<Event[]>([]);
+const events = ref<Event[]>([]);  //TODO: Import events array from apiMapEvents instead, that array is automatically updated
 const loading = ref(false);
 const error = ref<string | null>(null);
 

@@ -52,6 +52,19 @@ export async function getAllItemTypes(): Promise<ItemType[]> {
   }
 }
 
+// get all units
+export async function getAllUnits(): Promise<string[]> {
+  try {
+    const response = await apiClient.get(`/items/get-all-units`)
+    return response.data;
+  } catch (error) {
+    if (isAxiosError(error)) {
+      errorHandler(error)
+    }
+    throw error
+  }
+}
+
 // update item
 export async function updateItem(itemId: number, amount: number) {
   try {
