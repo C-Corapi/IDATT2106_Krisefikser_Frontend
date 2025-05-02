@@ -12,7 +12,7 @@ import { hasHousehold } from '@/api/apiHousehold';
 import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '@/api/apiMapMarker';
 import type { MarkerCategory } from '@/types/Marker';
 import type { Marker } from '@/types/Marker';
-import '../api/apiMapEvent';
+import '@/api/apiMapEvent';
 
 import type { Event, EventCategories } from '@/types/Event';
 import { events } from '@/api/apiMapEvent'; // LIST OF EVENTS
