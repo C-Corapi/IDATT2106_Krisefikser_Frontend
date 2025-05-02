@@ -7,8 +7,8 @@ import type { MarkerCategory } from '@/types/dto/MarkerDto';
 import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
 import { createBlankMarker } from '@/types/dto/MarkerDto';
 
-import type { EventDTO as Event } from '@/types/dto/EventDTO2';
-import { createBlankEvent } from '@/types/dto/EventDTO2';
+import type { Event } from '@/types/Event';
+import { createBlankEvent } from '@/types/Event';
 
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
 import InputText from '@/components/common/InputText.vue';
@@ -253,7 +253,7 @@ function remove() {
         <InputText
           id="event-title"
           label="Tittel"
-          v-model="(localItem as Event).eventType"
+          v-model="(localItem as Event).eventCategory"
           multiline
         />
       </div>
@@ -296,7 +296,7 @@ function remove() {
             teleport="body"
             enable-time-picker
             locale="nb"
-            :min-date="startDate"
+            :min-date="startDate || undefined"
             :format="'dd.MM.yyyy HH:mm'"
             :clearable="false"
             :month-change-on-scroll="false"
@@ -309,7 +309,7 @@ function remove() {
             teleport="body"
             enable-time-picker
             locale="nb"
-            :min-date="startDate"
+            :min-date="startDate || undefined"
             :format="'dd.MM.yyyy HH:mm'"
             :clearable="false"
             :month-change-on-scroll="false"
