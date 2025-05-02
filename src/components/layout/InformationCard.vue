@@ -8,18 +8,18 @@ defineProps<{
   description: string;
   link?: string;
   danger?: boolean;
-  component?: never;
+  component?: any;
 }>();
 
-const handleClick = () => {
-  if (link !== router.currentRoute.value.path) {
-    router.push(link)
+const handleClick = (link: string) => {
+  if (link) {
+    router.push(link);
   }
-}
+};
 
 </script>
 <template>
-  <div :class="['card-container', { danger }]" @click="handleClick()">
+  <div :class="['card-container', { danger }]" @click="link ? handleClick(link) : null">
     <p class="card-title">{{ title }}</p>
     <p class="card-description">{{ description }}</p>
     <div v-if ="component" class="card-component">
