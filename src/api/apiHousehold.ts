@@ -117,6 +117,26 @@ export async function addMember(memberDto: MemberDto): Promise<string> {
   }
 }
 
+export async function removeHouseholdMember(memberId: number): Promise<string> {
+  try {
+    const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/member/${memberId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error removing member from household:', error);
+    throw new Error('Error removing member from household');
+  }
+}
+
+export async function removeHouseholdUser(userDto: UserDTO): Promise<string> {
+  try {
+    const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/remove-user`, { data: userDto });
+    return response.data;
+  } catch (error) {
+    console.error('Error removing user from household:', error);
+    throw new Error('Error removing user from household');
+  }
+}
+
 export async function hasHousehold(): Promise<boolean> {
   try {
     const user = await getCurrentUser()

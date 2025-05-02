@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import type { UserDTO } from '@/types/dto/UserDTO';
 import type { MemberDto } from '@/types/dto/MemberDto';
 import { getUserId } from '@/api/authentication';
+import { removeHouseholdMember, removeHouseholdUser } from '@/api/apiHousehold';
 
 const props = defineProps({
   users: {
@@ -17,13 +18,20 @@ const props = defineProps({
   },
   ownerId: {
     type: Number,
-    required: true,
+    required: false,
   },
-
+  isEditable: {
+    type: Boolean,
+    default: true,
+    required: false,
+  },
 })
 
+const emit = defineEmits(['isOwnerAlert']);
+
+
 const isOwner = (userId: Number) => {
-  console.log('Current user ID:', getUserId());
+  console.log('Current user ID:', props.ownerId);
   return userId === props.ownerId;
 };
 
@@ -31,6 +39,40 @@ const isCurrentUser = (userId: Number) => {
   console.log('Current user ID:', getUserId());
   return userId === getUserId();
 };
+
+const handleRemoveUser = async (userDto: UserDTO) => {
+
+  try {
+    if(userDto.id !== undefined && (isOwner(userDto.id) || isCurrentUser(userDto.id))) {
+      emit('isOwnerAlert');
+      return;
+    }
+    console.log('Removing user:', event);
+    // Call the API to remove the user from the household
+    await removeHouseholdUser(userDto);
+    props.users.splice(props.users.indexOf(userDto), 1);
+    console.log('Removed user:', event);
+
+  } catch (error) {
+    console.error('Error removing user:', error);
+  }
+};
+
+const handleRemoveMember = async (index: number) => {
+  const member = props.members[index];
+  console.log('Removing member:', member);
+  // Emit the event to the parent component
+  try {
+    // Call the API to remove the member
+    await removeHouseholdMember(member.id);
+    // Remove the member from the local array
+    props.members.splice(index, 1);
+    console.log('Removed member:', member);
+  } catch (error) {
+    console.error('Error removing member:', error);
+  }
+};
+
 
 </script>
 
@@ -41,7 +83,6 @@ const isCurrentUser = (userId: Number) => {
 
   <h1 class="list-title">Beboere</h1>
   <ul class="entry-list">
-    <h2 class="underline">Brukere</h2>
     <li
       v-for="user in users"
       class="entry"
@@ -52,13 +93,16 @@ const isCurrentUser = (userId: Number) => {
           <div class="entry-title">{{ user.firstName }} {{ user.lastName }}
             <span v-if="user.id !== undefined && isOwner(user.id)"> - Eier</span>
             <span v-if="user.id !== undefined && isCurrentUser(user.id)"> - Deg</span>
+            <button v-if="isEditable" class="remove-button" @click="() => handleRemoveUser(user)" aria-label="Remove member">
+              ✕
+            </button>
           </div>
           <div class="entry-subtitle">{{ user.email }}</div>
         </div>
       </div>
     </li>
 
-    <h2 class="underline">Medlemmer</h2>
+    <h2 v-if="members.length > 0" class="underline">Medlemmer</h2>
     <li
       v-for="(member, index) in members"
       class="entry"
@@ -67,6 +111,9 @@ const isCurrentUser = (userId: Number) => {
       <div class="entry-container">
         <div class="entry-text">
           <div class="entry-title">{{ member.firstName }} {{ member.lastName }}</div>
+          <button v-if="isEditable "class="remove-button" @click="handleRemoveMember(index)" aria-label="Remove member">
+              ✕
+          </button>
           <div class="entry-subtitle">{{ member.memberType }}</div>
         </div>
       </div>
@@ -74,3 +121,18 @@ const isCurrentUser = (userId: Number) => {
   </ul>
 </div>
 </template>
+
+<style scoped>
+.remove-button {
+  width: auto;
+  height: auto;
+  margin: 0 0 0 1rem;
+  background: none;
+  border: none;
+  color: var(--color-danger);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+</style>

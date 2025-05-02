@@ -6,7 +6,7 @@
   import type { MemberDto } from '@/types/dto/MemberDto';
   import UsersList from '@/components/UsersList.vue';
   import type { UserDTO } from '@/types/dto/UserDTO';
-  import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers } from '@/api/apiHousehold';
+  import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers, removeHouseholdUser } from '@/api/apiHousehold';
   import { getLocationByCoordinates } from '@/api/apiLocation';
   import { validateAddress } from '@/api/util/addressValidation.ts';
   import { getUserId } from '@/api/authentication';
@@ -14,6 +14,8 @@
   import type { HouseholdDto } from '@/types/dto/HouseholdDto';
   import type { MarkerDto } from '@/types/dto/MarkerDto';
   import { createMarker } from '@/api/apiMapMarker';
+  import AllUsersList from '@/components/AllUsersList.vue';
+
   const title = 'Rediger husstand';
   const description = 'Administrer informasjon, medlemmer og brukere i din husstand.';
 
@@ -39,7 +41,7 @@
   const meetingPoint = ref('');
   const members = ref<MemberDto[]>([]);
   const users = ref<UserDTO[]>([]);
-  const storageItems = ref([]);
+  const ownerId = ref<number>(0);
 
 
 
@@ -133,10 +135,7 @@ const handleSaveMembers = (event: MemberDto[]) => {
 
 };
 
-const handleRemovedUser = (event: UserDTO) => {
-  users.value = users.value.filter(user => user.id !== event.id);
-  console.log('Removed user:', event);
-};
+
 
 
 onMounted(() => {
@@ -161,6 +160,8 @@ onMounted(() => {
           meetingPoint.value = await getLocationByCoordinates(household.meetingPoint.latitude, household.meetingPoint.longitude);
         }
 
+        ownerId.value = household.adminId;
+
 
         members.value = await getHouseholdMembers(household.id);
         console.log('Members:', members.value);
@@ -183,55 +184,45 @@ onMounted(() => {
     <div v-if="errorMessage" class="error-message">
       {{ errorMessage }}
     </div>
-      <div class="form-columns">
-        <div class="column">
-          <form @submit.prevent="handleSave">
-
+      <div class="grid-container">
+        <form @submit.prevent="handleSave">
           <h4>Husstands informasjon</h4>
 
           <FormInput
-          id="household-name"
-          :label="householddNameText"
-          :model-value="householdName"
-          :placeholder="householdNamePlaceholder"
-          :required="true"
-          :is-valid="isHouseholdNameValid"
-          @update:model-value="(value) => (householdName = value)"
-        />
+            id="household-name"
+            :label="householddNameText"
+            :model-value="householdName"
+            :placeholder="householdNamePlaceholder"
+            :required="true"
+            :is-valid="isHouseholdNameValid"
+            @update:model-value="(value) => (householdName = value)"
+          />
 
-        <FormInput
-          id="address"
-          :label="addressText"
-          :model-value="address"
-          :placeholder="addressPlaceholder"
-          :required="true"
-          :is-valid="isAddressValid"
-          @update:model-value="(value) => (address = value)"
-        />
+          <FormInput
+            id="address"
+            :label="addressText"
+            :model-value="address"
+            :placeholder="addressPlaceholder"
+            :required="true"
+            :is-valid="isAddressValid"
+            @update:model-value="(value) => (address = value)"
+          />
 
-        <FormInput
-          id="meeting-point"
-          :label="meetingPointText"
-          :model-value="meetingPoint"
-          :placeholder="meetingPointPlaceholder"
-          :required="true"
-          :is-valid="isMeetingPointValid"
-          @update:model-value="(value) => (meetingPoint = value)"
-        />
-        <div>
-          <button type="submit" :style="{ marginTop: '50px' }">{{ editButton }}</button>
-        </div>
-      </form>
-
-      </div>
-
-        <div class="column">
-          <AddMember :members="members"/>
-        </div>
-
-        <div class="column">
-          <UsersList :users="users" @removedUser="(event) => handleRemovedUser(event)" />
-        </div>
+          <FormInput
+            id="meeting-point"
+            :label="meetingPointText"
+            :model-value="meetingPoint"
+            :placeholder="meetingPointPlaceholder"
+            :required="true"
+            :is-valid="isMeetingPointValid"
+            @update:model-value="(value) => (meetingPoint = value)"
+          />
+          <div>
+            <button type="submit" :style="{ marginTop: '50px' }">{{ editButton }}</button>
+          </div>
+        </form>
+        <AddMember :members="members"/>
+        <AllUsersList :users="users" :ownerId="ownerId"/>
       </div>
 
 

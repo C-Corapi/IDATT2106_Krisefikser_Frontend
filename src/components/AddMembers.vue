@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue';
 import MemberInput from '@/components/MemberInput.vue';
 import type { MemberDto } from '@/types/dto/MemberDto';
 import HouseholdCard from '@/components/HouseholdCard.vue';
-import { addMember } from '@/api/apiHousehold';
+import { addMember, removeHouseholdMember } from '@/api/apiHousehold';
 
 const addNewButton = 'Legg til medlem +';
 
@@ -16,6 +16,8 @@ const props = defineProps({
     default: () => [],
   },
 });
+
+const emit = defineEmits(['removeMember']);
 
 const handleSavedMember = async (member: MemberDto) => {
   // Logic to handle adding a member
@@ -39,13 +41,21 @@ const handleSavedMember = async (member: MemberDto) => {
 };
 
 
-const handleRemoveMember = (index: number) => {
-  console.log('Fjerner medlem: ', members.value[index]);
+const handleRemoveMember = async (index: number) => {
+  const member = members.value[index];
+  console.log('Fjerner medlem: ', member);
   // Remove the member from the members array
-  members.value.splice(index, 1);
   console.log('Medlemmer etter sletting: ', members.value); // Log the updated array
   // Emit the event to the parent component
-
+  try {
+    // Call the API to remove the member
+    await removeHouseholdMember(member.id);
+    // Remove the member from the local array
+    members.value.splice(index, 1);
+    console.log('Medlem fjernet: ', member);
+  } catch (error) {
+    console.error('Feil ved sletting av medlem: ', error);
+  }
 };
 
 watch(() => props.members, (fetchedMembers) => {
@@ -55,6 +65,7 @@ watch(() => props.members, (fetchedMembers) => {
 
 </script>
 <template>
+  <div class="list-container">
   <h4>Medlemmer</h4>
   <div v-for="(member, index) in members" :key="index">
     <HouseholdCard :cardTitle="`${member.firstName} ${member.lastName}`" :cardDescription="member.memberType" @removeMember="() => handleRemoveMember(index)" />
@@ -66,4 +77,5 @@ watch(() => props.members, (fetchedMembers) => {
   <button v-if="displayAddMember" type="button" @click.prevent="() => displayAddMember = false">
     Avbryt
   </button>
+  </div>
 </template>
