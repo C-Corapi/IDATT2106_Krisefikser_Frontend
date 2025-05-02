@@ -38,3 +38,11 @@ export const deleteUser = async (id: number): Promise<void> => {
     throw new Error('Error deleting user');
   }
 }
+
+export const setLocationSharing = async (isSharing: boolean): Promise<void> => {
+  try {
+    await apiClient.put(`/user/set-location-sharing`, isSharing);
+  } catch (error) {
+    throw new Error('Error setting location sharing');
+  }
+}

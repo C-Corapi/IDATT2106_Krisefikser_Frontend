@@ -111,13 +111,44 @@ export async function getHouseholdMembers(householdId: number): Promise<Array<Me
   }
 }
 
-export async function addMember(memberDto: MemberDto): Promise<string> {
+export async function addMember(memberDto: MemberDto): Promise<MemberDto> {
   try {
-    const response: AxiosResponse<string> = await apiClient.post(`${BASE_URL}/member`, memberDto);
+    const response: AxiosResponse<MemberDto> = await apiClient.post(`${BASE_URL}/member`, memberDto);
     return response.data;
   } catch (error) {
     console.error('Error adding member to household:', error);
     throw new Error('Error adding member to household');
+  }
+}
+
+export async function updateMember(memberDto: MemberDto): Promise<MemberDto> {
+  try {
+    const response: AxiosResponse<MemberDto> = await apiClient.patch(`${BASE_URL}/member`, memberDto);
+    return response.data;
+  } catch (error) {
+    console.error('Error adding member to household:', error);
+    throw new Error('Error adding member to household');
+  }
+}
+
+export async function removeHouseholdMember(memberId: number): Promise<string> {
+  try {
+    const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/member/${memberId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error removing member from household:', error);
+    throw new Error('Error removing member from household');
+  }
+}
+
+export async function removeHouseholdUser(userId: number): Promise<string> {
+  try {
+    console.log('Removing user with ID:', userId);
+    const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/user/${userId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error removing user from household:', error);
+    throw new Error('Error removing user from household');
   }
 }
 
@@ -155,4 +186,15 @@ export async function isHouseholdOwner(): Promise<boolean> {
     throw new Error('Error checking if user is household owner');
   }
 
+}
+
+export async function setHouseholdOwner(userId: number): Promise<string> {
+  try {
+    console.log('Setting household owner with user ID:', userId);
+    const response: AxiosResponse<string> = await apiClient.patch(`${BASE_URL}/change-owner/${userId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error setting household owner:', error);
+    throw new Error('Error setting household owner');
+  }
 }

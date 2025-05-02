@@ -1,0 +1,230 @@
+<script setup lang="ts">
+import { ref, onMounted, computed, watch, nextTick } from 'vue';
+import TheMap from '@/components/map/TheMap.vue';
+import Sidebar from '@/components/map/MapSidebar.vue';
+import AdminSidebar from '@/components/map/MapSidebarAdmin.vue';
+import AdminHeader from '@/components/map/MapAdminHeader.vue';
+import AdminItem from '@/components/map/MapItemAdmin.vue';
+
+import { isAuthenticated } from '@/api/authentication';
+import { hasHousehold } from '@/api/apiHousehold';
+
+import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '@/api/apiMapMarker';
+import type { MarkerCategory } from '@/types/Marker';
+import type { Marker } from '@/types/Marker';
+import '../api/apiMapEvent';
+
+import type { Event, EventCategories } from '@/types/Event';
+import { events } from '@/api/apiMapEvent'; // LIST OF EVENTS
+import { EVENT_CATEGORIES } from '@/types/Event';
+import { MARKER_CATEGORIES } from '@/types/Marker';
+
+const markers = ref<Marker[]>([]);
+const loading = ref(false);
+const error = ref<string | null>(null);
+const selectedItem = ref<Marker | Event | null>(null);
+
+// Item selection from TheMap component
+const handleSelectedItemUpdate = (item: Marker | Event) => {
+  selectedItem.value = item; // Update selected item
+  console.log('Selected item updated in MapView:', selectedItem.value);
+};
+
+// =============================
+// SIDEBAR FILTERING
+// =============================
+
+const menuSelection = ref({
+  markers: true, // Show markers in the sidebar
+  events: true,  // Show events in the sidebar
+});
+
+const markerCategoryFilters = ref<Record<MarkerCategory, boolean>>(
+  Object.keys(MARKER_CATEGORIES).reduce((acc, key) => {
+    acc[key as MarkerCategory] = true; // By default, show all marker categories
+    return acc;
+  }, {} as Record<MarkerCategory, boolean>)
+);
+
+const eventCategoryFilters = ref<Record<EventCategories, boolean>>(
+  Object.keys(EVENT_CATEGORIES).reduce((acc, key) => {
+    // Default filter state: show all event types
+    acc[key as EventCategories] = true;
+    return acc;
+  }, {} as Record<EventCategories, boolean>)
+);
+
+// Filters markers based on selected categories (using markerCategoryFilters)
+const filteredMarkers = computed(() =>
+  markers.value.filter(marker => markerCategoryFilters.value[marker.category])
+);
+
+// Filters events based on selected event types (using eventTypeFilters)
+const filteredEvents = computed(() =>
+  events.value.filter(event => eventCategoryFilters.value[event.eventCategory])
+);
+
+// =============================
+// ADMIN
+// =============================
+
+const isAdmin = true; // REPLACE WITH ACTUAL AUTHENTICATION CHECK
+const createMarker = ref(false); // Flag to show marker creation modal
+const createEvent = ref(false); // Flag to show event creation modal
+
+// Event handlers for editing
+function handleEditMarker(marker: Marker) {
+  selectedItem.value = marker;
+}
+function handleEditEvent(event: Event) {
+  selectedItem.value = event;
+}
+
+// Event handlers for adding new items
+function handleAddMarker() {
+  console.log("Add MARKER button clicked");
+  selectedItem.value = null;
+  createEvent.value = false;
+
+  // Toggle to false before true to retrigger watcher
+  createMarker.value = false;
+  nextTick(() => {
+    createMarker.value = true;
+  });
+}
+
+function handleAddEvent() {
+  console.log("Add EVENT button clicked");
+  selectedItem.value = null;
+  createMarker.value = false;
+
+  createEvent.value = false;
+  nextTick(() => {
+    createEvent.value = true;
+  });
+}
+
+
+
+onMounted(async () => {
+  try {
+    loading.value = true; // Set loading state to true while data is being fetched
+
+    const [fetchedMarkers] = await Promise.all([
+      getAllMarkers(),
+    ]);
+
+    let fetchedHousehold: Marker | null = null;
+    let fetchedMeetingPoint: Marker | null = null;
+
+    // If the user is authenticated, fetch household-specific and meeting point markers
+    if (isAuthenticated.value) {
+      fetchedHousehold = await getMarkerByHousehold(); // Fetch user's household marker
+      fetchedMeetingPoint = await getMeetingPointMarkerByHousehold(); // Fetch meeting point marker
+    }
+
+    // Combine general markers, household and meeting point markers into one list
+    markers.value = [
+      ...fetchedMarkers,
+      ...(fetchedHousehold ? [fetchedHousehold] : []),
+      ...(fetchedMeetingPoint ? [fetchedMeetingPoint] : []),
+    ];
+
+    // Assign fetched events to the events list
+  } catch (err: any) {
+    error.value = err.message; // Store any errors that occur during data fetch
+  } finally {
+    loading.value = false; // Set loading state to false after fetch is complete
+  }
+});
+</script>
+
+<template>
+  <div class="upper-page">
+    <Sidebar
+      :menuSelection="menuSelection"
+      :markerCategoryFilters="markerCategoryFilters"
+      :eventTypeFilters="eventCategoryFilters"
+      @toggle-section="(section: keyof typeof menuSelection) => menuSelection[section] = !menuSelection[section]"
+    />
+
+    <div class="map-area">
+      <div v-if="loading" class="loading">Loading map...</div>
+      <div v-else-if="error" class="error">
+        <p>{{ error }}</p>
+      </div>
+      <TheMap
+        v-else
+        :markers="filteredMarkers"
+        :events="filteredEvents"
+        :is-admin="isAdmin"
+        @update:selectedItem="handleSelectedItemUpdate"
+        />
+    </div>
+  </div>
+  <!-- ADMIN AREA -->
+  <div v-if="isAdmin" class="admin-area">
+    <AdminHeader
+      @create-marker="handleAddMarker"
+      @create-event="handleAddEvent"
+    />
+    <div class="admin-page">
+      <AdminSidebar
+        :markers="markers"
+        :events="events"
+        :selectedItem="selectedItem"
+        @edit-marker="handleEditMarker"
+        @edit-event="handleEditEvent"
+      />
+      <AdminItem
+        :selectedItem="selectedItem"
+        :createMarker="createMarker"
+        :createEvent="createEvent"
+      />
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.upper-page {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  height: 70vh;
+  justify-content: center;
+  align-items: center;
+  padding-top: 1rem;
+}
+
+.map-area {
+  width: 100%;
+  height: 100%;
+  padding-left: 1rem;
+  padding-right: 10rem;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.admin-area {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%; /* Admin area takes the full height of the viewport */
+  padding-top: 1rem;
+  border-top: 1px solid #ccc;
+}
+
+.admin-page {
+  display: flex;
+  width: 100%;
+  height: 100%; /* Admin item takes the full height of the viewport */
+  padding-top: 1rem;
+  gap: 1rem;
+}
+
+.loading,
+.error {
+  font-size: 1.2rem;
+  padding: 1rem;
+}
+</style>
