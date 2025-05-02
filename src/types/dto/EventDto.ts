@@ -1,31 +1,5 @@
-export const EVENT_CATEGORIES = {
-  BRANN: 'Brann',
-  OVERSVØMMELSE: 'Oversvømmelse',
-  JORDSKJELV: 'Jordskjelv',
-  ORKAN: 'Orkan',
-  TORNADO: 'Tornado',
-  SKOGBRANN: 'Skogbrann',
-  JORDSKRED: 'Jordskred',
-  TSUNAMI: 'Tsunami',
-  SKYTEEPISODE: 'Skyteepisode',
-  BOMBING: 'Bombing',
-  ATOMUHELL: 'Atomuhell',
-  STRØMBRUDD: 'Strømbrudd',
-  VANNMANGEL: 'Vannmangel',
-  BROKOLLAPS: 'Brokollaps',
-  SYKDOMSUTBRUDD: 'Sykdomsutbrudd'
-} as const;
-
-export type EventCategories = keyof typeof EVENT_CATEGORIES | '';
-
-export const CRISIS_LEVELS = {
-  LOW: 'Lav',
-  MEDIUM: 'Moderat',
-  HIGH: 'Høy',
-  CRITICAL: 'Kritisk'
-} as const;
-
-export type CrisisLevels = keyof typeof CRISIS_LEVELS;
+import type { CrisisLevels } from '../Event';
+import type { EventCategories } from '../Event';
 
 export interface EventDto {
   id?: number;

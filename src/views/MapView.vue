@@ -5,16 +5,19 @@ import Sidebar from '../components/map/MapSidebar.vue';
 import AdminSidebar from '../components/map/MapSidebarAdmin.vue';
 import AdminHeader from '../components/map/MapAdminHeader.vue';
 import AdminItem from '../components/map/MapItemAdmin.vue';
-import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '../api/apiMapMarker';
-import { events } from '../api/apiMapEvent'; // LIST OF EVENTS
-import type { MarkerCategory } from '../api/apiMapMarker';
-import '../api/apiMapEvent';
+
 import { isAuthenticated } from '@/api/authentication';
 import { hasHousehold } from '@/api/apiHousehold';
-import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto';
+
+import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '../api/apiMapMarker';
+import type { MarkerCategory } from '@/types/Marker';
+import type { Marker } from '@/types/Marker';
+import '../api/apiMapEvent';
+
 import type { Event, EventCategories } from '@/types/Event';
-import { EVENT_CATEGORIES } from '@/types/dto/EventDto';
-import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
+import { events } from '../api/apiMapEvent'; // LIST OF EVENTS
+import { EVENT_CATEGORIES } from '@/types/Event';
+import { MARKER_CATEGORIES } from '@/types/Marker';
 
 /* Sample event fetching logic
 const fetchEvents = async (): Promise<Event[]> => {

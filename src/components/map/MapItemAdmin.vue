@@ -2,18 +2,18 @@
 import { ref, computed, watch } from 'vue';
 import { Pencil, X, Trash2, Check, RotateCcw as Restore } from 'lucide-vue-next';
 
-import type { MarkerDto as Marker } from '@/types/dto/MarkerDto';
-import type { MarkerCategory } from '@/types/dto/MarkerDto';
-import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
-import { createBlankMarker } from '@/types/dto/MarkerDto';
+import type { Marker } from '@/types/Marker';
+import type { MarkerCategory } from '@/types/Marker';
+import { MARKER_CATEGORIES } from '@/types/Marker';
+import { createBlankMarker } from '@/types/Marker';
 import { createMarker } from '@/api/apiMapMarker';
-
 
 import type { Event } from '@/types/Event';
 import { createBlankEvent } from '@/types/Event';
-import { EVENT_CATEGORIES } from '@/types/dto/EventDto';
+import { EVENT_CATEGORIES } from '@/types/Event';
 import { createEvent, updateEvent, deleteEvent } from '@/api/apiMapEvent';
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
+
 import InputText from '@/components/common/InputText.vue';
 import InputSelector from '@/components/common/InputSelect.vue';
 import InputTime from '@/components/common/InputTime.vue';

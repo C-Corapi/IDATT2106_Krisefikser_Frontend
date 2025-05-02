@@ -1,18 +1,4 @@
-export const MARKER_CATEGORIES = {
-  HJEM: 'Hjem',
-  MØTESTED: 'Møtested',
-  SYKEHUS: 'Sykehus',
-  TILFLUKSROM: 'Tilfluktsrom',
-  BRANNSTASJON: 'Brannstasjon',
-  HJERTESTARTER: 'Hjertestarter',
-  DRIVSTOFF: 'Drivstoff',
-  VANNSTASJON: 'Vannstasjon',
-  MATSTASJON: 'Matstasjon',
-  INFORMASJON: 'Informasjon',
-  UTSTYRSSENTRAL: 'Utstyrssentral'
-} as const;
-
-export type MarkerCategory = keyof typeof MARKER_CATEGORIES;
+import type { MarkerCategory } from "../Marker";
 
 export interface MarkerDto {
   id?: number;
