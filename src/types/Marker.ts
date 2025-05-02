@@ -14,6 +14,7 @@ export const MARKER_CATEGORIES = {
 
 export type MarkerCategory = keyof typeof MARKER_CATEGORIES;
 
+export type AdminMarkerCategory = Exclude<MarkerCategory, 'HJEM' | 'MØTESTED'>;
 export interface Marker {
   id?: number;
   name: string;
@@ -28,7 +29,7 @@ export function createBlankMarker(): Marker {
   return {
     name: '',
     description: '',
-    category: "HJEM",
+    category: "SYKEHUS",
     latitude: 0,
     longitude: 0
   }

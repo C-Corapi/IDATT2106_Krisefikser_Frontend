@@ -4,6 +4,7 @@ import { Pencil, X, Trash2, Check, RotateCcw as Restore } from 'lucide-vue-next'
 
 import type { Marker } from '@/types/Marker';
 import type { MarkerCategory } from '@/types/Marker';
+import type { AdminMarkerCategory } from '@/types/Marker';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 import { createBlankMarker } from '@/types/Marker';
 import { createMarker } from '@/api/apiMapMarker';
@@ -46,10 +47,22 @@ const createMode = ref(false);
 const isMarker = computed(() => isMarkerType(localItem.value));
 const isEvent = computed(() => isEventType(localItem.value));
 
-const markerCategoryOptions = Object.entries(MARKER_CATEGORIES).map(([value, label]) => ({
-  value: value as MarkerCategory,
-  label,
-}));
+const EXCLUDED_MARKER_CATEGORIES: MarkerCategory[] = ['HJEM', 'MØTESTED'];
+
+const markerCategoryOptions = Object.entries(MARKER_CATEGORIES)
+  .filter(([value]) => !EXCLUDED_MARKER_CATEGORIES.includes(value as MarkerCategory))
+  .map(([value, label]) => ({
+    value: value as MarkerCategory,
+    label,
+  }));
+
+  const isRestrictedMarker = computed(() => {
+  if (localItem.value && isMarker.value) {
+    const item = localItem.value as Marker;
+    return item.category === 'HJEM' || item.category === 'MØTESTED';
+  }
+  return false;
+});
 
 const eventCategoryOptions = Object.entries(EVENT_CATEGORIES).map(([value, label]) => ({
   value: value as Event['eventCategory'],
@@ -123,6 +136,8 @@ function isActiveLevel(level: string): boolean {
   }
   return false;
 }
+
+
 
 function toggleCrisisLevel(level: string) {
   console.log('toggleCrisisLevel called with level:', level); // Debug
@@ -240,6 +255,7 @@ function remove() {
           label="Kategori"
           v-model="(localItem as Marker).category"
           :options="markerCategoryOptions"
+          :disabled="isRestrictedMarker"
         />
       </div>
 
