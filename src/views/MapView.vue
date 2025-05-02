@@ -212,7 +212,7 @@ onMounted(async () => {
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 100vh; /* Admin area takes the full height of the viewport */
+  height: 100%; /* Admin area takes the full height of the viewport */
   padding-top: 1rem;
   border-top: 1px solid #ccc;
 }
