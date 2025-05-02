@@ -50,7 +50,7 @@ export function subscribeToEvents() {
 
 export async function getAllEvents() {
   try {
-    const response: AxiosResponse<EventDto[]> = await apiClient.get('/event/get-all')
+    const response: AxiosResponse<Event[]> = await apiClient.get('/event/get-all')
     events.value = response.data.map((eventDto) => ({
       id: eventDto.id,
       description: eventDto.description,

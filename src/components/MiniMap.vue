@@ -4,23 +4,9 @@ import { renderToString } from 'vue/server-renderer';
 import L from 'leaflet';
 import { LMap, LTileLayer, LMarker } from '@vue-leaflet/vue-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { iconComponents as mapIcons } from '../composables/useMapIcons.ts';
+import { iconComponents as mapIcons } from '../components/map/useMapIcons.ts';
 import type { MarkerDto } from '@/types/dto/MarkerDto.ts';
-
-
-type EventCategoryKey = keyof typeof mapIcons;
-
-interface Event {
-  eventId: number;
-  description: string;
-  eventType: EventCategoryKey;
-  latitude: number;
-  longitude: number;
-  radius: number;
-  crisisLevel: number;
-  startTime: number;
-  endTime: number;
-}
+import type { Event } from '@/types/Event.ts';
 
 // Props
 const props = defineProps<{
@@ -105,8 +91,8 @@ onMounted(async () => {
 
   // Setup event icons based on event types
   for (const event of props.events ?? []) {
-    if (!eventIcons.value[event.eventType]) {
-      eventIcons.value[event.eventType] = await createMapIcon('event', event.eventType);
+    if (!eventIcons.value[event.eventCategory]) {
+      eventIcons.value[event.eventCategory] = await createMapIcon('event', event.eventCategory);
     }
   }
 });
@@ -141,9 +127,9 @@ onMounted(async () => {
       <LMarker
         v-if="showEvents"
         v-for="event in props.events"
-        :key="'event-' + event.eventId"
+        :key="'event-' + event.id"
         :lat-lng="[event.latitude, event.longitude]"
-        :icon="eventIcons[event.eventType]"
+        :icon="eventIcons[event.eventCategory]"
         @click="showOverlay(event, 'event')"
       />
 
@@ -165,7 +151,7 @@ onMounted(async () => {
             <p><strong>Longitude:</strong> {{ (selectedItem as MarkerDto).longitude }}</p>
           </template>
           <template v-else-if="selectedType === 'event'">
-            <h2>{{ (selectedItem as Event).eventType }}</h2>
+            <h2>{{ (selectedItem as Event).eventCategory }}</h2>
             <p><strong>Description:</strong> {{ (selectedItem as Event).description }}</p>
             <p><strong>Crisis Level:</strong> {{ (selectedItem as Event).crisisLevel }}</p>
             <p><strong>Radius:</strong> {{ (selectedItem as Event).radius }} km</p>
