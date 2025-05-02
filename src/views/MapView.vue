@@ -1,43 +1,30 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue';
-import TheMap from '../components/TheMap.vue';
-import { getAllMarkers, getMarkerByHousehold } from '../api/apiMapMarker';
+import { ref, onMounted, computed, watch } from 'vue';
+import TheMap from '../components/map/TheMap.vue';
+import Sidebar from '../components/map/MapSidebar.vue';
+import AdminSidebar from '../components/map/MapSidebarAdmin.vue';
+import AdminHeader from '../components/map/MapAdminHeader.vue';
+import AdminItem from '../components/map/MapItemAdmin.vue';
+import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '../api/apiMapMarker';
 import type { MarkerCategory } from '../api/apiMapMarker';
 import { isAuthenticated } from '@/api/authentication';
 import { hasHousehold } from '@/api/apiHousehold';
-
-interface Marker {
-  id: number;
-  name: string;
-  description: string;
-  latitude: number;
-  longitude: number;
-  category: MarkerCategory;
-}
-
-interface Event {
-  eventId: number;
-  description: string;
-  eventType: 'OVERSVØMMELSE' | 'BRANN' | 'JORDSKJELV' | 'ATOMUHELL';
-  latitude: number;
-  longitude: number;
-  radius: number;
-  crisisLevel: number;
-  startTime: number;
-  endTime: number;
-}
+import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto';
+import type { Event, EventCategories } from '@/types/Event';
+import { EVENT_CATEGORIES } from '@/types/dto/EventDto';
+import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
 
 // Sample event fetching logic
 const fetchEvents = async (): Promise<Event[]> => {
   return new Promise(resolve => {
     setTimeout(() => {
       resolve([
-        { eventId: 101, eventType: 'ATOMUHELL', description: 'Nuclear spill event', latitude: 63.431, longitude: 10.391, radius: 2, crisisLevel: 3, startTime: Date.now(), endTime: Date.now() + 100000 },
-        { eventId: 102, eventType: 'OVERSVØMMELSE', description: 'Severe flooding in Trondheim', latitude: 63.433, longitude: 10.393, radius: 5, crisisLevel: 2, startTime: Date.now(), endTime: Date.now() + 200000 },
-        { eventId: 103, eventType: 'BRANN', description: 'Forest fire near Trondheim', latitude: 63.434, longitude: 10.388, radius: 3, crisisLevel: 4, startTime: Date.now(), endTime: Date.now() + 300000 },
-        { eventId: 104, eventType: 'JORDSKJELV', description: 'Minor earthquake detected', latitude: 63.436, longitude: 10.386, radius: 1, crisisLevel: 1, startTime: Date.now(), endTime: Date.now() + 400000 }
+        { id: 101, eventCategory: 'ATOMUHELL', description: 'Nuclear spill event', latitude: 63.431, longitude: 10.4, radius: 200, crisisLevel: 'HIGH', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 100000) },
+        { id: 102, eventCategory: 'OVERSVØMMELSE', description: 'Severe flooding in Trondheim', latitude: 63.433, longitude: 10.36, radius: 500, crisisLevel: 'MEDIUM', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 200000) },
+        { id: 103, eventCategory: 'BRANN', description: 'Forest fire near Trondheim', latitude: 63.434, longitude: 10.386, radius: 250, crisisLevel: 'CRITICAL', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 300000) },
+        { id: 104, eventCategory: 'JORDSKJELV', description: 'Minor earthquake detected', latitude: 63.436, longitude: 10.37, radius: 200, crisisLevel: 'LOW', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 400000) }
       ]);
-    }, 500);
+    }, 500); // Simulated API delay
   });
 };
 
@@ -45,236 +32,200 @@ const markers = ref<Marker[]>([]);
 const events = ref<Event[]>([]);  //TODO: Import events array from apiMapEvents instead, that array is automatically updated
 const loading = ref(false);
 const error = ref<string | null>(null);
+const selectedItem = ref<Marker | Event | null>(null);
 
-// Visibility controls for sidebar filters
+// Item selection from TheMap component
+const handleSelectedItemUpdate = (item: Marker | Event) => {
+  selectedItem.value = item; // Update selected item
+  console.log('Selected item updated in MapView:', selectedItem.value);
+};
+
+// =============================
+// SIDEBAR FILTERING
+// =============================
+
 const menuSelection = ref({
-  markers: true,  // Controls visibility of marker filters
-  events: true,   // Controls visibility of event filters
+  markers: true, // Show markers in the sidebar
+  events: true,  // Show events in the sidebar
 });
 
-// Filter categories and event types (now as strings)
-const markerCategoryFilters = ref<Record<string, boolean>>({
-  HJEM: true,
-  MØTESTED: true,
-  SYKEHUS: true,
-  TILFLUKTSROM: true,
-  BRANNSTASJON: true,
-  HJERTESTARTER: true,
-  DRIVSTOFF: true,
-  VANNSTASJON: true,
-  MAT: true,
-  INFORMASJON: true,
-  UTSTYRSENTRAL: true,
-  POLITISTASJON: true,
-});
+const markerCategoryFilters = ref<Record<MarkerCategory, boolean>>(
+  Object.keys(MARKER_CATEGORIES).reduce((acc, key) => {
+    acc[key as MarkerCategory] = true; // By default, show all marker categories
+    return acc;
+  }, {} as Record<MarkerCategory, boolean>)
+);
 
-const eventTypeFilters = ref({
-  OVERSVØMMELSE: true,
-  JORDSKJELV: true,
-  BRANN: true,
-  ATOMUHELL: true,
-});
+const eventCategoryFilters = ref<Record<EventCategories, boolean>>(
+  Object.keys(EVENT_CATEGORIES).reduce((acc, key) => {
+    // Default filter state: show these event types
+    acc[key as EventCategories] = ['BRANN', 'OVERSVØMMELSE', 'JORDSKJELV', 'ATOMUHELL'].includes(key);
+    return acc;
+  }, {} as Record<EventCategories, boolean>)
+);
 
-// Sidebar filter for markers
+// Filters markers based on selected categories (using markerCategoryFilters)
 const filteredMarkers = computed(() =>
   markers.value.filter(marker => markerCategoryFilters.value[marker.category])
 );
 
-// Sidebar filter for events
+// Filters events based on selected event types (using eventTypeFilters)
 const filteredEvents = computed(() =>
-  events.value.filter(event => eventTypeFilters.value[event.eventType])
+  events.value.filter(event => eventCategoryFilters.value[event.eventCategory])
 );
 
-const formatLabel = (label: string) => {
-  return label
-    .toLowerCase()
-    .replace(/_/g, ' ')
-    .replace(/^\w/, char => char.toUpperCase())
-    .replace(/\s\w/g, match => match.toUpperCase());
-};
+// =============================
+// ADMIN
+// =============================
+
+const isAdmin = true; // REPLACE WITH ACTUAL AUTHENTICATION CHECK
+const createMarker = ref(false); // Flag to show marker creation modal
+const createEvent = ref(false); // Flag to show event creation modal
+
+// Event handlers for editing
+function handleEditMarker(marker: Marker) {
+  selectedItem.value = marker;
+}
+function handleEditEvent(event: Event) {
+  selectedItem.value = event;
+}
+
+// Event handlers for adding new items
+function handleAddMarker() {
+  console.log("Add MARKER button clicked");
+  selectedItem.value = null;
+  createEvent.value = false;
+  createMarker.value = true; // Show marker creation
+}
+
+function handleAddEvent() {
+  console.log("Add EVENT button clicked");
+  selectedItem.value = null;
+  createMarker.value = false;
+  createEvent.value = true; // Show event creation
+}
 
 onMounted(async () => {
   try {
-    loading.value = true;
+    loading.value = true; // Set loading state to true while data is being fetched
 
-    // Fetch markers and events in parallel (both are arrays)
     const [fetchedMarkers, fetchedEvents] = await Promise.all([
       getAllMarkers(),
       fetchEvents(),
     ]);
 
-    // Household marker is separate
     let fetchedHousehold: Marker | null = null;
+    let fetchedMeetingPoint: Marker | null = null;
 
-    if (await hasHousehold()) {
-      fetchedHousehold = await getMarkerByHousehold();
+    // If the user is authenticated, fetch household-specific and meeting point markers
+    if (isAuthenticated.value) {
+      fetchedHousehold = await getMarkerByHousehold(); // Fetch user's household marker
+      fetchedMeetingPoint = await getMeetingPointMarkerByHousehold(); // Fetch meeting point marker
     }
 
+    // Combine general markers, household and meeting point markers into one list
     markers.value = [
       ...fetchedMarkers,
       ...(fetchedHousehold ? [fetchedHousehold] : []),
+      ...(fetchedMeetingPoint ? [fetchedMeetingPoint] : []),
     ];
-    events.value = fetchedEvents;
 
+    // Assign fetched events to the events list
+    events.value = fetchedEvents;
   } catch (err: any) {
-    error.value = err.message;
+    error.value = err.message; // Store any errors that occur during data fetch
   } finally {
-    loading.value = false;
+    loading.value = false; // Set loading state to false after fetch is complete
   }
 });
-
 </script>
 
 <template>
-  <div class="container">
-    <aside class="sidebar">
-      <!-- Buttons for toggling visibility of filter sections -->
-      <div class="sidebar-nav">
-        <button @click="menuSelection.markers = !menuSelection.markers" :class="{ active: menuSelection.markers }" class="sidebar-btn">Nøkkelsteder</button>
-        <button @click="menuSelection.events = !menuSelection.events" :class="{ active: menuSelection.events }" class="sidebar-btn">Faretilstander</button>
-      </div>
+  <div class="upper-page">
+    <Sidebar
+      :menuSelection="menuSelection"
+      :markerCategoryFilters="markerCategoryFilters"
+      :eventTypeFilters="eventCategoryFilters"
+      @toggle-section="(section: keyof typeof menuSelection) => menuSelection[section] = !menuSelection[section]"
+    />
 
-      <div class="sidebar-toggle">
-        <!-- Nøkkelsteder section -->
-        <h2 v-if="menuSelection.markers">Nøkkelsteder</h2>
-        <div v-for="(enabled, category) in markerCategoryFilters" :key="category" class="filter-item" v-if="menuSelection.markers">
-          <label class="toggle-label">
-            <input type="checkbox" v-model="markerCategoryFilters[category]" class="toggle-input" />
-            <span class="toggle-slider"></span>
-            {{ formatLabel(category) }}
-          </label>
-        </div>
-
-        <!-- Faretilstander section -->
-        <h2 v-if="menuSelection.events">Faretilstander</h2>
-        <div v-for="(enabled, type) in eventTypeFilters" :key="type" class="filter-item" v-if="menuSelection.events">
-          <label class="toggle-label">
-            <input type="checkbox" v-model="eventTypeFilters[type]" class="toggle-input" />
-            <span class="toggle-slider"></span>
-            {{ formatLabel(type) }}
-          </label>
-        </div>
-      </div>
-    </aside>
-
+    <main class="map-area">
       <div v-if="loading" class="loading">Loading map...</div>
       <div v-else-if="error" class="error">
         <p>{{ error }}</p>
-        <!-- The map is still rendered even if there's an error -->
       </div>
-      <TheMap v-else :markers="filteredMarkers" :events="filteredEvents"  />
+      <TheMap
+        v-else
+        :markers="filteredMarkers"
+        :events="filteredEvents"
+        :is-admin="isAdmin"
+        @update:selectedItem="handleSelectedItemUpdate"
+        />
+    </main>
+  </div>
+  <!-- ADMIN AREA -->
+  <div v-if="isAdmin" class="admin-area">
+    <AdminHeader
+      @create-marker="handleAddMarker"
+      @create-event="handleAddEvent"
+    />
+    <div class="admin-page">
+      <AdminSidebar
+        :markers="markers"
+        :events="events"
+        :selectedItem="selectedItem"
+        @edit-marker="handleEditMarker"
+        @edit-event="handleEditEvent"
+      />
+      <AdminItem
+        :selectedItem="selectedItem"
+        :createMarker="createMarker"
+        :createEvent="createEvent"
+      />
+    </div>
   </div>
 </template>
 
-
 <style scoped>
-.container {
+.upper-page {
   display: grid;
-  grid-template-columns: auto 1fr; /* Sidebar auto width, Map fills remaining space */
-  height: 80vh;;
-  justify-content: start;
-  align-items: start;
-  padding-right: 1rem;
+  grid-template-columns: auto 1fr;
+  height: 70vh;
+  justify-content: center;
+  align-items: center;
   padding-top: 1rem;
 }
 
-.sidebar {
-  width: auto;
-  min-width: 200px;
+.map-area {
+  width: 100%;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  border-right: #ccc;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
-  flex-shrink: 0;
-  max-width: 100%;
-  overflow-y: auto;
-  max-height: 80vh;
-}
-
-.sidebar-nav {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #ccc;
-}
-
-.sidebar-btn {
-  width: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  text-align: center;
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-}
-
-.sidebar-toggle {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  width: 100%;
-}
-
-.sidebar-btn.active {
-  background-color: #4caf50; /* Green background when active */
-  color: white;
-}
-
-.sidebar-btn.inactive {
-  background-color: #ccc; /* Gray background when inactive */
-  color: #666;
-}
-
-h2 {
-  font-size: 1.5rem;
-}
-
-.filter-item {
-  margin-bottom: 0.5rem;
-}
-
-.toggle-label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.toggle-input {
-  display: none;
-}
-
-.toggle-slider {
+  padding-left: 1rem;
+  padding-right: 10rem;
+  border-radius: 10px;
+  overflow: hidden;
   position: relative;
-  width: 40px;
-  height: 20px;
-  background: #ccc;
-  border-radius: 20px;
-  transition: background 0.3s;
 }
 
-.toggle-slider::before {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  background: #fff;
-  border-radius: 50%;
-  transition: transform 0.3s;
+.admin-area {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%; /* Admin area takes the full height of the viewport */
+  padding-top: 1rem;
+  border-top: 1px solid #ccc;
 }
 
-.toggle-input:checked + .toggle-slider {
-  background: #4caf50;
+.admin-page {
+  display: flex;
+  width: 100%;
+  height: 100%; /* Admin item takes the full height of the viewport */
+  padding-top: 1rem;
+  gap: 1rem;
 }
 
-.toggle-input:checked + .toggle-slider::before {
-  transform: translateX(20px);
+.loading,
+.error {
+  font-size: 1.2rem;
+  padding: 1rem;
 }
 </style>
