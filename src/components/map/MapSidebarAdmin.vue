@@ -2,7 +2,7 @@
 import { defineProps, defineEmits } from 'vue';
 import { iconComponents as mapIcons } from './useMapIcons.ts';
 import { Pencil } from 'lucide-vue-next';
-import type { EventDTO as Event } from '@/types/dto/EventDTO2.ts';
+import type { Event } from '@/types/Event.ts';
 import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto.ts';
 
 // Define props
@@ -49,13 +49,13 @@ const formatLabel = (label: string) => {
       <!-- LIST OF EVENTS -->
       <h2>Faretilstander</h2>
       <div v-if="props.events.length === 0" class="no-items">Ingen faretilstander tilgjengelig</div>
-      <div v-for="event in props.events" :key="'event-' + event.eventId" class="list">
+      <div v-for="event in props.events" :key="'event-' + event.id" class="list">
         <div class="list-entry">
           <div class="left-group">
             <button class="admin-btn" @click="emit('edit-event', event)">
               <Pencil :size="20" />
             </button>
-            <span>{{ event.description || formatLabel(event.eventType) }}</span>
+            <span>{{ event.description || formatLabel(event.eventCategory) }}</span>
           </div>
         </div>
       </div>

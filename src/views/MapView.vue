@@ -10,8 +10,8 @@ import type { MarkerCategory } from '../api/apiMapMarker';
 import { isAuthenticated } from '@/api/authentication';
 import { hasHousehold } from '@/api/apiHousehold';
 import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto';
-import type { EventDTO as Event, EventTypes } from '@/types/dto/EventDTO2';
-import { EVENT_TYPES } from '@/types/dto/EventDTO2';
+import type { Event, EventCategories } from '@/types/Event';
+import { EVENT_CATEGORIES } from '@/types/dto/EventDto';
 import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
 
 // Sample event fetching logic
@@ -19,10 +19,10 @@ const fetchEvents = async (): Promise<Event[]> => {
   return new Promise(resolve => {
     setTimeout(() => {
       resolve([
-        { eventId: 101, eventType: 'ATOMUHELL', description: 'Nuclear spill event', latitude: 63.431, longitude: 10.4, radius: 200, crisisLevel: 'HIGH', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 100000) },
-        { eventId: 102, eventType: 'OVERSVØMMELSE', description: 'Severe flooding in Trondheim', latitude: 63.433, longitude: 10.36, radius: 500, crisisLevel: 'MEDIUM', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 200000) },
-        { eventId: 103, eventType: 'BRANN', description: 'Forest fire near Trondheim', latitude: 63.434, longitude: 10.386, radius: 250, crisisLevel: 'CRITICAL', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 300000) },
-        { eventId: 104, eventType: 'JORDSKJELV', description: 'Minor earthquake detected', latitude: 63.436, longitude: 10.37, radius: 200, crisisLevel: 'LOW', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 400000) }
+        { id: 101, eventCategory: 'ATOMUHELL', description: 'Nuclear spill event', latitude: 63.431, longitude: 10.4, radius: 200, crisisLevel: 'HIGH', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 100000) },
+        { id: 102, eventCategory: 'OVERSVØMMELSE', description: 'Severe flooding in Trondheim', latitude: 63.433, longitude: 10.36, radius: 500, crisisLevel: 'MEDIUM', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 200000) },
+        { id: 103, eventCategory: 'BRANN', description: 'Forest fire near Trondheim', latitude: 63.434, longitude: 10.386, radius: 250, crisisLevel: 'CRITICAL', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 300000) },
+        { id: 104, eventCategory: 'JORDSKJELV', description: 'Minor earthquake detected', latitude: 63.436, longitude: 10.37, radius: 200, crisisLevel: 'LOW', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 400000) }
       ]);
     }, 500); // Simulated API delay
   });
@@ -56,12 +56,12 @@ const markerCategoryFilters = ref<Record<MarkerCategory, boolean>>(
   }, {} as Record<MarkerCategory, boolean>)
 );
 
-const eventTypeFilters = ref<Record<EventTypes, boolean>>(
-  Object.keys(EVENT_TYPES).reduce((acc, key) => {
+const eventCategoryFilters = ref<Record<EventCategories, boolean>>(
+  Object.keys(EVENT_CATEGORIES).reduce((acc, key) => {
     // Default filter state: show these event types
-    acc[key as EventTypes] = ['BRANN', 'OVERSVØMMELSE', 'JORDSKJELV', 'ATOMUHELL'].includes(key);
+    acc[key as EventCategories] = ['BRANN', 'OVERSVØMMELSE', 'JORDSKJELV', 'ATOMUHELL'].includes(key);
     return acc;
-  }, {} as Record<EventTypes, boolean>)
+  }, {} as Record<EventCategories, boolean>)
 );
 
 // Filters markers based on selected categories (using markerCategoryFilters)
@@ -71,7 +71,7 @@ const filteredMarkers = computed(() =>
 
 // Filters events based on selected event types (using eventTypeFilters)
 const filteredEvents = computed(() =>
-  events.value.filter(event => eventTypeFilters.value[event.eventType])
+  events.value.filter(event => eventCategoryFilters.value[event.eventCategory])
 );
 
 // =============================
@@ -145,7 +145,7 @@ onMounted(async () => {
     <Sidebar
       :menuSelection="menuSelection"
       :markerCategoryFilters="markerCategoryFilters"
-      :eventTypeFilters="eventTypeFilters"
+      :eventTypeFilters="eventCategoryFilters"
       @toggle-section="(section: keyof typeof menuSelection) => menuSelection[section] = !menuSelection[section]"
     />
 

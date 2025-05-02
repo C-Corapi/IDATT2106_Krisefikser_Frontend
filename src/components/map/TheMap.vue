@@ -7,7 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import { iconComponents as mapIcons } from './useMapIcons.ts';
 import MapItemDetail from './MapItemDetail.vue';
 import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto';
-import type { EventDTO as Event } from '@/types/dto/EventDTO2.ts';
+import type { Event } from '@/types/Event.ts';
 import { CRISIS_LEVELS } from './useMapIcons.ts';
 
 // Props
@@ -168,8 +168,8 @@ onMounted(async () => {
 
   // Setup event icons based on event types
   for (const event of props.events) {
-    if (!eventIcons.value[event.eventType]) {
-      eventIcons.value[event.eventType] = await createMapIcon('event', event.eventType);
+    if (!eventIcons.value[event.eventCategory]) {
+      eventIcons.value[event.eventCategory] = await createMapIcon('event', event.eventCategory);
     }
   }
 });
@@ -204,9 +204,9 @@ onMounted(async () => {
       <!-- EVENTS (krisetilstander, e.g. brann) -->
       <LMarker
         v-for="event in props.events"
-        :key="'event-' + event.eventId"
+        :key="'event-' + event.id"
         :lat-lng="[event.latitude, event.longitude]"
-        :icon="eventIcons[event.eventType]"
+        :icon="eventIcons[event.eventCategory]"
         @click="() => {
           showOverlay(event, 'event');
           handleItemSelect(event);
@@ -216,7 +216,7 @@ onMounted(async () => {
       <!-- EVENT RADIUS CIRCLES -->
       <l-circle
         v-for="event in props.events"
-        :key="'circle-' + event.eventId"
+        :key="'circle-' + event.description"
         :lat-lng="[event.latitude, event.longitude]"
         :radius="event.radius"
         :color="CRISIS_LEVELS[event.crisisLevel]"

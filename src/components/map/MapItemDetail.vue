@@ -3,7 +3,7 @@ import { defineProps, defineEmits } from 'vue';
 import type { MarkerDto as Marker } from '@/types/dto/MarkerDto';
 import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
 import type { MarkerCategory } from '@/types/dto/MarkerDto';
-import type { EventDTO as Event } from '@/types/dto/EventDTO2';
+import type { Event } from '@/types/Event';
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
 import { X } from 'lucide-vue-next';
 import VueDatePicker from '@vuepic/vue-datepicker';
@@ -30,7 +30,7 @@ function isMarker(item: Marker | Event | null): item is Marker {
 
 // Type guard to check if selectedItem is an Event
 function isEvent(item: Marker | Event | null): item is Event {
-  return (item as Event).eventType !== undefined;
+  return (item as Event).crisisLevel !== undefined;
 }
 
 // Function to check if an item is active (used for crisis levels in events)
@@ -100,7 +100,7 @@ function formatDateTime(value: string | number | Date): string {
       <template v-else-if="isEvent(selectedItem)">
 
         <!-- EVENT TITLE -->
-        <h2 class="content-title">{{ selectedItem.eventType }}</h2>
+        <h2 class="content-title">{{ selectedItem.eventCategory }}</h2>
 
         <div class="content-details">
 
