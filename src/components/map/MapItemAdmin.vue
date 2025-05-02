@@ -381,6 +381,8 @@ function remove() {
 
 <style scoped>
 .container {
+  display: flex;
+  flex-direction: column;
   padding: 1rem;
   background: var(--color-heading);
   color: white;
