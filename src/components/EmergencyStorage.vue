@@ -11,6 +11,7 @@ type Mode = 'view' | 'create'
 
 const categoryMap = ref<Map<string, ItemThumbnail[]>>(new Map())
 const selectedItem = ref<ItemThumbnail | NewItem | null>(null)
+const selectedCategory = ref<string | null>(null);
 const isOwner = ref(false) // Replace with actual admin check
 const modalMode = ref<Mode>('view')
 
@@ -23,8 +24,9 @@ const closeModal = () => {
   selectedItem.value = null
 }
 
-const openNewItemModal = () => {
+const openNewItemModal = (category: string) => {
   modalMode.value = 'create'
+  selectedCategory.value = category;
   selectedItem.value = {
     name: '',
     amount: 0,
@@ -105,12 +107,12 @@ onMounted(async () => {
   <div class="container">
     <StorageList v-for="[category, items] of categoryMap"
       :key="category"
-      
+
       :items="items"
       :is-admin="isOwner"
       :category="category"
       @open-modal="openModal"
-      @open-new-item-modal="openNewItemModal"
+      @open-new-item-modal="openNewItemModal(category)"
     />
     <div class="column">
       <h1 class="section-title">Sjekkliste</h1>
@@ -130,6 +132,7 @@ onMounted(async () => {
     <StorageItemModal
       :item="selectedItem"
       :mode="modalMode"
+      :selectedCategory="selectedCategory"
       @close="closeModal"
       @delete-item="handleDeleteItem"
       @update-item="handleUpdateItem"

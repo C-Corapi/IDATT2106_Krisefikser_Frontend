@@ -1,18 +1,26 @@
 <script setup lang="ts">
   import { computed, ref, watch } from 'vue'
-  import { CircleX, Trash2, Pencil, Save } from 'lucide-vue-next';
   import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';
   import type { Item } from '@/types/Item.ts'
   import type { NewItem } from '@/types/dto/NewItem.ts'
   import type { ItemType } from '@/types/ItemType.ts'
-  import { addItem, deleteItem, getAllItemsOfType, getAllItemTypes, updateItem } from '@/api/storage.ts'
+  import {
+    addItem,
+    deleteItem,
+    getAllItemsOfType,
+    getAllItemTypes,
+    getAllUnits,
+    updateItem
+  } from '@/api/storage.ts'
 
   const items = ref<Item[]>([])
   const itemTypes = ref<ItemType[]>([])
+  const units = ref<string[]>([]);
 
   const props = defineProps<({
     mode: 'view' | 'create',
     item: ItemThumbnail | NewItem | null,
+    selectedCategory: string | null
   })>();
 
   const loadModalData = async () => {
@@ -24,7 +32,13 @@
     }
     if (props.mode === 'create') {
       itemTypes.value = await getAllItemTypes();
-      console.log(itemTypes);
+      if (props.selectedCategory) {
+        itemTypes.value = itemTypes.value.filter(
+          (type) => type.category === props.selectedCategory
+        );
+      }
+      units.value = await getAllUnits();
+      customLabel.value = '';
     }
   };
 
@@ -41,6 +55,9 @@
   const emit = defineEmits(['close', 'delete-item', 'update-item']);
 
   const localLabel = ref('');
+  const customLabel = ref('');
+  const selectedUnit = ref<string>('');
+  const isCustomSelected = computed(() => localLabel.value === 'Custom');
 
   const cancelEditBatch = () => {
     editingBatchId.value = null;
@@ -74,6 +91,11 @@
     }
     if (props.mode === 'create') {
       newItem.value.name = localLabel.value;
+      if (isCustomSelected.value) {
+        newItem.value.category = props.selectedCategory ?? '';
+        newItem.value.unit = selectedUnit.value;
+        newItem.value.name = customLabel.value;
+      }
     }
     await addItem(newItem.value);
     if (props.mode === 'view') {
@@ -82,6 +104,7 @@
       emit('close');
     }
     validationMessage.value = '';
+    customLabel.value = '';
 
     emit('update-item');
     newItem.value = { expirationDate: '', amount: 0, name: props.item.name };
@@ -120,9 +143,7 @@
     <div v-if="props.item" class="modal-overlay">
       <div class="modal-content">
         <div class="modal-header">
-          <button class="button" @click="emit('close')">
-            <CircleX :size="40" />
-          </button>
+          <button class="small-button" @click="emit('close')">Lukk</button>
         </div>
 
         <h2 class="modal-title">
@@ -139,7 +160,19 @@
             >
               {{ item.name }}
             </option>
+            <option value="Custom">Custom</option>
           </select>
+
+          <!-- Show custom category input if 'Custom' is selected -->
+          <div v-if="isCustomSelected" class="input-wrapper">
+            <label>Custom Category Name</label>
+            <input
+              v-model="customLabel"
+              type="text"
+              class="input"
+              placeholder="category name"
+            />
+          </div>
 
           <div class="new-batch-form">
             <div class="batch-display">
@@ -151,7 +184,17 @@
                   min="0"
                   class="input"
                 />
-                <span>{{ currentType?.unit ?? '' }}</span>
+                <!-- If custom, show unit dropdown; otherwise show fixed unit -->
+                <template v-if="isCustomSelected">
+                  <select v-model="selectedUnit" class="input">
+                    <option v-for="unit in units" :key="unit" :value="unit">
+                      {{ unit }}
+                    </option>
+                  </select>
+                </template>
+                <template v-else>
+                  <span>{{ currentType?.unit ?? '' }}</span>
+                </template>
               </div>
 
               <div class="input-wrapper">
@@ -163,9 +206,7 @@
                 />
               </div>
 
-              <button class="button" @click="handleAddItem">
-                <Save :size="40" />
-              </button>
+              <button class="small-button" @click="handleAddItem">Lagre</button>
             </div>
           </div>
         </div>
@@ -196,24 +237,15 @@
 
             <div>
               <template v-if="editingBatchId === batch.id">
-                <button class="button" @click="saveEditedBatch" title="Lagre">
-                  <Save :size="24" />
-                </button>
-                <button class="button" @click="cancelEditBatch" title="Avbryt">
-                  <CircleX :size="24" />
-                </button>
+                <button class="small-button" @click="saveEditedBatch">Lagre</button>
+                <button class="small-button" @click="cancelEditBatch">Avbryt</button>
               </template>
 
               <template v-else>
-                <button class="button" @click="editItem(batch)">
-                  <Pencil :size="40" />
-                </button>
+                <button class="small-button" @click="editItem(batch)">Rediger</button>
               </template>
             </div>
-
-            <button class="button" @click="handleDeleteItem(batch.id)">
-              <Trash2 :size="40" />
-            </button>
+            <button class="small-button" @click="handleDeleteItem(batch.id)">Slett</button>
           </div>
 
           <div class="new-batch-form">
@@ -226,7 +258,7 @@
                   min="0"
                   class="input"
                 />
-                <span>{{ props.item.name }}</span>
+                <span>{{ props.item.unit }}</span>
               </div>
 
               <div class="input-wrapper">
@@ -238,9 +270,7 @@
                 />
               </div>
 
-              <button class="button" @click="handleAddItem">
-                <Save :size="40" />
-              </button>
+              <button class="small-button" @click="handleAddItem">Lagre</button>
             </div>
 
             <p v-if="hasTriedToAdd && validationMessage" class="validation-message">
@@ -248,9 +278,7 @@
             </p>
           </div>
 
-          <button class="button" @click="emit('delete-item')">
-            <Trash2 :size="40" />
-          </button>
+          <button class="small-button" @click="emit('delete-item')">Slett hele</button>
         </div>
       </div>
     </div>
@@ -312,17 +340,10 @@
     color: var(--color-text);
   }
 
-  .button {
-    cursor: pointer;
-    transition: filter 0.2s;
-    color: var(--color-blue);
-    background: transparent;
-    border: none;
-    width: 5rem;
-  }
-
-  .button:hover {
-    color: var(--color-border-hover);
+  button.small-button {
+    width: 100px;
+    height: 40px;
+    font-size: 16px;
   }
 
   .validation-message {
