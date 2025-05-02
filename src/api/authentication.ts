@@ -12,6 +12,7 @@ import {
   unsubscribeFromLocations
 } from '@/api/apiHouseholdLocations.ts'
 import { createWsClient } from '@/api/ws/wsClient.ts'
+import { getCurrentUser } from '@/api/user.ts'
 
 const token = ref(sessionStorage.getItem('jwt') ?? null)
 
@@ -28,7 +29,7 @@ export async function login(username: string, password: string) {
       password: password,
     })
     setToken(response.data.accessToken ?? null)
-    addWsSubscriptions()
+    initUser()
 
   } catch (error) {
     if (isAxiosError(error)) {
@@ -42,8 +43,10 @@ export async function logout() {
   try {
 /*     const response: AxiosResponse<AuthResponse> = await authClient.post('/logout')
  */
+    removeWsSubscriptions();
     removeToken();
-    removeWsSubscriptions()
+    removeEmail();
+    removeHouseholdId();
     console.log('Logout successful')
     /* return response */
   } catch (error) {
@@ -123,6 +126,33 @@ const removeToken = () => {
   sessionStorage.removeItem('jwt')
 }
 
+const setEmail = (email: string) => {
+  if (email) {
+    console.log('Email updated successfully: ', email);
+    sessionStorage.setItem('email', email);
+  }
+}
+
+const removeEmail = () => {
+  sessionStorage.removeItem('email')
+}
+
+export const getEmail = () => {
+  return sessionStorage.getItem('email')
+}
+
+export const setHouseholdId = (householdId: number) => {
+  sessionStorage.setItem("householdId", householdId.toString());
+}
+
+export const removeHouseholdId = () => {
+  sessionStorage.removeItem('householdId')
+}
+
+export const getHouseholdId = () => {
+  return sessionStorage.getItem('householdId')
+}
+
 function addWsSubscriptions() {
   const token = sessionStorage.getItem('jwt')
   if (token) {
@@ -136,8 +166,16 @@ function removeWsSubscriptions() {
   unsubscribeFromLocations()
 }
 
+function initUser() {
+  getCurrentUser().then((user) => {
+    setEmail(user.email)
+    setHouseholdId(user.householdId)
+    addWsSubscriptions()
+  })
+}
+
 createWsClient().then(() => {
   if (isAuthenticated.value) {
-    addWsSubscriptions()
+    initUser()
   }
 })
