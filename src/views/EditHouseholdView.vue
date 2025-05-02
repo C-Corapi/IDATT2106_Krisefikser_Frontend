@@ -2,9 +2,7 @@
   import { onMounted, ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/FormInput.vue';
-  import AddMember from '@/components/AddMembers.vue';
   import type { MemberDto } from '@/types/dto/MemberDto';
-  import UsersList from '@/components/UsersList.vue';
   import type { UserDTO } from '@/types/dto/UserDTO';
   import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers, removeHouseholdUser } from '@/api/apiHousehold';
   import { getLocationByCoordinates } from '@/api/apiLocation';
@@ -129,14 +127,6 @@ watch(address, async (newValue) => {
 };
 
 
-const handleSaveMembers = (event: MemberDto[]) => {
-  members.value = event;
-  console.log('Members:', members.value);
-
-};
-
-
-
 
 onMounted(() => {
   // Fetch initial data if needed
@@ -223,7 +213,7 @@ onMounted(() => {
           </div>
           </div>
         </form>
-        <AddMember :members="members"/>
+        <AllUsersList title="Medlemmer" :members="members" :is-members="true" :isEditable="true"/>
 
         <AllUsersList title="Brukere" :users="users" :ownerId="ownerId" :isEditable="true"/>
       </div>

@@ -161,9 +161,10 @@ body {
 /******* LIST STYLES *******/
 
 .container {
+  display: flex;
   width: 100%;
   align-items: center;
-  justify-items: center;
+  justify-content: center;
 }
 
 .list-container {
@@ -207,9 +208,11 @@ body {
 }
 
 .entry-list {
+
   list-style-type: none;
   padding: 0;
   color: var(--color-heading, #333);
+  width: 100%;
 }
 
 .entry {

@@ -117,6 +117,16 @@ export async function addMember(memberDto: MemberDto): Promise<MemberDto> {
   }
 }
 
+export async function updateMember(memberDto: MemberDto): Promise<MemberDto> {
+  try {
+    const response: AxiosResponse<MemberDto> = await apiClient.patch(`${BASE_URL}/member`, memberDto);
+    return response.data;
+  } catch (error) {
+    console.error('Error adding member to household:', error);
+    throw new Error('Error adding member to household');
+  }
+}
+
 export async function removeHouseholdMember(memberId: number): Promise<string> {
   try {
     const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/member/${memberId}`);
@@ -172,4 +182,15 @@ export async function isHouseholdOwner(): Promise<boolean> {
     throw new Error('Error checking if user is household owner');
   }
 
+}
+
+export async function setHouseholdOwner(userId: number): Promise<string> {
+  try {
+    console.log('Setting household owner with user ID:', userId);
+    const response: AxiosResponse<string> = await apiClient.patch(`${BASE_URL}/change-owner/${userId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error setting household owner:', error);
+    throw new Error('Error setting household owner');
+  }
 }
