@@ -150,7 +150,7 @@ onMounted(async () => {
       @toggle-section="(section: keyof typeof menuSelection) => menuSelection[section] = !menuSelection[section]"
     />
 
-    <main class="map-area">
+    <div class="map-area">
       <div v-if="loading" class="loading">Loading map...</div>
       <div v-else-if="error" class="error">
         <p>{{ error }}</p>
@@ -162,7 +162,7 @@ onMounted(async () => {
         :is-admin="isAdmin"
         @update:selectedItem="handleSelectedItemUpdate"
         />
-    </main>
+    </div>
   </div>
   <!-- ADMIN AREA -->
   <div v-if="isAdmin" class="admin-area">

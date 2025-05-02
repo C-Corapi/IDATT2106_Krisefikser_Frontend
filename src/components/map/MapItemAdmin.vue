@@ -6,12 +6,13 @@ import type { MarkerDto as Marker } from '@/types/dto/MarkerDto';
 import type { MarkerCategory } from '@/types/dto/MarkerDto';
 import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
 import { createBlankMarker } from '@/types/dto/MarkerDto';
+import { createMarker } from '@/api/apiMapMarker';
+
 
 import type { Event } from '@/types/Event';
 import { createBlankEvent } from '@/types/Event';
 import { EVENT_CATEGORIES } from '@/types/dto/EventDto';
 import { createEvent, updateEvent, deleteEvent } from '@/api/apiMapEvent';
-
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
 import InputText from '@/components/common/InputText.vue';
 import InputSelector from '@/components/common/InputSelect.vue';
@@ -153,7 +154,14 @@ function save() {
       updateEvent(event);
     }
   } else if (isMarker.value) {
-    console.log('Saving marker:', localItem.value); // Debug
+    if (createMode.value) {
+      createMarker(localItem.value as Marker);
+
+      console.log('Creating new marker:', localItem.value); // Debug
+    } else {
+      console.log('Updating existing marker:', localItem.value); // Debug
+
+    }
   }
 
   editMode.value = false;
