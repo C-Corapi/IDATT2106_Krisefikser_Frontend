@@ -43,8 +43,8 @@ export async function joinHousehold(inviteCode: string): Promise<string> {
 export async function updateHousehold(householdDto: HouseholdDto): Promise<string> {
   try {
     console.log('Updating household with ID:', householdDto.id, 'and DTO:', householdDto);
-    const response: AxiosResponse<string> = await apiClient.put(
-      `${BASE_URL}/update/${householdDto.id}`,
+    const response: AxiosResponse<string> = await apiClient.patch(
+      `${BASE_URL}/update`,
       householdDto,
     );
     console.log('Response from updateHousehold:', response.data);
