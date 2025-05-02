@@ -13,6 +13,7 @@ import {
 } from '@/api/apiHouseholdLocations.ts'
 import { createWsClient } from '@/api/ws/wsClient.ts'
 import { getCurrentUser } from '@/api/user.ts'
+import { setUserDecisionForLocationSharing } from '@/api/geolocation.ts'
 
 const token = ref(sessionStorage.getItem('jwt') ?? null)
 
@@ -29,6 +30,7 @@ export async function login(username: string, password: string) {
       password: password,
     })
     setToken(response.data.accessToken ?? null)
+    setUserDecisionForLocationSharing()
     initUser()
 
   } catch (error) {
@@ -64,6 +66,8 @@ export async function register(request: RegisterRequest) {
     const newToken = response.data.accessToken ?? null
 
     setToken(newToken)
+    setUserDecisionForLocationSharing()
+    initUser()
   } catch (error) {
     if (isAxiosError(error)) {
       errorHandler(error)
@@ -176,6 +180,7 @@ function initUser() {
 
 createWsClient().then(() => {
   if (isAuthenticated.value) {
+    setUserDecisionForLocationSharing()
     initUser()
   }
 })
