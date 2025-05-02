@@ -9,6 +9,7 @@ import { createBlankMarker } from '@/types/dto/MarkerDto';
 
 import type { Event } from '@/types/Event';
 import { createBlankEvent } from '@/types/Event';
+import { EVENT_CATEGORIES } from '@/types/dto/EventDto';
 
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
 import InputText from '@/components/common/InputText.vue';
@@ -45,6 +46,11 @@ const isEvent = computed(() => isEventType(localItem.value));
 
 const markerCategoryOptions = Object.entries(MARKER_CATEGORIES).map(([value, label]) => ({
   value: value as MarkerCategory,
+  label,
+}));
+
+const eventCategoryOptions = Object.entries(EVENT_CATEGORIES).map(([value, label]) => ({
+  value: value as Event['eventCategory'],
   label,
 }));
 
@@ -246,15 +252,16 @@ function remove() {
       </div>
     </div>
 
-    <!-- Event -->
+    <!-- EVENT -->
+    <!-- EVENT CATEGORY-->
     <div v-if="isEvent" class="content-details">
       <div class="group">
         <div class="group-title">Tittel</div>
-        <InputText
+        <InputSelector
           id="event-title"
           label="Tittel"
           v-model="(localItem as Event).eventCategory"
-          multiline
+          :options="eventCategoryOptions"
         />
       </div>
 

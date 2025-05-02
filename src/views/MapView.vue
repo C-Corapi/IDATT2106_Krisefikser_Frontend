@@ -6,7 +6,9 @@ import AdminSidebar from '../components/map/MapSidebarAdmin.vue';
 import AdminHeader from '../components/map/MapAdminHeader.vue';
 import AdminItem from '../components/map/MapItemAdmin.vue';
 import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '../api/apiMapMarker';
+import { events } from '../api/apiMapEvent'; // LIST OF EVENTS
 import type { MarkerCategory } from '../api/apiMapMarker';
+import '../api/apiMapEvent';
 import { isAuthenticated } from '@/api/authentication';
 import { hasHousehold } from '@/api/apiHousehold';
 import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto';
@@ -14,7 +16,7 @@ import type { Event, EventCategories } from '@/types/Event';
 import { EVENT_CATEGORIES } from '@/types/dto/EventDto';
 import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
 
-// Sample event fetching logic
+/* Sample event fetching logic
 const fetchEvents = async (): Promise<Event[]> => {
   return new Promise(resolve => {
     setTimeout(() => {
@@ -27,9 +29,9 @@ const fetchEvents = async (): Promise<Event[]> => {
     }, 500); // Simulated API delay
   });
 };
+*/
 
 const markers = ref<Marker[]>([]);
-const events = ref<Event[]>([]);  //TODO: Import events array from apiMapEvents instead, that array is automatically updated
 const loading = ref(false);
 const error = ref<string | null>(null);
 const selectedItem = ref<Marker | Event | null>(null);
@@ -58,8 +60,8 @@ const markerCategoryFilters = ref<Record<MarkerCategory, boolean>>(
 
 const eventCategoryFilters = ref<Record<EventCategories, boolean>>(
   Object.keys(EVENT_CATEGORIES).reduce((acc, key) => {
-    // Default filter state: show these event types
-    acc[key as EventCategories] = ['BRANN', 'OVERSVØMMELSE', 'JORDSKJELV', 'ATOMUHELL'].includes(key);
+    // Default filter state: show all event types
+    acc[key as EventCategories] = true;
     return acc;
   }, {} as Record<EventCategories, boolean>)
 );
@@ -105,13 +107,13 @@ function handleAddEvent() {
   createEvent.value = true; // Show event creation
 }
 
+
 onMounted(async () => {
   try {
     loading.value = true; // Set loading state to true while data is being fetched
 
-    const [fetchedMarkers, fetchedEvents] = await Promise.all([
+    const [fetchedMarkers] = await Promise.all([
       getAllMarkers(),
-      fetchEvents(),
     ]);
 
     let fetchedHousehold: Marker | null = null;
@@ -131,7 +133,6 @@ onMounted(async () => {
     ];
 
     // Assign fetched events to the events list
-    events.value = fetchedEvents;
   } catch (err: any) {
     error.value = err.message; // Store any errors that occur during data fetch
   } finally {
