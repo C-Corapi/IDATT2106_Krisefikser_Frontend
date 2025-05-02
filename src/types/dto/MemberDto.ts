@@ -1,4 +1,5 @@
-export interface MemberRequest {
+export interface MemberDto {
+  id: number;
   firstName: string;
   lastName: string;
   memberType: string;

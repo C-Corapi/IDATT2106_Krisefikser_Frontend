@@ -155,6 +155,7 @@ const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
 // Mount event and marker icons
 onMounted(async () => {
   isMounted.value = true;
+  console.log('Map component mounted.');
 
   // await getUserLocation();
 
@@ -246,6 +247,7 @@ onMounted(async () => {
 .map-container {
   width: 100%;
   height: 100%;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
 }
 </style>

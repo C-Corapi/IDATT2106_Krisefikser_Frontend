@@ -3,12 +3,11 @@ import InformationCard from '@/components/InformationCard.vue'
 </script>
 
 <template>
-  <main>
     <div class="intro">
       <h1>Hjem</h1>
       <h3>Lær om beredskap</h3>
     </div>
-    <div class="cards-wrapper">
+    <div class="grid-container">
       <InformationCard
         title="Før en krisesituasjon"
         description="Er du forberedt på en krise?"
@@ -32,19 +31,10 @@ import InformationCard from '@/components/InformationCard.vue'
         link="/quiz"
       />
     </div>
-  </main>
 </template>
 
 <style scoped>
-.intro {
-  text-align: center;
-  margin-top: 2rem;
-}
 
-.intro h3 {
-  font-size: 1.3rem;
-  color: var(--color-blue);
-}
 
 .cards-wrapper {
   display: flex;

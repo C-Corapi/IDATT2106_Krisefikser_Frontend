@@ -3,12 +3,16 @@ import { ref, onMounted } from 'vue'
 import StorageItemModal from './StorageItemModal.vue'
 import type { ItemThumbnail } from '@/types/ItemThumbnail.ts'
 import type { NewItem } from '@/types/dto/NewItem.ts'
+import StorageList from './StorageList.vue'
 import { deleteAllItemsOfType, getAllItemsByType } from '@/api/storage.ts'
+import { isHouseholdOwner } from '@/api/apiHousehold.ts'
 
 type Mode = 'view' | 'create'
 
 const categoryMap = ref<Map<string, ItemThumbnail[]>>(new Map())
 const selectedItem = ref<ItemThumbnail | NewItem | null>(null)
+const selectedCategory = ref<string | null>(null);
+const isOwner = ref(false) // Replace with actual admin check
 const modalMode = ref<Mode>('view')
 
 const openModal = (item: ItemThumbnail) => {
@@ -20,8 +24,9 @@ const closeModal = () => {
   selectedItem.value = null
 }
 
-const openNewItemModal = () => {
+const openNewItemModal = (category: string) => {
   modalMode.value = 'create'
+  selectedCategory.value = category;
   selectedItem.value = {
     name: '',
     amount: 0,
@@ -94,28 +99,21 @@ const checklistSections = [
 
 onMounted(async () => {
   categoryMap.value = groupItemsByCategory(await getAllItemsByType())
+  isOwner.value = await isHouseholdOwner();
 })
 </script>
 
 <template>
   <div class="container">
-    <template v-for="[category, items] of categoryMap" :key="category">
-      <div class="column">
-        <h1 class="section-title">{{ category }}</h1>
-        <button class="button" @click="openNewItemModal()">Legg til ny</button>
-        <ul class="item-list">
-          <li
-            v-for="item in items"
-            class="item"
-            :key="item.name"
-            @click="openModal(item)"
-          >
-            <div class="item-title">{{ item.name }}</div>
-            <div class="item-amount">{{ item.amount }} {{ item.unit }}</div>
-          </li>
-        </ul>
-      </div>
-    </template>
+    <StorageList v-for="[category, items] of categoryMap"
+      :key="category"
+
+      :items="items"
+      :is-admin="isOwner"
+      :category="category"
+      @open-modal="openModal"
+      @open-new-item-modal="openNewItemModal(category)"
+    />
     <div class="column">
       <h1 class="section-title">Sjekkliste</h1>
       <div class="checklist">
@@ -134,6 +132,7 @@ onMounted(async () => {
     <StorageItemModal
       :item="selectedItem"
       :mode="modalMode"
+      :selectedCategory="selectedCategory"
       @close="closeModal"
       @delete-item="handleDeleteItem"
       @update-item="handleUpdateItem"

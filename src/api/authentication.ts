@@ -6,6 +6,12 @@ import type { AuthResponse } from '@/types/dto/AuthResponse.ts'
 import {errorHandler} from '@/api/errorHandler.ts'
 import { jwtDecode } from 'jwt-decode'
 import { ref, computed } from 'vue'
+import {
+  fetchLocations,
+  subscribeToLocations,
+  unsubscribeFromLocations
+} from '@/api/apiHouseholdLocations.ts'
+import { createWsClient } from '@/api/ws/wsClient.ts'
 
 const token = ref(sessionStorage.getItem('jwt') ?? null)
 
@@ -22,6 +28,7 @@ export async function login(username: string, password: string) {
       password: password,
     })
     setToken(response.data.accessToken ?? null)
+    addWsSubscriptions()
 
   } catch (error) {
     if (isAxiosError(error)) {
@@ -36,6 +43,7 @@ export async function logout() {
 /*     const response: AxiosResponse<AuthResponse> = await authClient.post('/logout')
  */
     removeToken();
+    removeWsSubscriptions()
     console.log('Logout successful')
     /* return response */
   } catch (error) {
@@ -90,6 +98,16 @@ export function isTokenValid() {
   }
 }
 
+export const getToken = () => token.value;
+
+export const getUserId = () => {
+  if (token.value) {
+    const decodedToken = jwtDecode(token.value) as { sub: number }
+    return Number(decodedToken.sub)
+  }
+  return null
+}
+
 export const isAuthenticated = computed(() => isTokenValid());
 
 
@@ -105,3 +123,21 @@ const removeToken = () => {
   sessionStorage.removeItem('jwt')
 }
 
+function addWsSubscriptions() {
+  const token = sessionStorage.getItem('jwt')
+  if (token) {
+    subscribeToLocations()
+    fetchLocations()
+  }
+}
+
+function removeWsSubscriptions() {
+  // Remove subscriptions that need authentication
+  unsubscribeFromLocations()
+}
+
+createWsClient().then(() => {
+  if (isAuthenticated.value) {
+    addWsSubscriptions()
+  }
+})

@@ -6,13 +6,13 @@ import { joinHousehold } from '@/api/apiHousehold';
 
 
   const title = 'Bli med i husstand';
-  const description = 'Vennligst skriv inn invitasjonskoden for å bli med i husstanden din.';
+  const description = 'Vennligst skriv inn invitasjonskoden for å sende forespørsel til husstanden.';
   const inviteCodeText = 'Invitasjonskode';
   const inviteCodePlaceholder = 'Skriv inn invitasjonskoden din';
 
 
 
-  const loginButton = 'Logg inn';
+  const joinHouseholdButton = 'Bli med i husstand';
 
   const wantToCreate = 'Vil du opprette en ny husstand?';
   const goToCreate = 'Lag ny husstand her';
@@ -37,7 +37,7 @@ import { joinHousehold } from '@/api/apiHousehold';
   const routeToCreate = () => {
     // Replace with your desired navigation logic
     router.push({ path: 'create-household' }); // Assuming you have a route named 'Register'
-    console.log('Navigating to creation page...');
+    console.log('Navigating to houshold page...');
   };
 
 
@@ -45,10 +45,10 @@ import { joinHousehold } from '@/api/apiHousehold';
     try {
       await joinHousehold(inviteCode.value);
       errorMessage.value = '';
-      router.push({ path: '/' });
+      router.push({ path: '/household' });
     } catch (error) {
-      console.error('Login failed:', error);
-      errorMessage.value = 'Invalid email or password';
+      console.error('Joining failed:', error);
+      errorMessage.value = 'Feilet å bli med i husstanden. Vennligst sjekk invitasjonskoden din.';
     }
   };
 
@@ -80,7 +80,7 @@ import { joinHousehold } from '@/api/apiHousehold';
           </div>
         </div>
         <div>
-          <button type="submit" :style="{ marginTop: '50px' }">{{ loginButton }}</button>
+          <button type="submit" :style="{ marginTop: '50px' }">{{ joinHouseholdButton }}</button>
         </div>
       </form>
     </div>

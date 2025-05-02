@@ -1,0 +1,14 @@
+name: 'Delete All Artifacts'
+
+on:
+  workflow_dispatch: # Allows manual triggering
+
+jobs:
+  delete-artifacts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete all artifacts
+        uses: geekyeggo/delete-artifact@v2
+        with:
+          name: "*"  # Delete all artifacts
+          failOnError: false

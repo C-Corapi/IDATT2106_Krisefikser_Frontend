@@ -8,6 +8,7 @@ import AdminItem from '../components/map/MapItemAdmin.vue';
 import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '../api/apiMapMarker';
 import type { MarkerCategory } from '../api/apiMapMarker';
 import { isAuthenticated } from '@/api/authentication';
+import { hasHousehold } from '@/api/apiHousehold';
 import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto';
 import type { EventDTO as Event, EventTypes } from '@/types/dto/EventDTO2';
 import { EVENT_TYPES } from '@/types/dto/EventDTO2';
@@ -27,11 +28,8 @@ const fetchEvents = async (): Promise<Event[]> => {
   });
 };
 
-// =============================
-// REF
-// =============================
-const markers = ref<Marker[]>([]); // List of markers fetched from API
-const events = ref<Event[]>([]); // List of events fetched from API
+const markers = ref<Marker[]>([]);
+const events = ref<Event[]>([]);  //TODO: Import events array from apiMapEvents instead, that array is automatically updated
 const loading = ref(false);
 const error = ref<string | null>(null);
 const selectedItem = ref<Marker | Event | null>(null);
