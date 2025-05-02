@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { isTokenValid } from '@/api/authentication'
-import HomeView from '../views/HomeView.vue'
+import HomeView from '../views/information/HomeView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -13,109 +13,109 @@ const router = createRouter({
     {
       path: '/about',
       name: 'about',
-      component: () => import('../views/AboutView.vue'),
+      component: () => import('@/views/information/AboutView.vue'),
     },
     {
       path: '/storage',
       name: 'storage',
-      component: () => import('../views/StorageView.vue'),
+      component: () => import('../views/storage/StorageView.vue'),
     },
 
     {
       path: '/login',
       name: 'login',
 
-      component: () => import('../views/LoginView.vue'),
+      component: () => import('../views/user/LoginView.vue'),
     },
     {
       path: '/register',
       name: 'register',
 
-      component: () => import('../views/RegisterView.vue'),
+      component: () => import('../views/user/RegisterView.vue'),
     },
     {
       path: '/profile',
       name: 'profile',
-      component: () => import('../views/ProfileView.vue'),
+      component: () => import('@/views/user/ProfileView.vue'),
       meta: { requiresAuth: true },
     },
     {
       path: '/create-household',
       name: 'create-household',
-      component: () => import('../views/CreateHouseholdView.vue'),
+      component: () => import('@/views/household/CreateHouseholdView.vue'),
       meta: { requiresAuth: true },
     },
     {
       path: '/house-invite-code',
       name: 'house-invite-code',
-      component: () => import('../views/HouseholdInviteCodeView.vue'),
+      component: () => import('@/views/household/HouseholdInviteCodeView.vue'),
       meta: { requiresAuth: true },
     },
     {
       path: '/edit-household',
       name: 'edit-household',
-      component: () => import('../views/EditHouseholdView.vue'),
+      component: () => import('@/views/household/EditHouseholdView.vue'),
       meta: { requiresAuth: true },
     },
     {
       path: '/create-group',
       name: 'create-group',
-      component: () => import('../views/CreateGroupView.vue'),
+      component: () => import('@/views/group/CreateGroupView.vue'),
       meta: { requiresAuth: true },
     },
     {
       path: '/house-groups',
       name: 'house-groups',
-      component: () => import('../views/HouseGroupsView.vue'),
+      component: () => import('@/views/group/HouseGroupsView.vue'),
       meta: { requiresAuth: true },
     },
     {
       path: '/before',
       name: 'before',
 
-      component: () => import('../views/BeforeInfoView.vue'),
+      component: () => import('@/views/information/BeforeInfoView.vue'),
     },
     {
       path: '/during',
       name: 'during',
 
-      component: () => import('../views/DuringInfoView.vue'),
+      component: () => import('@/views/information/DuringInfoView.vue'),
     },
     {
       path: '/after',
       name: 'after',
 
-      component: () => import('../views/AfterInfoView.vue'),
+      component: () => import('@/views/information/AfterInfoView.vue'),
     },
     {
       path: '/map',
       name: 'map',
 
-      component: () => import('@/views/MapView.vue'),
+      component: () => import('@/views/map/MapView.vue'),
     },
     {
       path: '/preparedness',
       name: 'preparedness',
-      component: () => import('@/views/PrepView.vue'),
+      component: () => import('@/views/storage/PrepView.vue'),
     },
     {
       path: '/privacy',
       name: 'privacy',
 
-      component: () => import('@/views/PrivacyAgreementView.vue')
+      component: () => import('@/views/household/PrivacyAgreementView.vue')
     },
     {
       path: '/household',
       name: 'household',
 
-      component: () => import('@/views/MyHouseholdView.vue'),
+      component: () => import('@/views/household/MyHouseholdView.vue'),
       meta: { requiresAuth: true },
     },
     {
       path: '/edit-profile',
       name: 'edit-profile',
 
-      component: () => import('@/views/EditProfileView.vue')
+      component: () => import('@/views/user/EditProfileView.vue')
     },
   ],
 })
