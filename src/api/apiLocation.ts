@@ -89,3 +89,59 @@ export async function isExistingAddress(address: string): Promise<boolean> {
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
+
+/**
+ * Fetches the location based on the provided address.
+ */
+export async function getCoordinatesFromAddress(address:string):
+  Promise<{
+  latitude: number,
+  longitude: number
+}> {
+  try{
+    console.log('Fetching coordinates for address:', address);
+
+    const params = new URLSearchParams({
+      q: address,
+      format: 'json',
+      addressdetails: '1',
+      limit: '1',
+    });
+
+    await delay(1000);
+
+    const response = await fetch(
+      `https://nominatim.openstreetmap.org/search?${params.toString()}`,
+      {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+          'User-Agent': 'Krisefikser (krisefikser@example.com)', // Replace with your contact info
+        },
+      }
+    );
+
+    if (!response.ok) {
+      console.log('Error response:', response);
+      throw new Error(`Error fetching location: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+
+    console.log('Response from getCoordinatesFromAddress:', data[0]);
+
+    // Extract the latitude and longitude from the response
+    if (data && data[0]) {
+      return {
+        latitude: parseFloat(data[0].lat),
+        longitude: parseFloat(data[0].lon),
+      };
+    } else {
+      throw new Error('No coordinates found for the given address');
+    }
+  } catch (error) {
+    console.error('Error fetching coordinates from address:', error);
+    throw new Error('Error fetching coordinates from address');
+  }
+}
+

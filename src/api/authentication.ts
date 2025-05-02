@@ -6,8 +6,13 @@ import type { AuthResponse } from '@/types/dto/AuthResponse.ts'
 import {errorHandler} from '@/api/errorHandler.ts'
 import { jwtDecode } from 'jwt-decode'
 import { ref, computed } from 'vue'
-import { createWsAuthClient, deactivateWsClient } from '@/api/ws/WsAuthClient.ts'
-import { getAllEvents, subscribeToEvents, updateEvent } from './apiMapEvent'
+import {
+  fetchLocations,
+  subscribeToLocations,
+  unsubscribeFromLocations
+} from '@/api/apiHouseholdLocations.ts'
+import { createWsClient } from '@/api/ws/wsClient.ts'
+import { getCurrentUser } from '@/api/user.ts'
 
 const token = ref(sessionStorage.getItem('jwt') ?? null)
 
@@ -24,7 +29,7 @@ export async function login(username: string, password: string) {
       password: password,
     })
     setToken(response.data.accessToken ?? null)
-    initAuthWsClient()
+    initUser()
 
   } catch (error) {
     if (isAxiosError(error)) {
@@ -38,8 +43,10 @@ export async function logout() {
   try {
 /*     const response: AxiosResponse<AuthResponse> = await authClient.post('/logout')
  */
+    removeWsSubscriptions();
     removeToken();
-    await deactivateWsClient();
+    removeEmail();
+    removeHouseholdId();
     console.log('Logout successful')
     /* return response */
   } catch (error) {
@@ -119,38 +126,56 @@ const removeToken = () => {
   sessionStorage.removeItem('jwt')
 }
 
-function initAuthWsClient() {
-  const token = sessionStorage.getItem('jwt')
-  if (token) {
-    createWsAuthClient(token)
-      .then(() => {
-
-        console.log('WebSocket client created successfully');
-        subscribeToEvents()
-
-        getAllEvents()
-          .then(() => {
-            console.log('Fetched all events')
-
-            updateEvent({
-              eventId: 1,
-              description: 'Varsel om flom i region',
-              latitude: 63.428817,
-              longitude: 10.407845,
-              radius: 1000,
-              crisisLevel: 'HIGH',
-              startTime: new Date('2025-08-01T12:00:00'),
-              endTime: new Date('2025-08-01T14:00:00'),
-              eventType: 'OVERSVØMMELSE',
-            })
-          })
-        })
-      .catch((error) => {
-        console.error('Error creating WebSocket client:', error)
-      })
+const setEmail = (email: string) => {
+  if (email) {
+    console.log('Email updated successfully: ', email);
+    sessionStorage.setItem('email', email);
   }
 }
 
-if (isAuthenticated.value) {
-  initAuthWsClient()
+const removeEmail = () => {
+  sessionStorage.removeItem('email')
 }
+
+export const getEmail = () => {
+  return sessionStorage.getItem('email')
+}
+
+export const setHouseholdId = (householdId: number) => {
+  sessionStorage.setItem("householdId", householdId.toString());
+}
+
+export const removeHouseholdId = () => {
+  sessionStorage.removeItem('householdId')
+}
+
+export const getHouseholdId = () => {
+  return sessionStorage.getItem('householdId')
+}
+
+function addWsSubscriptions() {
+  const token = sessionStorage.getItem('jwt')
+  if (token) {
+    subscribeToLocations()
+    fetchLocations()
+  }
+}
+
+function removeWsSubscriptions() {
+  // Remove subscriptions that need authentication
+  unsubscribeFromLocations()
+}
+
+function initUser() {
+  getCurrentUser().then((user) => {
+    setEmail(user.email)
+    setHouseholdId(user.householdId)
+    addWsSubscriptions()
+  })
+}
+
+createWsClient().then(() => {
+  if (isAuthenticated.value) {
+    initUser()
+  }
+})

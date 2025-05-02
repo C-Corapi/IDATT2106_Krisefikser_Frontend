@@ -1,15 +1,16 @@
 import { ref } from 'vue'
 import type { Event } from '@/types/Event.ts'
+import type { EventCategories, CrisisLevels } from '@/types/Event.ts'
 import type { UpdateEventDto } from '@/types/dto/UpdateEventDto.ts'
 import { apiClient } from '@/api/apiClient.ts'
 import type { AxiosResponse } from 'axios'
 import type { EventDto } from '@/types/dto/EventDto.ts'
-import { publishMessage, wsAuthClientSubscriptions } from '@/api/ws/WsAuthClient.ts'
+import { wsClientSubscriptions, publishMessage } from '@/api/ws/wsClient.ts'
 
 export const events = ref<Event[]>([])
 
 export function subscribeToEvents() {
-  wsAuthClientSubscriptions.subscribeToTopic('/topic/events', (message) => {
+  wsClientSubscriptions.subscribeToTopic('/topic/events', (message) => {
     const messageEvent: UpdateEventDto = JSON.parse(message.body)
     if (!messageEvent) {
       console.error('Invalid event data:', message.body)
@@ -17,43 +18,43 @@ export function subscribeToEvents() {
     }
     const eventDto = messageEvent.eventDto
     const newEvent: Event = {
-      eventId: eventDto.id,
+      id: eventDto.id,
       description: eventDto.description,
-      eventType: eventDto.eventCategory,
+      eventCategory: eventDto.eventCategory as EventCategories,
       latitude: eventDto.latitude,
       longitude: eventDto.longitude,
       radius: eventDto.radius,
-      crisisLevel: eventDto.crisisLevel,
+      crisisLevel: eventDto.crisisLevel as CrisisLevels,
       startTime: new Date(eventDto.startTime),
       endTime: new Date(eventDto.endTime),
     }
     if (messageEvent.eventOperation === ' CREATE') {
       events.value.push(newEvent)
     } else if (messageEvent.eventOperation === 'DELETE') {
-      const index = events.value.findIndex((event) => event.eventId === newEvent.eventId)
+      const index = events.value.findIndex((event: Event) => event.id === newEvent.id)
       if (index !== -1) {
         events.value.splice(index, 1)
       } else {
-        console.error('Event not found for deletion:', newEvent.eventId)
+        console.error('Event not found for deletion:', newEvent.id)
       }
     } else if (messageEvent.eventOperation === 'UPDATE') {
-      const index = events.value.findIndex((event) => event.eventId === newEvent.eventId)
+      const index = events.value.findIndex((event: Event) => event.id === newEvent.id)
       if (index !== -1) {
         events.value[index] = newEvent
       } else {
-        console.error('Event not found for update:', newEvent.eventId)
+        console.error('Event not found for update:', newEvent.id)
       }
     }
-  }, {'Authorization': sessionStorage.getItem('jwt') ?? ''})
+  })
 }
 
 export async function getAllEvents() {
   try {
-    const response: AxiosResponse<EventDto[]> = await apiClient.get('/event/get-all')
+    const response: AxiosResponse<Event[]> = await apiClient.get('/event/get-all')
     events.value = response.data.map((eventDto) => ({
-      eventId: eventDto.id,
+      id: eventDto.id,
       description: eventDto.description,
-      eventType: eventDto.eventCategory,
+      eventCategory: eventDto.eventCategory,
       latitude: eventDto.latitude,
       longitude: eventDto.longitude,
       radius: eventDto.radius,
@@ -68,9 +69,9 @@ export async function getAllEvents() {
 
 function publishEvent(event: Event, operation: 'CREATE' | 'UPDATE' | 'DELETE') {
   const eventDto: EventDto = {
-    id: event.eventId,
+    id: event.id,
     description: event.description,
-    eventCategory: event.eventType,
+    eventCategory: event.eventCategory,
     latitude: event.latitude,
     longitude: event.longitude,
     radius: event.radius,

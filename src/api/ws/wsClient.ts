@@ -1,5 +1,6 @@
 import { Client } from '@stomp/stompjs';
 import type { IMessage, StompSubscription } from '@stomp/stompjs';
+import { getAllEvents, subscribeToEvents } from '@/api/apiMapEvent.ts'
 
 type ClientOptions = {
   token?: string;
@@ -38,7 +39,6 @@ export function createBaseWsClient({ token, onConnect }: ClientOptions): Promise
   return connectedPromise;
 }
 
-
 export class WsClientSubscriptions {
   private client: Client;
   private subscriptions: Record<string, StompSubscription> = {};
@@ -47,12 +47,17 @@ export class WsClientSubscriptions {
     this.client = client;
   }
 
-  subscribeToTopic(topic: string, handler: (msg: IMessage) => void, headers: Record<string, string> = {}) {
+  subscribeToTopic(topic: string, handler: (msg: IMessage) => void, customHeaders: Record<string, string> = {}) {
     if (!this.client.connected) {
       console.warn('Client not connected');
       return;
     }
     if (this.subscriptions[topic]) return;
+    const defaultHeaders: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'Authorization': sessionStorage.getItem('jwt') ?? ''
+    };
+    const headers = { ...defaultHeaders, ...customHeaders };
     this.subscriptions[topic] = this.client.subscribe(topic, handler, headers);
     console.log('Subscribed to', topic);
   }
@@ -66,5 +71,50 @@ export class WsClientSubscriptions {
 
   unsubscribeAll() {
     Object.keys(this.subscriptions).forEach(topic => this.unsubscribeFromTopic(topic));
+  }
+}
+
+export let wsClient: Client;
+export let wsClientSubscriptions: WsClientSubscriptions;
+
+export async function createWsClient(): Promise<Client> {
+  if (wsClient) {
+    await wsClient.deactivate()
+  }
+
+  wsClient = await createBaseWsClient({
+    onConnect: () => {
+      console.log('WebSocket client connected');
+    },
+  })
+  wsClientSubscriptions = new WsClientSubscriptions(wsClient)
+  subscribeToEvents();
+  getAllEvents()
+  return wsClient
+}
+
+export function publishMessage(destination: string, body: string, customHeaders: Record<string, string> = {}) {
+  const client = wsClient
+  if (!client || !client.connected) {
+    console.warn('WebSocket client is not connected. Message not sent.')
+    return
+  }
+
+  const defaultHeaders: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'Authorization': sessionStorage.getItem('jwt') ?? ''
+  }
+
+  const headers = { ...defaultHeaders, ...customHeaders }
+
+  try {
+    client.publish({
+      destination,
+      body,
+      headers,
+    })
+    console.log('Published message to', destination, 'with body:', body)
+  } catch (error) {
+    console.error('Error publishing message:', error)
   }
 }
