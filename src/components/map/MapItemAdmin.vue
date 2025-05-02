@@ -10,6 +10,7 @@ import { createBlankMarker } from '@/types/dto/MarkerDto';
 import type { Event } from '@/types/Event';
 import { createBlankEvent } from '@/types/Event';
 import { EVENT_CATEGORIES } from '@/types/dto/EventDto';
+import { createEvent, updateEvent, deleteEvent } from '@/api/apiMapEvent';
 
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
 import InputText from '@/components/common/InputText.vue';
@@ -138,25 +139,25 @@ function toggleCrisisLevel(level: string) {
 }
 
 function save() {
-  if (!localItem.value) {
-    console.warn('Save failed: No item selected'); // Debug
-    return;
-  }
+  if (!localItem.value) return;
 
   if (isEvent.value) {
     const event = localItem.value as Event;
-    if (!startDate.value || !endDate.value) {
-      console.warn('Save failed: Missing start or end date'); // Debug
-      return;
-    }
+    if (!startDate.value || !endDate.value) return;
     event.startTime = startDate.value;
     event.endTime = endDate.value;
-    console.log('Saving event:', event); // Debug
+
+    if (createMode.value) {
+      createEvent(event);
+    } else {
+      updateEvent(event);
+    }
   } else if (isMarker.value) {
     console.log('Saving marker:', localItem.value); // Debug
   }
 
   editMode.value = false;
+  createMode.value = false;
 }
 
 function restore() {
@@ -169,17 +170,18 @@ function restore() {
 }
 
 function remove() {
-  if (!localItem.value) {
-    console.warn('Remove failed: No item selected'); // Debug
-    return;
-  }
+  if (!localItem.value) return;
 
   if (isEvent.value) {
-    console.log('Deleting event:', localItem.value); // Debug
+    deleteEvent(localItem.value as Event);
   } else {
-    console.log('Deleting marker:', localItem.value); // Debug
+    console.log('Removing marker:', localItem.value); // Debug
   }
+
+  localItem.value = null;
+  editMode.value = false;
 }
+
 </script>
 
 <template>
