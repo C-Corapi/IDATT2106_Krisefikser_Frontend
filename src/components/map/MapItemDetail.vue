@@ -3,7 +3,7 @@ import { defineProps, defineEmits } from 'vue';
 import type { MarkerDto as Marker } from '@/types/dto/MarkerDto';
 import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
 import type { MarkerCategory } from '@/types/dto/MarkerDto';
-import type { EventDTO as Event } from '@/types/dto/EventDTO';
+import type { EventDTO as Event } from '@/types/dto/EventDto';
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
 import { X } from 'lucide-vue-next';
 import VueDatePicker from '@vuepic/vue-datepicker';

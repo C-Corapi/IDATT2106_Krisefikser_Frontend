@@ -7,7 +7,7 @@ import 'leaflet/dist/leaflet.css';
 import { iconComponents as mapIcons } from './useMapIcons.ts';
 import MapItemDetail from './MapItemDetail.vue';
 import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto';
-import type { EventDTO as Event } from '@/types/dto/EventDTO';
+import type { EventDTO as Event } from '@/types/dto/EventDto.ts';
 import { CRISIS_LEVELS } from './useMapIcons.ts';
 
 // Props

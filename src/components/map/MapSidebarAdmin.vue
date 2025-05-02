@@ -2,7 +2,7 @@
 import { defineProps, defineEmits } from 'vue';
 import { iconComponents as mapIcons } from './useMapIcons.ts';
 import { Pencil } from 'lucide-vue-next';
-import type { EventDTO as Event } from '@/types/dto/EventDTO';
+import type { EventDTO as Event } from '@/types/dto/EventDto.ts';
 import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto.ts';
 
 // Define props
