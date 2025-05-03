@@ -6,6 +6,8 @@ import VerificationModal from '@/components/user/VerificationModal.vue'
 import { login } from '@/api/authentication.ts';
 import { apiClient } from '@/api/apiClient.ts'
 import { getCurrentUser } from '@/api/user.ts'
+import AlertModal from '@/components/common/AlertModal.vue';
+import { validateEmail } from '@/api/util/inputValidation.ts';
 
 //Labels
 const title = 'Logg inn';
@@ -36,7 +38,9 @@ const lockUntil = ref<Date | null>(null);
 const remainingTime = ref('');
 let interval: number | undefined;
 
-const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length >= 6 && email.length <= 40;
+// Modal visibility state
+const showModal = ref(false);
+
 const validatePassword = (password: string): boolean => /^[a-zA-Z0-9@#$!%^&*\-_]{8,40}$/.test(password);
 
 watch(password, (newValue) => {
@@ -170,9 +174,21 @@ const handleLogin = async () => {
               @update:model-value="(value: string) => (password = value)"
             />
 
-            <RouterLink to="/forgot-password" class="forgottenPassword">
+            <AlertModal
+              v-if="showModal"
+              title="Glemt passord?"
+              :description="'Skriv inn e-posten din for å tilbakestille passordet ditt.'"
+              :inputTitle="'E-post'"
+              :inputPlaceholder="'Skriv inn e-posten din'"
+              :confirmText="'Tilbakestill passord'"
+              :closeText="'Lukk'"
+              :visible="showModal"
+              @close="showModal = false"
+
+              />
+            <button type="button" @click="showModal = true" class="forgottenPassword">
               {{ forgotPassword }}
-            </RouterLink>
+            </button>
           </div>
         </div>
         <div>

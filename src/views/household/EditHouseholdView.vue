@@ -6,7 +6,7 @@
   import type { UserDTO } from '@/types/dto/UserDTO';
   import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers, removeHouseholdUser } from '@/api/apiHousehold';
   import { getCoordinatesFromAddress, getLocationByCoordinates } from '@/api/apiLocation';
-  import { validateAddress } from '@/api/util/addressValidation.ts';
+  import { validateAddress } from '@/api/util/inputValidation.ts';
   import { getUserId } from '@/api/authentication.ts';
   import { updateHousehold } from '@/api/apiHousehold.ts';
   import type { HouseholdDto } from '@/types/dto/HouseholdDto';

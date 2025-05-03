@@ -5,7 +5,6 @@ interface ValidationOptions {
   timeout?: number;        // API request timeout in milliseconds
 }
 
-
 /**
  * Validates an address using regex pattern matching and optionally verifies its existence
  * through OpenStreetMap's Nominatim API.
@@ -52,3 +51,49 @@ export const validateAddress = async (
     return isFormatValid; // Fall back to regex validation
   }
 };
+
+
+/**
+ * Validates an email address using a regex pattern.
+ *
+ * @param email - The email string to validate
+ * @returns
+ */
+export const validateEmail = (email: string): boolean => {
+  // Basic regex pattern for email validation
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length >= 6 && email.length <= 40;
+}
+
+/**
+ * Validates a name using a regex pattern.
+ *
+ * @param name - The name string to validate
+ * @returns
+ */
+export const validateName = (name: string): boolean => {
+  // Basic regex pattern for email validation
+  return /^[a-zæøåA-ZÆØÅ]+(?: [a-zæøåA-ZÆØÅ]+)*$/.test(name.trim());
+}
+
+
+const passwordRequirements = [
+  { text: 'Minst 8 tegn', validate: (password: string) => password.length >= 8 },
+  { text: 'Maksimalt 20 tegn', validate: (password: string) => password.length <= 20 },
+  { text: 'Inneholder minst én liten bokstav', validate: (password: string) => /[a-z]/.test(password) },
+  { text: 'Inneholder minst ett tall', validate: (password: string) => /[0-9]/.test(password) }
+];
+
+/**
+ * Validates a password against a set of requirements.
+ *
+ * @param password - The password string to validate
+ * @returns An array of objects containing the requirement text and its validity
+ */
+export const validatePassword = (password: string) => {
+  return passwordRequirements.map(requirement => ({
+    text: requirement.text,
+    isValid: requirement.validate(password)
+  }));
+};
+
+export const validateRepeatPassword = (password: string, repeatPassword: string): boolean => password === repeatPassword;
