@@ -11,7 +11,7 @@
     getAllItemTypes,
     getAllUnits,
     updateItem
-  } from '@/api/storage.ts'
+  } from '@/api/apiStorage.ts'
 
   const items = ref<Item[]>([])
   const itemTypes = ref<ItemType[]>([])
@@ -22,6 +22,12 @@
     item: ItemThumbnail | NewItem | null,
     selectedCategory: string | null
   })>();
+
+  const expired = (item: Item): boolean => {
+    const today = new Date();
+    const expirationDate = new Date(item.expirationDate);
+    return expirationDate < today;
+  };
 
   const loadModalData = async () => {
     if (props.item?.name && props.mode === 'view') {
@@ -232,7 +238,9 @@
                 Mengde: {{ batch.amount }} {{ props.item.unit ?? '' }}
               </template>
 
-              <span>Utløper: {{ `${batch.expirationDate.getUTCDate()}/${batch.expirationDate.getUTCMonth()+1}/${batch.expirationDate.getUTCFullYear()}`}}</span>
+              <span :class="{ 'expired-warning': expired(batch) }">
+                Utløper: {{ `${batch.expirationDate.getUTCDate()}/${batch.expirationDate.getUTCMonth()+1}/${batch.expirationDate.getUTCFullYear()}`}}
+              </span>
             </div>
 
             <div>

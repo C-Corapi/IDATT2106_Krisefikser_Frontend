@@ -109,7 +109,7 @@ const router = createRouter({
       path: '/privacy',
       name: 'privacy',
 
-      component: () => import('@/views/household/PrivacyAgreementView.vue')
+      component: () => import('@/views/information/PrivacyAgreementView.vue')
     },
     {
       path: '/household',

@@ -36,7 +36,6 @@ const props = defineProps({
   title: String,
   description: String,
   visible: Boolean,
-  closeText: String,
   confirmText: {
     type: String,
     required: false
@@ -63,6 +62,8 @@ const props = defineProps({
   },
 });
 
+const closeText = "Lukk";
+
 const emit = defineEmits(['close', 'confirm']);
 
 const inputValue = ref('');
@@ -82,7 +83,10 @@ const handleFormSubmit = () => {
   // Emit the confirm event with the input value (or empty string if no input)
   emit('confirm', inputValue.value);
 };
+
+
 </script>
+
 
 <style scoped>
 
@@ -132,6 +136,7 @@ const handleFormSubmit = () => {
   cursor: pointer;
   color: var(--color-header-text);
 }
+
 
 
 </style>
