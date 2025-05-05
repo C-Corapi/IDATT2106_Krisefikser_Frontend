@@ -90,8 +90,10 @@ export const validateName = (name: string): boolean => {
 
 const passwordRequirements = [
   { text: 'Minst 8 tegn', validate: (password: string) => password.length >= 8 },
-  { text: 'Maksimalt 20 tegn', validate: (password: string) => password.length <= 20 },
+  { text: 'Max 50 tegn', validate: (password: string) => password.length <= 50 },
   { text: 'Inneholder minst én liten bokstav', validate: (password: string) => /[a-z]/.test(password) },
+  { text: 'Inneholder minst én stor bokstav', validate: (password: string) => /[A-Z]/.test(password) },
+  { text: 'Inneholder minst ett spesialtegn', validate: (password: string) => /[!@#$%^&*(),.?":{}|<>_\-+=\\[\];'/~`]/.test(password) },
   { text: 'Inneholder minst ett tall', validate: (password: string) => /[0-9]/.test(password) }
 ];
 
