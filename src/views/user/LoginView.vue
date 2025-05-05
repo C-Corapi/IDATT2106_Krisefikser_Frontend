@@ -3,11 +3,12 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router';
 import FormInput from '@/components/common/FormInput.vue';
 import VerificationModal from '@/components/user/VerificationModal.vue'
-import { login } from '@/api/authentication.ts';
+import { login, verifyAdminCode } from '@/api/authentication.ts';
 import { apiClient } from '@/api/apiClient.ts'
 import { getCurrentUser } from '@/api/user.ts'
 import AlertModal from '@/components/common/AlertModal.vue';
-import { validateEmail } from '@/api/util/inputValidation.ts';
+import { validateCodeFormat, validateEmail } from '@/api/util/inputValidation.ts';
+import { requestResetPasswordLink } from '@/api/apiEmail';
 
 //Labels
 const title = 'Logg inn';
@@ -30,7 +31,8 @@ const role = ref('');
 const isEmailValid = ref<boolean>();
 const isPasswordValid = ref<boolean>();
 const errorMessage = ref('');
-const showVerificationModal = ref(false);
+const isSubmitting = ref(false);
+const isRequestSent = ref(false);
 
 //Lockout state
 const failedAttempts = ref(0);
@@ -40,6 +42,13 @@ let interval: number | undefined;
 
 // Modal visibility state
 const showModal = ref(false);
+const modalTitle = ref('Glemt passord?');
+const modalDescription = ref('Skriv inn e-posten din for å tilbakestille passordet ditt.');
+const modalInputLabel = ref('E-post');
+const modalInputPlaceholder = ref('Skriv inn e-posten din');
+const isAdminModal = ref(false);
+const modalConfirmText = ref('Tilbakestill passord');
+const modalCloseText = ref('Lukk');
 
 const validatePassword = (password: string): boolean => /^[a-zA-Z0-9@#$!%^&*\-_]{8,40}$/.test(password);
 
@@ -52,7 +61,7 @@ watch(email, (newValue) => {
 });
 
 const routeToRegistration = () => {
-  router.push({ path: 'register' });
+  router.push({ path: '/register' });
   console.log('Navigating to registration page...');
 };
 
@@ -105,39 +114,95 @@ const handleLogin = async () => {
   }
 
   try {
-    await login(email.value, password.value);
+    const response = await login(email.value, password.value);
+    if (!response) {
+      errorMessage.value = 'Feil e-post eller passord.';
+      return;
+    }
     errorMessage.value = '';
-    failedAttempts.value = 0;
-    lockUntil.value = null;
-    localStorage.removeItem('lockUntil');
-    localStorage.removeItem('failedAttempts');
-
-    const user = await getCurrentUser();
-    role.value = user.role;
-
-    if (role.value === 'ADMIN') {
-      await apiClient.post(`/auth/send-verification/${email.value}`);
-      showVerificationModal.value = true;
+  } catch (error: any) {
+    console.error('Error in login', error);
+    if (error.response && error.response.status === 403) {
+      openAdminVerificationModal();
     } else {
-      await router.push({ path: 'profile' });
+      errorMessage.value = "Feil e-post eller passord.";
+      console.error('Login failed:', error);
     }
-
-  } catch (error) {
-    failedAttempts.value++;
-    localStorage.setItem('failedAttempts', failedAttempts.value.toString());
-
-    if (failedAttempts.value >= 5) {
-      lockUntil.value = new Date(Date.now() + 10 * 60 * 1000); // 10 min lock
-      localStorage.setItem('lockUntil', lockUntil.value.toISOString());
-      startCountdown();
-    } else {
-      errorMessage.value = `Feil e-post eller passord. Du har ${5 - failedAttempts.value} forsøk igjen.`;
-    }
-
-    console.error('Login failed:', error);
   }
 };
 
+const openForgotPasswordModal = () => {
+  isAdminModal.value = false;
+  modalTitle.value = 'Glemt passord?';
+  modalDescription.value = 'Skriv inn e-posten din for å tilbakestille passordet ditt.';
+  modalInputLabel.value = 'E-post';
+  modalInputPlaceholder.value = 'Skriv inn e-posten din';
+  modalConfirmText.value = 'Tilbakestill passord';
+  modalCloseText.value = 'Lukk';
+  showModal.value = true;
+  isRequestSent.value = false;
+  isSubmitting.value = false;
+  isAdminModal.value = false;
+};
+
+const openAdminVerificationModal = () => {
+  isAdminModal.value = true;
+  modalTitle.value = 'Verifiser e-post';
+  modalDescription.value = 'Skriv inn koden du har mottatt på e-post for å verifisere deg.';
+  modalInputLabel.value = 'Kode';
+  modalInputPlaceholder.value = 'Skriv inn koden din';
+  modalConfirmText.value = 'Verifiser';
+  modalCloseText.value = 'Lukk';
+  showModal.value = true;
+  isRequestSent.value = false;
+  isSubmitting.value = false;
+};
+
+const handleResetPassword = async (email: string) => {
+  console.log('Resetting password for email:', email);
+  try {
+    isSubmitting.value = true;
+    await requestResetPasswordLink(email);
+    errorMessage.value = '';
+    isSubmitting.value = false;
+    isRequestSent.value = true;
+    showModal.value = false;
+  } catch (error) {
+    errorMessage.value = 'Tilbakestilling av passord feilet.';
+    console.error('Error resetting password:', error);
+  }
+};
+
+const handleConfirm = async (inputValue: string) => {
+
+  if (isAdminModal.value) {
+    console.log('Admin verification code:', inputValue);
+    await handleAdminVerification(inputValue);
+  } else {
+    await handleResetPassword(inputValue);
+  }
+};
+
+const handleAdminVerification = async (code: string) => {
+  console.log('Verifying admin code:', code);
+  if (!code) {
+    errorMessage.value = 'Koden er ugyldig.';
+    return;
+  }
+  try {
+    isSubmitting.value = true;
+    const response = await verifyAdminCode(email.value, code);
+    if (response) {
+      errorMessage.value = '';
+      router.push('/profile');
+    } else {
+      errorMessage.value = 'Ugyldig kode.';
+    }
+  } catch (error: any) {
+    errorMessage.value = 'Verifisering feilet.';
+    console.error('Login failed:', error);
+  }
+};
 </script>
 
 <template>
@@ -174,21 +239,9 @@ const handleLogin = async () => {
               @update:model-value="(value: string) => (password = value)"
             />
 
-            <AlertModal
-              v-if="showModal"
-              title="Glemt passord?"
-              :description="'Skriv inn e-posten din for å tilbakestille passordet ditt.'"
-              :inputTitle="'E-post'"
-              :inputPlaceholder="'Skriv inn e-posten din'"
-              :confirmText="'Tilbakestill passord'"
-              :closeText="'Lukk'"
-              :visible="showModal"
-              @close="showModal = false"
-
-              />
-            <button type="button" @click="showModal = true" class="forgottenPassword">
+            <p @click="openForgotPasswordModal" class="forgottenPassword">
               {{ forgotPassword }}
-            </button>
+            </p>
           </div>
         </div>
         <div>
@@ -201,11 +254,20 @@ const handleLogin = async () => {
       <h3>{{ newUser }}</h3>
       <button class="register" @click="routeToRegistration">{{ goToRegister }}</button>
     </div>
-    <VerificationModal
-      v-if="showVerificationModal"
-      :email="email"
-      @close="showVerificationModal = false"
-    />
+      <AlertModal
+        v-if="showModal"
+        :title="modalTitle"
+        :description="modalDescription"
+        :input-label="modalInputLabel"
+        :input-placeholder="modalInputPlaceholder"
+        :input-validation="isAdminModal ? validateCodeFormat : validateEmail"
+        :is-submitting="isSubmitting"
+        :confirmText="modalConfirmText"
+        :closeText="modalCloseText"
+        :visible="showModal"
+        @close="showModal = false"
+        @confirm="handleConfirm"
+      />
     </div>
 
 </template>
@@ -270,5 +332,12 @@ label {
   text-align: center;
   font-weight: 500;
 }
+
+.forgottenPassword {
+  color: var(--vt-c-blue);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 
 </style>

@@ -50,7 +50,7 @@ import AlertModal from '@/components/common/AlertModal.vue';
 
 
   const routeToHouseInviteCode = () => {
-    router.push({ path: 'house-invite-code' });
+    router.push({ path: '/house-invite-code' });
     console.log('Navigating to house invite code page...');
   };
 

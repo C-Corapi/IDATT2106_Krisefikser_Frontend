@@ -64,6 +64,18 @@ export const validateEmail = (email: string): boolean => {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length >= 6 && email.length <= 40;
 }
 
+
+/**
+ * Validates a verification code.
+ *
+ * @param code - The email string to validate
+ * @returns
+ */
+export const validateCodeFormat = (code: string): boolean => {
+  const uuidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  return uuidRegex.test(code);
+};
+
 /**
  * Validates a name using a regex pattern.
  *
