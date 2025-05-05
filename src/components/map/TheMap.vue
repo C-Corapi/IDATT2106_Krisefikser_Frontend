@@ -149,30 +149,48 @@ watch(selectedItem, (newVal) => {
   }
 });
 
-// Only show event markers if icon is ready
-const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
+// Only show if icon is ready
+const isIconsLoaded = ref(false);
 
 // Mount event and marker icons
 onMounted(async () => {
   isMounted.value = true;
   console.log('map component mounted.');
 
-  // await getUserLocation();
-
-  // Setup marker icons
+  // Load marker icons
   for (const marker of props.markers) {
     if (!markerIcons.value[marker.category]) {
       markerIcons.value[marker.category] = await createMapIcon('marker', marker.category);
     }
   }
 
-  // Setup event icons based on event types
+  // Load event icons
   for (const event of props.events) {
     if (!eventIcons.value[event.eventCategory]) {
       eventIcons.value[event.eventCategory] = await createMapIcon('event', event.eventCategory);
     }
   }
 });
+
+// Watch for changes in props.events to handle new events dynamically
+watch(
+  () => props.events,
+  async (newEvents, oldEvents) => {
+    // Identify new events by comparing with old events
+    const newEventCategories = newEvents
+      .filter((event) => !oldEvents?.some((oldEvent) => oldEvent.id === event.id))
+      .map((event) => event.eventCategory);
+
+    // Generate icons for new event categories
+    for (const category of new Set(newEventCategories)) {
+      if (!eventIcons.value[category]) {
+        console.log(`Generating icon for new event category: ${category}`);
+        eventIcons.value[category] = await createMapIcon('event', category);
+      }
+    }
+  },
+  { deep: true }
+);
 </script>
 
 

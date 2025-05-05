@@ -260,13 +260,13 @@ function remove() {
             id="marker-latitude"
             label="Latitude"
             type="number"
-            v-model="(localItem as Marker).latitude"
+            v-model.number="(localItem as Marker).latitude"
           />
           <InputText
             id="marker-longitude"
             label="Longitude"
             type="number"
-            v-model="(localItem as Marker).longitude"
+            v-model.number="(localItem as Marker).longitude"
           />
         </div>
       </div>
@@ -353,13 +353,13 @@ function remove() {
             id="event-latitude"
             label="Latitude"
             type="number"
-            v-model="(localItem as Event).latitude"
+            v-model.number="(localItem as Event).latitude"
           />
           <InputText
             id="event-longitude"
             label="Longitude"
             type="number"
-            v-model="(localItem as Event).longitude"
+            v-model.number="(localItem as Event).longitude"
           />
         </div>
       </div>
