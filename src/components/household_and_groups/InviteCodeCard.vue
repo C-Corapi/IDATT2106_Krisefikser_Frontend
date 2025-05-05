@@ -21,7 +21,7 @@ defineProps({
 /** SE OGSÅ MAIN.CSS */
 
 .invite-container {
-  background-color: var(--color-blue);
+  background-color: var(--color-heading);
   text-align: center;
   font-size: 1.2rem;
   color: var(--color-header-text);
@@ -42,7 +42,7 @@ defineProps({
 .invite-code {
   border: 4px solid var(--color-orange);
   border-radius: 1rem;
-  background-color: var(--color-blue);
+  background-color: var(--color-heading);
   text-align: center;
   font-size: 1.2rem;
   color: var(--color-header-text);

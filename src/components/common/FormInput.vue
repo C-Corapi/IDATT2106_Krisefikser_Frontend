@@ -108,7 +108,7 @@ const charCount = computed(() => {
       :maxlength="maxlength"
       :min="min"
       :step="step"
-      :class="inputClasses"
+      :class="isValid !== null ? inputClasses : null"
       @input="updateValue"
     />
 

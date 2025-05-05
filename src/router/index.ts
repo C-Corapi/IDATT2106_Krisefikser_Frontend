@@ -33,6 +33,13 @@ const router = createRouter({
 
       component: () => import('../views/user/RegisterView.vue'),
     },
+
+    {
+      path: '/auth/reset-password',
+      name: 'reset-password',
+
+      component: () => import('../views/user/ResetPasswordView.vue'),
+    },
     {
       path: '/profile',
       name: 'profile',
@@ -121,6 +128,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to, from, next) => {
+  console.log('Navigating to:', to.fullPath);
   const isAuthenticated = isTokenValid();
   if (to.matched.some(record => record.meta.requiresAuth) && !isAuthenticated) {
     next({ name: 'login' })
