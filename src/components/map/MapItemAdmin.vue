@@ -14,8 +14,8 @@ import { EVENT_CATEGORIES } from '@/types/Event';
 import { createEvent, updateEvent, deleteEvent } from '@/api/apiMapEvent';
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
 
-import InputText from '@/components/common/InputText.vue';
-import InputSelector from '@/components/common/InputSelect.vue';
+import FormInput from '@/components/common/FormInput.vue';
+import FormSelect from '@/components/common/FormSelect.vue';
 import InputTime from '@/components/common/InputTime.vue';
 import VueDatePicker from '@vuepic/vue-datepicker';
 import '@vuepic/vue-datepicker/dist/main.css'
@@ -56,10 +56,10 @@ watch(
 const EXCLUDED_MARKER_CATEGORIES: MarkerCategory[] = ['HJEM', 'MØTESTED', 'PERSON'];
 
 const markerCategoryOptions = Object.entries(MARKER_CATEGORIES)
-  .filter(([value]) => !EXCLUDED_MARKER_CATEGORIES.includes(value as MarkerCategory))
-  .map(([value, label]) => ({
-    value: value as MarkerCategory,
-    label,
+  .filter(([key]) => !EXCLUDED_MARKER_CATEGORIES.includes(key as MarkerCategory))
+  .map(([key, value]) => ({
+    value: key,  // key is the value of the category (e.g., 'PERSON')
+    text: value, // use `text` instead of `label`
   }));
 
 const isRestrictedMarker = computed(() => {
@@ -72,7 +72,7 @@ const isRestrictedMarker = computed(() => {
 
 const eventCategoryOptions = Object.entries(EVENT_CATEGORIES).map(([value, label]) => ({
   value: value as Event['eventCategory'],
-  label,
+  text: label,  // Change `label` to `text`
 }));
 
 // =============================
@@ -233,9 +233,8 @@ function remove() {
     <div v-if="isMarker" class="content-details">
       <div class="group">
         <div class="group-title">Navn</div>
-        <InputText
+        <FormInput
           id="marker-name"
-          label="Navn"
           v-model="(localItem as Marker).name"
           multiline
         />
@@ -243,19 +242,16 @@ function remove() {
 
       <div class="group">
         <div class="group-title">Beskrivelse</div>
-        <InputText
+        <FormInput
           id="marker-description"
-          label="Beskrivelse"
           v-model="(localItem as Marker).description"
-          multiline
         />
       </div>
 
       <div class="group">
         <div class="group-title">Kategori</div>
-        <InputSelector
+        <FormSelect
           id="marker-category"
-          label="Kategori"
           v-model="(localItem as Marker).category"
           :options="markerCategoryOptions"
           :disabled="isRestrictedMarker"
@@ -265,13 +261,13 @@ function remove() {
       <div class="group">
         <div class="group-title">Posisjon</div>
           <div class="group-coordinates">
-          <InputText
+          <FormInput
             id="marker-latitude"
             label="Latitude"
             type="number"
             v-model.number="(localItem as Marker).latitude"
           />
-          <InputText
+          <FormInput
             id="marker-longitude"
             label="Longitude"
             type="number"
@@ -286,9 +282,8 @@ function remove() {
     <div v-if="isEvent" class="content-details">
       <div class="group">
         <div class="group-title">Tittel</div>
-        <InputSelector
+        <FormSelect
           id="event-title"
-          label="Tittel"
           v-model="(localItem as Event).eventCategory"
           :options="eventCategoryOptions"
         />
@@ -315,11 +310,9 @@ function remove() {
       <!-- EVENT DESCRIPTION -->
       <div class="group">
         <div class="group-title">Beskrivelse</div>
-        <InputText
+        <FormInput
           id="event-description"
-          label="Beskrivelse"
           v-model="(localItem as Event).description"
-          multiline
         />
       </div>
 
@@ -354,34 +347,33 @@ function remove() {
           />
       </div>
 
+      <!-- EVENT RADIUS -->
+      <div class="group">
+        <div class="group-title">Radius</div>
+        <FormInput
+          id="event-radius"
+          type="number"
+          v-model="(localItem as Event).radius"
+        />
+      </div>
+
       <!-- EVENT POSITION -->
       <div class="group">
         <div class="group-title">Posisjon</div>
           <div class="group-coordinates">
-          <InputText
+          <FormInput
             id="event-latitude"
             label="Latitude"
             type="number"
             v-model.number="(localItem as Event).latitude"
           />
-          <InputText
+          <FormInput
             id="event-longitude"
             label="Longitude"
             type="number"
             v-model.number="(localItem as Event).longitude"
           />
         </div>
-      </div>
-
-      <!-- EVENT RADIUS -->
-      <div class="group">
-        <div class="group-title">Radius</div>
-        <InputText
-          id="event-radius"
-          label="Radius"
-          type="number"
-          v-model="(localItem as Event).radius"
-        />
       </div>
     </div>
   </div>
@@ -396,7 +388,7 @@ function remove() {
   background: var(--color-heading);
   color: white;
   border-radius: 10px;
-  width: 50%;
+  width: fit-content;
   height: fit-content;
   max-height: 100%;
 }
@@ -424,7 +416,6 @@ function remove() {
 }
 
 .group.admin {
-  margin-top: 0rem;
   width: 100%;
 }
 
