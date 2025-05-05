@@ -79,7 +79,7 @@ const formatLabel = (label: string) => {
   text-align: center;
   cursor: pointer;
   transition: background-color 0.3s ease;
-  margin-top: 0;
+
 }
 
 .sidebar-toggle {

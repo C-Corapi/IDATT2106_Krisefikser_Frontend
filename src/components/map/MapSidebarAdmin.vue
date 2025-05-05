@@ -109,8 +109,6 @@ h2 {
 
 .list {
   width: 100%;
-  margin-bottom: 0.5rem;
-  padding-bottom: 0.5rem;
   border-bottom: 1px solid #ccc;
 }
 
@@ -139,7 +137,6 @@ h2 {
   font-size: 18px;
   cursor: pointer;
   justify-content: center;
-  margin-top: 0px;
 }
 
 .left-group span {

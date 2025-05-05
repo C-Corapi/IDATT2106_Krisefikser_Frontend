@@ -72,7 +72,6 @@ const emit = defineEmits<{
   border: none;
   cursor: pointer;
   transition: background-color 0.2s ease;
-  margin-top: 0;
 }
 
 .admin-btn:hover {
