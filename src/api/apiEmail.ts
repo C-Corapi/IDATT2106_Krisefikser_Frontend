@@ -13,7 +13,7 @@ export async function requestResetPasswordLink(email: string): Promise<void> {
 
 export async function resetPassword(resetPasswordRequest: ResetPasswordDto): Promise<void> {
   try {
-    await authClient.patch('/reset-password', resetPasswordRequest );
+    await apiClient.patch('/user/reset-password', resetPasswordRequest );
   } catch (error) {
     throw error;
   }
