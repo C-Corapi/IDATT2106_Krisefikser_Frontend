@@ -124,6 +124,12 @@ const router = createRouter({
 
       component: () => import('@/views/user/EditProfileView.vue')
     },
+    {
+      path: '/about-us',
+      name: 'about-us',
+
+      component: () => import('@/views/information/AboutUsView.vue')
+    },
   ],
 })
 
