@@ -30,8 +30,8 @@ h2 {
   color: var(--color-heading);
   font-size: 1rem;
   font-weight: 500;
-  margin-bottom: 0.5rem;
-  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+  margin-top: 1rem;
 
 }
 
@@ -55,6 +55,7 @@ header{
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   width: 90%;
   justify-items: center;
+  align-items: flex-start;
   gap: 1.5rem;
 }
 
@@ -114,7 +115,7 @@ header{
 }
 
 button {
-  width: 300px;
+  width: 280px;
   height: 50px;
   background-color: var(--color-orange);
   color: var(--color-accent-1);
@@ -138,9 +139,10 @@ form {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   height: 100%;
 }
+
+
 
 .form-columns {
   display: flex;
@@ -182,13 +184,22 @@ body {
 
 /******* LIST STYLES *******/
 
+.container {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
 .list-container {
   display: flex;
   flex-direction: column;
   width: 100%;
+  height: 100%;
   border: 1px solid var(--color-border, #ccc);
   border-radius: 1rem;
   padding: 1rem;
+  align-items: center;
 }
 .underline {
   text-decoration: underline;
@@ -221,9 +232,11 @@ body {
 }
 
 .entry-list {
+
   list-style-type: none;
   padding: 0;
   color: var(--color-heading, #333);
+  width: 100%;
 }
 
 .entry {
@@ -232,7 +245,12 @@ body {
   border-bottom: 1px solid var(--color-border, #ccc);
   color: var(--color-heading, #333);
   position: relative;
-  cursor: pointer;
+}
+
+.entry-title-container {
+  display: flex;
+  justify-content: space-between; /* Ensure space between text and button */
+  flex: 1;
 }
 
 .entry-title {

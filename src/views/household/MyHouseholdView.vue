@@ -149,7 +149,7 @@
       :category="'ALL'"
       :is-clickable="true"
     />
-    <AllUsersList :users="users" :members="members" :ownerId="ownerId"/>
+    <AllUsersList :users="users" :members="members" :ownerId="ownerId" :isEditable="false"/>
 
     <div v-if="isLoading" class="loading">Laster inn kart...</div>
 

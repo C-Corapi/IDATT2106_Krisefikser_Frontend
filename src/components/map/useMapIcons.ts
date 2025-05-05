@@ -65,16 +65,16 @@ const EventIconBase = (emoji: string) =>
 export const iconComponents = {
 
   // EVENTS
-  BRANN: EventIconBase('🔥'),
   OVERSVØMMELSE: EventIconBase('🌊'),
   JORDSKJELV: EventIconBase('🌀'),
-  ATOMUHELL: EventIconBase('☢️'),
   ORKAN: EventIconBase('🌪️'),
   TORNADO: EventIconBase('🌪️'),
-  SKOGBRANN: EventIconBase('🌲'),
+  BRANN: EventIconBase('🔥'),
   JORDSKRED: EventIconBase('⛰️'),
+  TSUNAMI: EventIconBase('🌊'),
   SKYTEEPISODE: EventIconBase('🔫'),
   BOMBING: EventIconBase('💣'),
+  ATOMUHELL: EventIconBase('☢️'),
   STRØMBRUDD: EventIconBase('⚡'),
   VANNMANGEL: EventIconBase('🚱'),
   BROKOLLAPS: EventIconBase('🌉'),

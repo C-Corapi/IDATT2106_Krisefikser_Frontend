@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { defineProps, defineEmits } from 'vue';
 import type { MarkerDto as Marker } from '@/types/dto/MarkerDto';
-import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto';
-import type { MarkerCategory } from '@/types/dto/MarkerDto';
+import { MARKER_CATEGORIES } from '@/types/Marker';
+import type { MarkerCategory } from '@/types/Marker';
 import type { Event } from '@/types/Event';
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
 import { X } from 'lucide-vue-next';

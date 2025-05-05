@@ -1,35 +1,23 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue';
-import TheMap from '../../components/map/TheMap.vue';
-import Sidebar from '../../components/map/MapSidebar.vue';
-import AdminSidebar from '../../components/map/MapSidebarAdmin.vue';
-import AdminHeader from '../../components/map/MapAdminHeader.vue';
-import AdminItem from '../../components/map/MapItemAdmin.vue';
-import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '../../api/apiMapMarker.ts';
-import { events } from '../../api/apiMapEvent.ts'; // LIST OF EVENTS
-import type { MarkerCategory } from '../../api/apiMapMarker.ts';
-import '../../api/apiMapEvent.ts';
-import { isAuthenticated } from '@/api/authentication.ts';
-import { hasHousehold } from '@/api/apiHousehold.ts';
-import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto.ts';
-import type { Event, EventCategories } from '@/types/Event.ts';
-import { EVENT_CATEGORIES } from '@/types/dto/EventDto.ts';
-import { MARKER_CATEGORIES } from '@/types/dto/MarkerDto.ts';
+import { ref, onMounted, computed, watch, nextTick } from 'vue';
+import TheMap from '@/components/map/TheMap.vue';
+import Sidebar from '@/components/map/MapSidebar.vue';
+import AdminSidebar from '@/components/map/MapSidebarAdmin.vue';
+import AdminHeader from '@/components/map/MapAdminHeader.vue';
+import AdminItem from '@/components/map/MapItemAdmin.vue';
 
-/* Sample event fetching logic
-const fetchEvents = async (): Promise<Event[]> => {
-  return new Promise(resolve => {
-    setTimeout(() => {
-      resolve([
-        { id: 101, eventCategory: 'ATOMUHELL', description: 'Nuclear spill event', latitude: 63.431, longitude: 10.4, radius: 200, crisisLevel: 'HIGH', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 100000) },
-        { id: 102, eventCategory: 'OVERSVØMMELSE', description: 'Severe flooding in Trondheim', latitude: 63.433, longitude: 10.36, radius: 500, crisisLevel: 'MEDIUM', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 200000) },
-        { id: 103, eventCategory: 'BRANN', description: 'Forest fire near Trondheim', latitude: 63.434, longitude: 10.386, radius: 250, crisisLevel: 'CRITICAL', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 300000) },
-        { id: 104, eventCategory: 'JORDSKJELV', description: 'Minor earthquake detected', latitude: 63.436, longitude: 10.37, radius: 200, crisisLevel: 'LOW', startTime: new Date(Date.now()), endTime: new Date(Date.now() + 400000) }
-      ]);
-    }, 500); // Simulated API delay
-  });
-};
-*/
+import { isAuthenticated } from '@/api/authentication';
+import { hasHousehold } from '@/api/apiHousehold';
+
+import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '@/api/apiMapMarker';
+import type { MarkerCategory } from '@/types/Marker';
+import type { Marker } from '@/types/Marker';
+import '@/api/apiMapEvent';
+
+import type { Event, EventCategories } from '@/types/Event';
+import { events } from '@/api/apiMapEvent'; // LIST OF EVENTS
+import { EVENT_CATEGORIES } from '@/types/Event';
+import { MARKER_CATEGORIES } from '@/types/Marker';
 
 const markers = ref<Marker[]>([]);
 const loading = ref(false);
@@ -97,15 +85,25 @@ function handleAddMarker() {
   console.log("Add MARKER button clicked");
   selectedItem.value = null;
   createEvent.value = false;
-  createMarker.value = true; // Show marker creation
+
+  // Toggle to false before true to retrigger watcher
+  createMarker.value = false;
+  nextTick(() => {
+    createMarker.value = true;
+  });
 }
 
 function handleAddEvent() {
   console.log("Add EVENT button clicked");
   selectedItem.value = null;
   createMarker.value = false;
-  createEvent.value = true; // Show event creation
+
+  createEvent.value = false;
+  nextTick(() => {
+    createEvent.value = true;
+  });
 }
+
 
 
 onMounted(async () => {
@@ -150,7 +148,7 @@ onMounted(async () => {
       @toggle-section="(section: keyof typeof menuSelection) => menuSelection[section] = !menuSelection[section]"
     />
 
-    <main class="map-area">
+    <div class="map-area">
       <div v-if="loading" class="loading">Loading map...</div>
       <div v-else-if="error" class="error">
         <p>{{ error }}</p>
@@ -162,7 +160,7 @@ onMounted(async () => {
         :is-admin="isAdmin"
         @update:selectedItem="handleSelectedItemUpdate"
         />
-    </main>
+    </div>
   </div>
   <!-- ADMIN AREA -->
   <div v-if="isAdmin" class="admin-area">

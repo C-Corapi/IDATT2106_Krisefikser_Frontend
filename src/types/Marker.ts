@@ -1,0 +1,38 @@
+export const MARKER_CATEGORIES = {
+  HJEM: 'Hjem',
+  MØTESTED: 'Møtested',
+  SYKEHUS: 'Sykehus',
+  TILFLUKSROM: 'Tilfluktsrom',
+  BRANNSTASJON: 'Brannstasjon',
+  HJERTESTARTER: 'Hjertestarter',
+  DRIVSTOFF: 'Drivstoff',
+  VANNFYLLING: 'Vannfylling',
+  MATSTASJON: 'Matstasjon',
+  INFORMASJON: 'Informasjon',
+  UTSTYRSSENTRAL: 'Utstyrssentral'
+} as const;
+
+export type MarkerCategory = keyof typeof MARKER_CATEGORIES;
+
+export type AdminMarkerCategory = Exclude<MarkerCategory, 'HJEM' | 'MØTESTED'>;
+export interface Marker {
+  id?: number;
+  name: string;
+  description: string;
+  latitude: number;
+  longitude: number;
+  category: MarkerCategory;
+}
+
+// Define temporary marker and event objects
+export function createBlankMarker(): Marker {
+  return {
+    name: '',
+    description: '',
+    category: "SYKEHUS",
+    latitude: 0,
+    longitude: 0
+  }
+};
+
+

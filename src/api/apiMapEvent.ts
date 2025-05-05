@@ -28,7 +28,7 @@ export function subscribeToEvents() {
       startTime: new Date(eventDto.startTime),
       endTime: new Date(eventDto.endTime),
     }
-    if (messageEvent.eventOperation === ' CREATE') {
+    if (messageEvent.eventOperation === 'CREATE') {
       events.value.push(newEvent)
     } else if (messageEvent.eventOperation === 'DELETE') {
       const index = events.value.findIndex((event: Event) => event.id === newEvent.id)

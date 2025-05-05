@@ -40,6 +40,13 @@ const confirmModal = () => {
 </template>
 
 <style scoped>
+
+.alert-title {
+  font-size: 2rem;
+  margin-bottom: 10px;
+
+}
+
 .modal-overlay {
   z-index: 10;
 
@@ -48,5 +55,4 @@ const confirmModal = () => {
 .modal-content {
   z-index: 1000;
 }
-
 </style>

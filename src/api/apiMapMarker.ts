@@ -1,39 +1,19 @@
 import axios from 'axios';
 import type { AxiosResponse } from 'axios';
 import { apiClient } from '@/api/apiClient.ts';
+
+import type { Marker } from '@/types/Marker.ts';
 import type { MarkerDto } from '@/types/dto/MarkerDto';
 
 // ----------------MARKER API----------------
 const BASE_URL = 'http://localhost:8080/marker';
 const BASE_HOUSEHOLD_URL = 'http://localhost:8080/household';
 
-
-// Interface to represent the structure of a marker
-export type MarkerCategory =
-  | "HJEM"
-  | "MØTESTED"
-  | "SYKEHUS"
-  | "TILFLUKSROM"
-  | "BRANNSTASJON"
-  | "HJERTESTARTER"
-  | "DRIVSTOFF"
-  | "VANNSTASJON"
-  | "MATSTASJON"
-  | "INFORMASJON"
-  | "UTSTYRSSENTRAL";
-export interface Marker {
-  id: number;
-  name: string;
-  description: string;
-  latitude: number;
-  longitude: number;
-  category: MarkerCategory;
-}
-
-export const createMarker = async (markerDto: MarkerDto): Promise<MarkerDto> => {
+// WORKS WITH PUBLIC MARKERS
+export const createMarker = async (markerDto: MarkerDto): Promise<Marker> => {
   try {
     console.log('Creating marker with DTO:', markerDto);
-    const response: AxiosResponse<MarkerDto> = await apiClient.post(`${BASE_URL}/create-marker`, markerDto);
+    const response: AxiosResponse<Marker> = await apiClient.post(`${BASE_URL}/create-marker`, markerDto);
     console.log('Response from createMarker:', response.data);
     return response.data;
   } catch (error) {
