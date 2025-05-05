@@ -134,8 +134,6 @@ function isActiveLevel(level: string): boolean {
   return false;
 }
 
-
-
 function toggleCrisisLevel(level: string) {
   if (localItem.value && isEvent.value) {
     const event = localItem.value as Event;

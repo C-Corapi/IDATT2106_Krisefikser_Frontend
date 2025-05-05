@@ -20,7 +20,7 @@ const props = defineProps<{
 }>();
 
 // Emit selectedItem to the parent (MapView)
-const emit = defineEmits(['update:selectedItem']);
+const emit = defineEmits(['update:selectedItem', 'edit']);
 
 const handleItemSelect = (item: Marker | Event) => {
   console.log('Item selected:', item); // This is to log the selected item for debugging
@@ -150,9 +150,6 @@ watch(selectedItem, (newVal) => {
   }
 });
 
-// Only show if icon is ready
-const isIconsLoaded = ref(false);
-
 // Mount event and marker icons
 onMounted(async () => {
   isMounted.value = true;
@@ -257,6 +254,7 @@ watch(
         :selected-item="selectedItem"
         :is-admin="props.isAdmin"
         @close="closeOverlay"
+        @edit="item => emit('edit', item)"
       />
     </LMap>
   </div>

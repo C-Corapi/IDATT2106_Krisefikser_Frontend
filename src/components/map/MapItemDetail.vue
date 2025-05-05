@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { defineProps, defineEmits } from 'vue';
-import type { MarkerDto as Marker } from '@/types/dto/MarkerDto';
+import type { Marker } from '@/types/Marker';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 import type { MarkerCategory } from '@/types/Marker';
 import type { Event } from '@/types/Event';
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
-import { X } from 'lucide-vue-next';
+import { X, Pencil } from 'lucide-vue-next';
 import VueDatePicker from '@vuepic/vue-datepicker';
 import { nb } from 'date-fns/locale';
 import '@vuepic/vue-datepicker/dist/main.css';
@@ -17,10 +17,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'close'): void;
-  (e: 'edit-marker', marker: Marker): void;
-  (e: 'edit-event', event: Event): void;
-  (e: 'delete-marker', marker: Marker): void;
-  (e: 'delete-event', event: Event): void;
+  (e: 'edit', item: Marker | Event): void;
 }>();
 
 // Type guard to check if selectedItem is a Marker
@@ -59,11 +56,32 @@ function formatDateTime(value: string | number | Date): string {
 
   return `${dateString}, klokken ${time}`;
 }
+
+function handleEditClick(item: Marker | Event) {
+  if (isMarker(item)) {
+    console.log('MAPITEMDETAIL edit marker:', item);
+    emit('edit', item);
+  } else if (isEvent(item)) {
+    emit('edit', item);
+    console.log('MAPITEMDETAIL edit event:', item);
+  }
+}
 </script>
 
 <template>
   <div v-if="selectedItem" class="container" @click.self="emit('close')">
     <div class="content">
+      <!-- TOP BUTTON ROW -->
+      <button class="close-button" @click="emit('close')">
+        <X :size="20" />
+      </button>
+      <button
+        v-if="isAdmin"
+        class="admin-btn edit"
+        @click="() => selectedItem && handleEditClick(selectedItem)"
+        >
+        <Pencil :size="20"/>
+      </button>
 
       <!-- MARKER -->
       <template v-if="isMarker(selectedItem)">
@@ -143,10 +161,6 @@ function formatDateTime(value: string | number | Date): string {
           </div>
         </div>
       </template>
-
-      <button class="close-button" @click="emit('close')">
-        <X :size="20" />
-      </button>
     </div>
   </div>
 </template>
@@ -205,6 +219,18 @@ function formatDateTime(value: string | number | Date): string {
   margin-top: 0px;
 }
 
+.admin-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-orange);
+  border: 1px solid #ffffff;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+}
+
 .group {
   margin-top: 1.5rem;
 }
@@ -234,30 +260,6 @@ function formatDateTime(value: string | number | Date): string {
   background-color: var(--color-orange);
 }
 
-.group-title.admin::before,
-.group-title.admin::after {
-  height: 5px;
-  border-top: 10px dotted var(--color-orange); /* Makes the line dotted */
-  background-color: transparent; /* Ensures the background doesn't overlap the dotted border */
-}
-
-.group.admin {
-  padding-top: 1rem;
-  padding-bottom: 2rem;
-}
-
-.admin-btn-group {
-  display: flex;
-  justify-content: space-between;
-  padding-bottom: 1rem;
-  border-bottom: 10px dotted var(--color-orange);
-}
-
-.admin-btn-left {
-  display: flex;
-  gap: 1rem;
-}
-
 .admin-btn {
   display: flex;
   align-items: center;
@@ -270,18 +272,6 @@ function formatDateTime(value: string | number | Date): string {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
   justify-content: center;
   margin-top: 0px;
-}
-
-.admin-btn.delete {
-  background: rgb(189, 0, 0);
-}
-
-.admin-btn.save {
-  background: rgb(0, 189, 0);
-}
-
-.admin-btn.restore {
-  background: rgb(208, 163, 0);
 }
 
 .crisis-levels {

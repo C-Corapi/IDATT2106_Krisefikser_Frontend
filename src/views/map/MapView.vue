@@ -23,6 +23,7 @@ const markers = ref<Marker[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
 const selectedItem = ref<Marker | Event | null>(null);
+const adminSelectedItem = ref<Marker | Event | null>(null);
 
 // Item selection from TheMap component
 const handleSelectedItemUpdate = (item: Marker | Event) => {
@@ -71,14 +72,15 @@ const filteredEvents = computed(() =>
 const isAdmin = true; // REPLACE WITH ACTUAL AUTHENTICATION CHECK
 const createMarker = ref(false); // Flag to show marker creation modal
 const createEvent = ref(false); // Flag to show event creation modal
+const isEditing = ref(false); // Flag to indicate if the item is being edited
 
-// Event handlers for editing
-function handleEditMarker(marker: Marker) {
-  selectedItem.value = marker;
-}
-function handleEditEvent(event: Event) {
-  selectedItem.value = event;
-}
+const handleEdit = (item: Marker | Event) => {
+  console.log('MAPVIEW EDIT:', item);
+  adminSelectedItem.value = item;
+  isEditing.value = true;
+  createMarker.value = false;
+  createEvent.value = false;
+};
 
 // Event handlers for adding new items
 function handleAddMarker() {
@@ -159,6 +161,7 @@ onMounted(async () => {
         :events="filteredEvents"
         :is-admin="isAdmin"
         @update:selectedItem="handleSelectedItemUpdate"
+        @edit="handleEdit"
         />
     </div>
   </div>
@@ -170,14 +173,13 @@ onMounted(async () => {
     />
     <div class="admin-page">
       <AdminSidebar
+        :selectedItem="adminSelectedItem"
         :markers="markers"
         :events="events"
-        :selectedItem="selectedItem"
-        @edit-marker="handleEditMarker"
-        @edit-event="handleEditEvent"
       />
       <AdminItem
-        :selectedItem="selectedItem"
+        :selectedItem="adminSelectedItem"
+        :isEditing="isEditing"
         :createMarker="createMarker"
         :createEvent="createEvent"
       />
