@@ -102,4 +102,14 @@ export const updateMarker = async (markerDto: Marker): Promise<string> => {
     console.error('Update marker failed:', error)
     throw new Error('Error updating marker')
   }
-}
+};
+
+// Delete a marker
+export const deleteMarker = async (id: number): Promise<void> => {
+  try {
+    await apiClient.delete(`/marker/admin/delete-marker/${id}`);
+  } catch (error) {
+    console.error(`Failed to delete marker with ID ${id}:`, error);
+    throw new Error('Error deleting marker');
+  }
+};

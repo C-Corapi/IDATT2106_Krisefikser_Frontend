@@ -6,7 +6,7 @@ import type { Marker } from '@/types/Marker';
 import type { MarkerCategory } from '@/types/Marker';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 import { createBlankMarker } from '@/types/Marker';
-import { createMarker, updateMarker } from '@/api/apiMapMarker';
+import { createMarker, updateMarker, deleteMarker } from '@/api/apiMapMarker';
 
 import type { Event } from '@/types/Event';
 import { createBlankEvent } from '@/types/Event';
@@ -37,7 +37,7 @@ const props = defineProps<{
 const backup = ref<Marker | Event | null>(null);
 const startDate = ref<Date | null>(null);
 const endDate = ref<Date | null>(null);
-const localItem = ref<Marker | Event | null>(null);
+let localItem = ref<Marker | Event | null>(null);
 const createMode = ref(false);
 
 // =============================
@@ -194,6 +194,13 @@ function remove() {
   if (isEvent.value) {
     deleteEvent(localItem.value as Event);
   } else {
+    if (localItem.value?.id !== undefined) {
+      deleteMarker(localItem.value.id);
+      console.log('Deleting marker with ID:', localItem.value.id); // Debug
+      localItem.value = null; // Clear selected item
+    } else {
+      console.warn('Cannot delete marker: ID is undefined');
+    }
     console.log('Removing marker:', localItem.value); // Debug
   }
 
@@ -204,7 +211,7 @@ function remove() {
 </script>
 
 <template>
-  <div v-if="selectedItem || createMode" class="container">
+  <div v-if="localItem || createMode" class="container">
     <!-- Admin buttons -->
     <div class="group admin">
       <div class="admin-btn-group">
