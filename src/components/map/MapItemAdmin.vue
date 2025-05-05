@@ -441,6 +441,7 @@ function remove() {
 }
 
 .admin-btn {
+  all: unset;
   display: flex;
   align-items: center;
   justify-content: center;
