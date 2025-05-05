@@ -29,6 +29,7 @@ const props = defineProps<{
   selectedItem: Marker | Event | null;
   createMarker: boolean;
   createEvent: boolean;
+  isEditing: boolean;
 }>();
 
 // =============================
@@ -38,7 +39,6 @@ const backup = ref<Marker | Event | null>(null);
 const startDate = ref<Date | null>(null);
 const endDate = ref<Date | null>(null);
 const localItem = ref<Marker | Event | null>(null);
-const editMode = ref(false);
 const createMode = ref(false);
 
 // =============================
@@ -46,6 +46,13 @@ const createMode = ref(false);
 // =============================
 const isMarker = computed(() => isMarkerType(localItem.value));
 const isEvent = computed(() => isEventType(localItem.value));
+const editMode = ref(props.isEditing);
+watch(
+  () => props.isEditing,
+  (newVal) => {
+    editMode.value = newVal;
+  }
+);
 
 const EXCLUDED_MARKER_CATEGORIES: MarkerCategory[] = ['HJEM', 'MØTESTED', 'PERSON'];
 
@@ -159,6 +166,7 @@ function save() {
       createEvent(event);
     } else {
       updateEvent(event);
+      console.log('FRONTEND CALL:', event); // Debug
     }
   } else if (isMarker.value) {
     if (createMode.value) {
@@ -166,7 +174,7 @@ function save() {
 
       console.log('Creating new marker:', localItem.value); // Debug
     } else {
-      console.log('Updating existing marker:', localItem.value); // Debug
+      console.log('FRONTEND CALL:', localItem.value); // Debug
 
     }
   }

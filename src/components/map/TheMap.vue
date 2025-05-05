@@ -176,7 +176,7 @@ watch(
   async (newEvents, oldEvents) => {
     // Identify new events by comparing with old events
     const newEventCategories = newEvents
-      .filter((event) => !oldEvents?.some((oldEvent) => oldEvent.id === event.id))
+      .filter((event) => !oldEvents?.some((oldEvent) => oldEvent === event))
       .map((event) => event.eventCategory);
 
     // Generate icons for new event categories

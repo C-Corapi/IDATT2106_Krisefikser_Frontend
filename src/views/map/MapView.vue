@@ -15,7 +15,7 @@ import type { Marker } from '@/types/Marker';
 import '@/api/apiMapEvent';
 
 import type { Event, EventCategories } from '@/types/Event';
-import { events } from '@/api/apiMapEvent'; // LIST OF EVENTS
+import { events, getAllEvents, subscribeToEvents } from '@/api/apiMapEvent';
 import { EVENT_CATEGORIES } from '@/types/Event';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 
@@ -105,8 +105,6 @@ function handleAddEvent() {
     createEvent.value = true;
   });
 }
-
-
 
 onMounted(async () => {
   try {
