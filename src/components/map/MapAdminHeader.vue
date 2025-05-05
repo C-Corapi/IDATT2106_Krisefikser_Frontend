@@ -61,21 +61,39 @@ const emit = defineEmits<{
 }
 
 .admin-btn {
+  all: unset;
+  text-align: center;
+  height: 100%;
   display: flex;
+  flex-direction: row;
   align-items: center;
+  text-decoration: none;
+  padding: 20px 20px;
+  transition: all 0.2s ease;
   gap: 0.5rem;
-  background-color: var(--color-orange);
-  color: white;
-  font-weight: 500;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
+  font-size: 16px;
+  position: relative;
+  color: var(--color-header-text);
+  background: none;
   border: none;
   cursor: pointer;
-  transition: background-color 0.2s ease;
 }
 
-.admin-btn:hover {
-  background-color: darkorange;
+.admin-btn:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 2px;
+  background-color: gray;
+  transition: width 0.2s ease;
+  pointer-events: none;
+}
+
+.admin-btn:hover:after {
+  width: 90%;
 }
 
 .icon {
