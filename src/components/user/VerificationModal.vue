@@ -77,57 +77,12 @@ const handleVerify = async () => {
 
 <style scoped>
 .modal-overlay {
-  position: fixed;
   z-index: 9999;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  max-height: 100vh;
   overflow-y: auto;
 }
 .modal-content {
-  position: relative;
   z-index: 10000;
-  background: var(--vt-c-white);
-  padding: 2rem;
-  border-radius: 1rem;
-  width: 800px;
-  max-width: 90%;
-  max-height: 90vh;
-  text-align: center;
-  color: var(--color-text);
   overflow-y: auto;
-}
-
-.error-message {
-  color: #ff4d4d;
-  background-color: rgba(255, 77, 77, 0.1);
-  border: 1px solid #ff4d4d;
-  border-radius: 4px;
-  padding: 10px 15px;
-  width: 80%;
-  text-align: center;
-  font-weight: 500;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.success-message {
-  color: green;
-  background-color: rgba(56, 193, 114, 0.05);
-  border: 1px solid green;
-  border-radius: 4px;
-  padding: 10px 15px;
-  width: 80%;
-  text-align: center;
-  font-weight: 500;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 </style>
