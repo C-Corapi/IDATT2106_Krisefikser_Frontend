@@ -1,4 +1,5 @@
 export const MARKER_CATEGORIES = {
+  PERSON: 'Person',
   HJEM: 'Hjem',
   MØTESTED: 'Møtested',
   SYKEHUS: 'Sykehus',
@@ -9,7 +10,7 @@ export const MARKER_CATEGORIES = {
   VANNFYLLING: 'Vannfylling',
   MATSTASJON: 'Matstasjon',
   INFORMASJON: 'Informasjon',
-  UTSTYRSSENTRAL: 'Utstyrssentral'
+  UTSTYRSENTRAL: 'Utstyrsentral'
 } as const;
 
 export type MarkerCategory = keyof typeof MARKER_CATEGORIES;

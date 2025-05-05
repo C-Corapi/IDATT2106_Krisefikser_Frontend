@@ -31,7 +31,8 @@ const handleItemSelect = (item: Marker | Event) => {
 const selectedItem = ref<Marker | Event | null>(null);
 const isMounted = ref(false);
 const userCoordinates = ref<[number, number] | null>(null);
-const centerCoordinates = ref<[number, number]>([63.43, 10.39]); // DEFAULT CENTER (TRONDHEIM)
+const centerCoordinates = ref<[number, number]>([60.6, 7]); // DEFAULT CENTER (TRONDHEIM: 63.43, 10.39)
+const initialZoom = 6; // DEFAULT ZOOM LEVEL (13.5)
 
 // Types for Leaflet Icon
 type LeafletAnyIcon = L.Icon | L.DivIcon;
@@ -199,7 +200,7 @@ watch(
     <LMap
       ref="leafletMap"
       v-if="isMounted"
-      :zoom="props.zoom || 13.5"
+      :zoom="props.zoom || initialZoom"
       :center="userCoordinates || props.center || centerCoordinates"
     >
       <LTileLayer

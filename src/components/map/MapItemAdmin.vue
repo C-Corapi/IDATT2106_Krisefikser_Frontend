@@ -47,7 +47,7 @@ const createMode = ref(false);
 const isMarker = computed(() => isMarkerType(localItem.value));
 const isEvent = computed(() => isEventType(localItem.value));
 
-const EXCLUDED_MARKER_CATEGORIES: MarkerCategory[] = ['HJEM', 'MØTESTED'];
+const EXCLUDED_MARKER_CATEGORIES: MarkerCategory[] = ['HJEM', 'MØTESTED', 'PERSON'];
 
 const markerCategoryOptions = Object.entries(MARKER_CATEGORIES)
   .filter(([value]) => !EXCLUDED_MARKER_CATEGORIES.includes(value as MarkerCategory))
@@ -56,10 +56,10 @@ const markerCategoryOptions = Object.entries(MARKER_CATEGORIES)
     label,
   }));
 
-  const isRestrictedMarker = computed(() => {
+const isRestrictedMarker = computed(() => {
   if (localItem.value && isMarker.value) {
     const item = localItem.value as Marker;
-    return item.category === 'HJEM' || item.category === 'MØTESTED';
+    return EXCLUDED_MARKER_CATEGORIES.includes(item.category);
   }
   return false;
 });

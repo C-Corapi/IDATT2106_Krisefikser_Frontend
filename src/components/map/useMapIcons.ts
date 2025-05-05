@@ -81,6 +81,7 @@ export const iconComponents = {
   SYKDOMSUTBRUDD: EventIconBase('🦠'),
 
   // MARKERS
+  PERSON: MarkerIconBase('👤', 'rgb(255, 255, 255)'),
   HJEM: MarkerIconBase('🏠', 'rgb(255, 255, 255)'),
   MØTESTED: MarkerIconBase('📍', 'rgb(255, 255, 255)'),
   SYKEHUS: MarkerIconBase('🏥', 'rgb(255, 255, 255)'),
@@ -91,6 +92,6 @@ export const iconComponents = {
   VANNSTASJON: MarkerIconBase('💧', 'rgb(255, 255, 255)'),
   MATSTASJON: MarkerIconBase('🍞', 'rgb(255, 255, 255)'),
   INFORMASJON: MarkerIconBase('ℹ️', 'rgb(255, 255, 255)'),
-  UTSTYRSSENTRAL: MarkerIconBase('🧰', 'rgb(255, 255, 255)'),
+  UTSTYRSENTRAL: MarkerIconBase('🛠️', 'rgb(255, 255, 255)'),
 };
 
