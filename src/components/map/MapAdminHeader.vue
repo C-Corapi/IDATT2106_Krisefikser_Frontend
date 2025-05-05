@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { defineEmits } from 'vue'
+import { Shield, Plus } from 'lucide-vue-next';
 
 const emit = defineEmits<{
   (e: 'create-marker'): void;
@@ -10,17 +11,17 @@ const emit = defineEmits<{
 <template>
   <header class="admin-header">
     <div class="admin-logo">
-      <IconShield class="admin-icon" />
+      <Shield class="admin-icon" />
       <span class="admin-title">Adminpanel</span>
     </div>
 
     <nav class="admin-nav">
       <button class="admin-btn" @click="$emit('create-marker')">
-        <IconPlus class="icon" /> Legg til markør
+        <Plus class="icon" /> Legg til markør
       </button>
 
       <button class="admin-btn" @click="$emit('create-event')">
-        <IconPlus class="icon" /> Legg til hendelse
+        <Plus class="icon" /> Legg til hendelse
       </button>
     </nav>
   </header>

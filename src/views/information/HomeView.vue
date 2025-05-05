@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import InformationCard from '@/components/common/InformationCard.vue'
+import InformationCard from '@/components/layout/InformationCard.vue'
 </script>
 
 <template>
@@ -34,8 +34,6 @@ import InformationCard from '@/components/common/InformationCard.vue'
 </template>
 
 <style scoped>
-
-
 .cards-wrapper {
   display: flex;
   flex-direction: row;

@@ -2,7 +2,7 @@
   import { onMounted, ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/common/FormInput.vue';
-  import { validateAddress }  from '@/api/util/addressValidation.ts';
+  import { validateAddress }  from '@/api/util/inputValidation.ts';
   import type { MemberDto } from '@/types/dto/MemberDto.ts';
   import { createHousehold, hasHousehold } from '@/api/apiHousehold.ts';
   import { createMarker } from '@/api/apiMapMarker.ts';
@@ -50,7 +50,7 @@ import AlertModal from '@/components/common/AlertModal.vue';
 
 
   const routeToHouseInviteCode = () => {
-    router.push({ path: 'house-invite-code' });
+    router.push({ path: '/house-invite-code' });
     console.log('Navigating to house invite code page...');
   };
 

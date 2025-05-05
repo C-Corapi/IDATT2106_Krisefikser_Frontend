@@ -5,6 +5,7 @@
   import { register } from '@/api/authentication.ts';
   import type { RegisterRequest } from '@/types/dto/RegisterRequest.ts';
   import PrivacyAgreementModal from '@/components/common/PrivacyAgreementModal.vue';
+import { validateEmail, validateName, validatePassword, validateRepeatPassword } from '@/api/util/inputValidation';
 
   const title = 'Opprett bruker';
   const description = 'Vennligst oppgi nødvendig informasjon for å registrere deg.';
@@ -46,12 +47,6 @@
   const isPasswordValid = ref<boolean | undefined>(undefined);
   const isEmailValid = ref<boolean | undefined>(undefined);
   const isRepeatPasswordValid = ref<boolean | undefined>(undefined);
-  const passwordRequirements = ref([
-    { text: '', isValid: false },
-    { text: '', isValid: false },
-    { text: '', isValid: false },
-    { text: '', isValid: false }
-  ]);
   const isPrivacyAgreementValid = ref<boolean | undefined>(undefined);
   const showPrivacyModal = ref(false);
 
@@ -59,31 +54,19 @@
 
   const routeToLogin = () => {
     // Replace with your desired navigation logic
-    router.push({ path: 'login' }); // Assuming you have a route named 'Register'
+    router.push({ path: '/login' }); // Assuming you have a route named 'Register'
     console.log('Navigating to login page...');
   };
 
-  const validateFirstName = (firstName: string): boolean => /^[a-zæøåA-ZÆØÅ]+(?: [a-zæøåA-ZÆØÅ]+)*$/.test(firstName.trim());
-  const validateLastName = (lastName: string): boolean => /^[a-zæøåA-ZÆØÅ]+(?:[-' ]?[a-zæøåA-ZÆØÅ]+)*$/.test(lastName.trim());
-  const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && email.length >= 6 && email.length <= 40;
-  const validatePassword = (password: string) => {
-    passwordRequirements.value = [
-      { text: 'Minst 8 tegn', isValid: password.length >= 8 },
-      { text: 'Maksimalt 20 tegn', isValid: password.length <= 20 },
-      { text: 'Inneholder minst én liten bokstav', isValid: /[a-z]/.test(password) },
-      { text: 'Inneholder minst ett tall', isValid: /[0-9]/.test(password) }
-    ];
-  };
-  const validateRepeatPassword = (password: string, repeatPassword: string): boolean => password === repeatPassword;
   const validatePrivacyAgreement = (value: boolean): boolean => value;
 
   // Watchers for dynamic validation
 watch(firstName, (newValue) => {
-  isFirstNameValid.value = validateFirstName(newValue);
+  isFirstNameValid.value = validateName(newValue);
 });
 
 watch(lastName, (newValue) => {
-  isLastNameValid.value = validateLastName(newValue);
+  isLastNameValid.value = validateName(newValue);
 });
 
 watch(email, (newValue) => {
@@ -92,8 +75,7 @@ watch(email, (newValue) => {
 
 // Watcher for password input
 watch(password, (newValue) => {
-  validatePassword(newValue);
-  isPasswordValid.value = passwordRequirements.value.every((req) => req.isValid);
+  isPasswordValid.value = validatePassword(newValue).every((req) => req.isValid);
 });
 
 watch(repeatPassword, (newValue) => {
@@ -194,7 +176,7 @@ watch(privacyAgreement, (value) => {
             :placeholder="passwordPlaceholder"
             :required="true"
             :is-valid="isPasswordValid"
-            :requirements="passwordRequirements"
+            :requirements="validatePassword(password)"
             type="password"
             @update:model-value="(value) => (password = value)"
           />

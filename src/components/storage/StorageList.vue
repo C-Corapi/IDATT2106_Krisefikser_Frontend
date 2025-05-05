@@ -30,6 +30,21 @@ const props = defineProps({
   },
 });
 
+const expiredWarning = (item: ItemThumbnail) : string => {
+  const today = new Date();
+  const expirationDate = new Date(item.firstExpirationDate);
+  if (expirationDate < today) {
+    return 'Utgått';
+  } else {
+    const timeDiff = expirationDate.getTime() - today.getTime();
+    const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
+    if (daysDiff <= 7) {
+      return `Utgår om ${daysDiff} dager`;
+    }
+    return '';
+  }
+};
+
 const emit = defineEmits(['openModal', 'openNewItemModal']);
 
 const openNewItemModal = () => {
@@ -40,7 +55,7 @@ const openModal = (item: ItemThumbnail) => {
 };
 
 const routeToStorage = () => {
-  router.push({ name: 'storage' });
+  router.push({ name: '/storage' });
 };
 
 </script>
@@ -61,6 +76,11 @@ const routeToStorage = () => {
       >
         <div class="item-title">{{ item.name }}</div>
         <div class="item-amount">{{ item.amount }} {{ item.unit }}</div>
+        <div class="item-expiration">
+          <span v-if="expiredWarning(item)" class="expired-warning">
+            {{ expiredWarning(item) }}
+          </span>
+        </div>
       </li>
     </ul>
   </div>

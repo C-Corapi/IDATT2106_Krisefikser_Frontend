@@ -37,7 +37,7 @@
 
   const routeToLogin = () => {
     // Replace with your desired navigation logic
-    router.push({ path: 'login' }); // Assuming you have a route named 'Register'
+    router.push({ path: '/login' }); // Assuming you have a route named 'Register'
     console.log('Navigating to login page...');
   };
 

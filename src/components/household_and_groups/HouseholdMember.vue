@@ -5,7 +5,7 @@ import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';
 import type { Item } from '@/types/Item.ts'
 import type { NewItem } from '@/types/dto/NewItem.ts'
 import type { ItemType } from '@/types/ItemType.ts'
-import { addItem, deleteItem, getAllItemsOfType, getAllItemTypes } from '@/api/storage.ts'
+import { addItem, deleteItem, getAllItemsOfType, getAllItemTypes } from '@/api/apiStorage.ts'
 
 const items = ref<Item[]>([])
 const itemTypes = ref<ItemType[]>([])

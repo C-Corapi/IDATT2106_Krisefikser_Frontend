@@ -6,6 +6,7 @@ import ChangePasswordModal from '@/components/user/ChangePasswordModal.vue'
 import DeleteAccountModal from '@/components/user/DeleteAccountModal.vue';
 import { getCurrentUser, updateUser, updatePassword, deleteUser } from '@/api/user.ts';
 import type { UserDTO } from '@/types/dto/UserDTO.ts'
+import { validateEmail, validateName } from '@/api/util/inputValidation.ts';
 
 const title = 'Rediger profil';
 const description = 'Endre informasjonen din nedenfor og trykk "Lagre endringer".';
@@ -35,9 +36,6 @@ const isFirstNameValid = ref<boolean | undefined>(undefined);
 const isLastNameValid = ref<boolean | undefined>(undefined);
 const isEmailValid = ref<boolean | undefined>(undefined);
 
-const validateFirstName = (firstName: string): boolean => /^[a-zA-ZæøåÆØÅ\s]+$/.test(firstName.trim());
-const validateLastName = (lastName: string): boolean => /^[a-zA-ZæøåÆØÅ\s]+$/.test(lastName.trim());
-const validateEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && email.length >= 6 && email.length <= 40;
 
 const openChangePasswordModal = () => {
   showChangePasswordModal.value = true;
@@ -65,8 +63,8 @@ const confirmDelete = async () => {
   await handleDeleteUser();
 };
 
-watch(firstName, (value) => isFirstNameValid.value = validateFirstName(value));
-watch(lastName, (value) => isLastNameValid.value = validateLastName(value));
+watch(firstName, (value) => isFirstNameValid.value = validateName(value));
+watch(lastName, (value) => isLastNameValid.value = validateName(value));
 watch(email, (value) => isEmailValid.value = validateEmail(value));
 
 onMounted(async () => {

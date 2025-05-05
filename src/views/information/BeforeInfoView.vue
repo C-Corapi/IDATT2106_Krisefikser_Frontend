@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import InformationPage from '@/components/information/InformationPage.vue'
+import InformationSection from '@/components/layout/InformationSection.vue'
 
 const sections = [
   {
@@ -54,7 +54,7 @@ const infoCard = {
   <main>
     <div class="page-wrapper">
       <h1>Før en krise</h1>
-      <InformationPage :sections="sections"
+      <InformationSection :sections="sections"
                        :listTitle="listTitle" :listSubtitle="listSubtitle" :listItems="listItems"
                        :infoCard="infoCard"/>
     </div>
@@ -62,12 +62,5 @@ const infoCard = {
 </template>
 
 <style scoped>
-.page-wrapper {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 1.2rem;
-  margin-top: 4rem;
-}
+
 </style>

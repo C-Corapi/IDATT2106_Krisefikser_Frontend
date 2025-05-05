@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import InformationCard from '@/components/common/InformationCard.vue'
+import InformationCard from '@/components/layout/InformationCard.vue'
 
 </script>
 
