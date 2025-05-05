@@ -170,12 +170,8 @@ function save() {
   } else if (isMarker.value) {
     if (createMode.value) {
       createMarker(localItem.value as Marker);
-
-      console.log('Creating new marker:', localItem.value); // Debug
     } else {
       updateMarker(localItem.value as Marker);
-      console.log('FRONTEND CALL:', localItem.value); // Debug
-
     }
   }
 
