@@ -84,7 +84,7 @@ export const iconComponents = {
   HJEM: MarkerIconBase('🏠', 'rgb(255, 255, 255)'),
   MØTESTED: MarkerIconBase('📍', 'rgb(255, 255, 255)'),
   SYKEHUS: MarkerIconBase('🏥', 'rgb(255, 255, 255)'),
-  TILFLUKSROM: MarkerIconBase('🏚️', 'rgb(255, 255, 255)'),
+  TILFLUKTSROM: MarkerIconBase('🛡️', 'rgb(255, 255, 255)'),
   BRANNSTASJON: MarkerIconBase('🚒', 'rgb(255, 255, 255)'),
   HJERTESTARTER: MarkerIconBase('❤️', 'rgb(255, 255, 255)'),
   DRIVSTOFF: MarkerIconBase('⛽', 'rgb(255, 255, 255)'),

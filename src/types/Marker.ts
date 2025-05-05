@@ -2,7 +2,7 @@ export const MARKER_CATEGORIES = {
   HJEM: 'Hjem',
   MØTESTED: 'Møtested',
   SYKEHUS: 'Sykehus',
-  TILFLUKSROM: 'Tilfluktsrom',
+  TILFLUKTSROM: 'Tilfluktsrom',
   BRANNSTASJON: 'Brannstasjon',
   HJERTESTARTER: 'Hjertestarter',
   DRIVSTOFF: 'Drivstoff',
