@@ -4,10 +4,9 @@ import { Pencil, X, Trash2, Check, RotateCcw as Restore } from 'lucide-vue-next'
 
 import type { Marker } from '@/types/Marker';
 import type { MarkerCategory } from '@/types/Marker';
-import type { AdminMarkerCategory } from '@/types/Marker';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 import { createBlankMarker } from '@/types/Marker';
-import { createMarker } from '@/api/apiMapMarker';
+import { createMarker, updateMarker } from '@/api/apiMapMarker';
 
 import type { Event } from '@/types/Event';
 import { createBlankEvent } from '@/types/Event';
@@ -174,6 +173,7 @@ function save() {
 
       console.log('Creating new marker:', localItem.value); // Debug
     } else {
+      updateMarker(localItem.value as Marker);
       console.log('FRONTEND CALL:', localItem.value); // Debug
 
     }

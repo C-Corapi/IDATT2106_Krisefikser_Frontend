@@ -5,7 +5,6 @@ import { apiClient } from '@/api/apiClient.ts';
 import type { Marker } from '@/types/Marker.ts';
 import type { MarkerDto } from '@/types/dto/MarkerDto';
 
-// ----------------MARKER API----------------
 const BASE_URL = 'http://localhost:8080/marker';
 const BASE_HOUSEHOLD_URL = 'http://localhost:8080/household';
 
@@ -90,4 +89,17 @@ export const addMarker = async (markerDto: Marker): Promise<string> => {
     throw new Error('Error adding new marker');
   }
 };
-// ----------------END OF MARKER API----------------
+
+// Update an existing marker
+export const updateMarker = async (markerDto: Marker): Promise<string> => {
+  try {
+    const response: AxiosResponse<string> = await apiClient.patch(
+      '/marker/admin/update-marker',
+      markerDto,
+    )
+    return response.data
+  } catch (error) {
+    console.error('Update marker failed:', error)
+    throw new Error('Error updating marker')
+  }
+}
