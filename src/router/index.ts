@@ -71,6 +71,19 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/group/:groupId',
+      name: 'group',
+      component: () => import('@/views/group/GroupView.vue'),
+      props: true,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/group-invite-code',
+      name: 'group-invite-code',
+      component: () => import('@/views/group/JoinEmergencyGroupView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/house-groups',
       name: 'house-groups',
       component: () => import('@/views/group/HouseGroupsView.vue'),
@@ -123,6 +136,12 @@ const router = createRouter({
       name: 'edit-profile',
 
       component: () => import('@/views/user/EditProfileView.vue')
+    },
+    {
+      path: '/about-us',
+      name: 'about-us',
+
+      component: () => import('@/views/information/AboutUsView.vue')
     },
   ],
 })

@@ -1,84 +1,93 @@
 <script setup lang="ts">
-  import { ref, watch } from 'vue';
-  import { useRouter } from 'vue-router';
-  import FormInput from '@/components/common/FormInput.vue';
+import { onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import FormInput from '@/components/common/FormInput.vue'
+import type { GroupDto } from '@/types/dto/GroupDto.ts'
+import { createGroup } from '@/api/apiEmergencyGroup.ts'
+import { hasHousehold } from '@/api/apiHousehold.ts'
 
+const title = 'Opprett beredskapsgruppe'
+const description = 'Vennligst oppgi nødvendig informasjon for å opprette beredskapsgruppe.'
 
-  const title = 'Opprett husstand';
-  const description = 'Vennligst oppgi nødvendig informasjon for å opprette husstand.';
+const groupNameText = 'Navn på beredskapsgruppe'
+const groupNamePlaceholder = 'Skriv inn beredskapsgruppens navn'
 
-  const householddNameText = 'Navn på husstand';
-  const householdNamePlaceholder = 'Skriv inn husstandens navn';
+const createButton = 'Opprett beredskapsgruppe'
 
-  const addressText = 'Adresse';
-  const addressPlaceholder = 'Skriv inn adressen din';
+const joinExistingText = 'Ønsker du å bli med i en eksisterende beredskapsgruppe?'
+const joinExistingButton = 'Bli med i beredskapsgruppe med invitasjonskode'
 
+const router = useRouter()
 
+const errorMessage = ref('')
+const groupName = ref('')
 
-  const createButton = 'Opprett husstand';
+const isGroupNameValid = ref<boolean | undefined>(undefined)
 
-  const joinExistingText = 'Ønsker du å bli med i en eksisterende husstand?';
-  const joinExistingButton = 'Bli med i husstand med invitasjonskode';
+const routeToGroupInviteCode = () => {
+  router.push({ path: 'group-invite-code' }) //todo: switch to 'group-invite-code'
+  console.log('Navigating to house invite code page...')
+}
 
-  const router = useRouter();
-
-  const errorMessage = ref('');
-  const householdName = ref('');
-  const address = ref('');
-
-
-
-
-
-  const isHouseholdNameValid = ref<boolean | undefined>(undefined);
-  const isAddressValid = ref<boolean | undefined>(undefined);
-
-
-
-  const routeToLogin = () => {
-    // Replace with your desired navigation logic
-    router.push({ path: '/login' }); // Assuming you have a route named 'Register'
-    console.log('Navigating to login page...');
-  };
-
-  const validateHouseholdName = (householdName: string): boolean => /^[a-zA-Z]+(?: [a-zA-Z]+)*$/.test(householdName.trim());
-  const validateAddress = (address: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address.trim()) && address.length >= 6 && address.length <= 40;
+const validateGroupName = (householdName: string): boolean =>
+  /^\p{L}+(?: \p{L}+)*$/u.test(householdName.trim())
 
 // Watchers for dynamic validation
-watch(householdName, (newValue) => {
-  isHouseholdNameValid.value = validateHouseholdName(newValue);
-});
+watch(groupName, (newValue) => {
+  isGroupNameValid.value = validateGroupName(newValue)
+})
 
-
-watch(address, (newValue) => {
-  isAddressValid.value = validateAddress(newValue);
-});
-
-
-
-
-  const handleRegister = async () => {
+const handleCreate = async () => {
   try {
     console.log('Validation states:', {
-        isHouseholdNameValid: isHouseholdNameValid.value,
-        isAddressValid: isAddressValid.value,
-      });
+      isGroupNameValid: isGroupNameValid.value,
+    })
 
-    if (!isHouseholdNameValid.value || !isAddressValid.value) {
-      errorMessage.value = 'Vennligs fyll inn de nødvendige feltene.';
-      return;
+    if (!isGroupNameValid.value) {
+      errorMessage.value = 'Vennligs fyll inn de nødvendige feltene.'
+      return
     }
 
-    errorMessage.value = '';
-    router.push({ path: '/storage'});
+    const GroupData = {
+      name: groupName.value,
+    } as GroupDto
 
+    createGroup(groupName.value)
+      .then((response) => {
+        console.log('household created successfully:', response)
+        // Handle success, e.g., navigate to another page or show a success message
+      })
+      .catch((error) => {
+        console.error('Error creating household:', error)
+        // Handle error, e.g., show an error message
+      })
+    console.log('group data:', GroupData)
+
+    errorMessage.value = ''
+    router.push({ path: '/storage' })
   } catch (error) {
-    console.error('Error during registration:', error);
-    errorMessage.value = 'Registrering feilet. Vennligst prøv igjen.';
+    console.error('Error during registration:', error)
+    errorMessage.value = 'Registrering feilet. Vennligst prøv igjen.'
   }
-};
+}
 
-
+onMounted(() => {
+  // Perform any necessary setup or data fetching here
+  console.log('Component mounted')
+  // Check if the user has a household
+  hasHousehold()
+    .then((response: boolean) => {
+      if (!response) {
+        console.log('User does not have a household')
+        router.push({ path: '/create-household' }) // Redirect to create household page
+      } else {
+        console.log('User has a household, proceeding...')
+      }
+    })
+    .catch((error) => {
+      console.error('Error checking household membership:', error)
+      });
+})
 </script>
 
 <template>
@@ -86,44 +95,28 @@ watch(address, (newValue) => {
     <h1>{{ title }}</h1>
     <p>{{ description }}</p>
 
-    <!-- Error message display -->
-    <div v-if="errorMessage" class="error-message">
-      {{ errorMessage }}
-    </div>
-    <form @submit.prevent="handleRegister">
+    <form @submit.prevent="handleCreate">
       <FormInput
-      id="household-name"
-      :label="householddNameText"
-      :model-value="householdName"
-      :placeholder="householdNamePlaceholder"
-      :required="true"
-      :is-valid="isHouseholdNameValid"
-      @update:model-value="(value) => (householdName = value)"
-    />
-
-    <FormInput
-      id="address"
-      :label="addressText"
-      :model-value="address"
-      :placeholder="addressPlaceholder"
-      :required="true"
-      :is-valid="isAddressValid"
-      @update:model-value="(value) => (address = value)"
-    />
-
-        <div>
-          <button type="submit" :style="{ marginTop: '50px' }">{{ createButton }}</button>
-        </div>
+        id="household-name"
+        :label="groupNameText"
+        :model-value="groupName"
+        :placeholder="groupNamePlaceholder"
+        :required="true"
+        :is-valid="isGroupNameValid"
+        @update:model-value="(value) => (groupName = value)"
+      />
+      <div>
+        <button type="submit" :style="{ marginTop: '50px' }">{{ createButton }}</button>
+      </div>
     </form>
     <div class="card">
       <h3>{{ joinExistingText }}</h3>
-      <button class="register" @click="routeToLogin">{{ joinExistingButton }}</button>
+      <button class="register" @click="routeToGroupInviteCode">{{ joinExistingButton }}</button>
     </div>
-    </div>
+  </div>
 </template>
 
 <style scoped>
-
 .register-container {
   display: flex;
   flex-direction: column;
@@ -132,7 +125,6 @@ watch(address, (newValue) => {
   width: 100%;
   height: 100%;
 }
-
 
 .card {
   display: flex;
@@ -151,11 +143,9 @@ h3 {
   font-size: 24px;
 }
 
-
 #phone_number {
   width: 15vw;
 }
-
 
 input {
   width: 25vw;
