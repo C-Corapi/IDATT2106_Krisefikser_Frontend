@@ -331,6 +331,10 @@ body {
   color: var(--color-heading);
 }
 
+.expired-warning {
+  color: var(--color-red-dominant);
+  font-weight: bold;
+}
 
 
 @media (min-width: 1024px) {
