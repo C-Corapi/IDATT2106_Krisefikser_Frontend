@@ -416,6 +416,7 @@ function remove() {
 
 .group.admin {
   margin-top: 0rem;
+  width: 100%;
 }
 
 .admin-btn-group {
