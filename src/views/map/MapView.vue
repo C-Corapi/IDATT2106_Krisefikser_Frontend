@@ -173,9 +173,9 @@ onMounted(async () => {
     />
     <div class="admin-page">
       <AdminSidebar
-        :selectedItem="adminSelectedItem"
         :markers="markers"
         :events="events"
+        @edit="handleEdit"
       />
       <AdminItem
         :selectedItem="adminSelectedItem"
