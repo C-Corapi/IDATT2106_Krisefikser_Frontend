@@ -201,6 +201,7 @@ function handleEditClick(item: Marker | Event) {
 }
 
 .close-button {
+  all: unset;
   position: absolute;
   top: 10px;
   right: 15px;
@@ -220,6 +221,7 @@ function handleEditClick(item: Marker | Event) {
 }
 
 .admin-btn {
+  all: unset;
   display: flex;
   align-items: center;
   justify-content: center;
