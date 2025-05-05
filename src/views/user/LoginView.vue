@@ -269,9 +269,7 @@ const handleAdminVerification = async (code: string) => {
         @confirm="handleConfirm"
       />
     </div>
-
 </template>
-
 <style scoped>
 
 .login-container {
