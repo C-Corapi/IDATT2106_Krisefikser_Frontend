@@ -77,7 +77,7 @@ export const iconComponents = {
   ATOMUHELL: EventIconBase('☢️'),
   STRØMBRUDD: EventIconBase('⚡'),
   VANNMANGEL: EventIconBase('🚱'),
-  BROKOLLAPS: EventIconBase('🌉'),
+  BROKOLLAPS: EventIconBase('🚧'),
   SYKDOMSUTBRUDD: EventIconBase('🦠'),
 
   // MARKERS
@@ -89,7 +89,7 @@ export const iconComponents = {
   BRANNSTASJON: MarkerIconBase('🚒', 'rgb(255, 255, 255)'),
   HJERTESTARTER: MarkerIconBase('❤️', 'rgb(255, 255, 255)'),
   DRIVSTOFF: MarkerIconBase('⛽', 'rgb(255, 255, 255)'),
-  VANNSTASJON: MarkerIconBase('💧', 'rgb(255, 255, 255)'),
+  VANNFYLLING: MarkerIconBase('💧', 'rgb(255, 255, 255)'),
   MATSTASJON: MarkerIconBase('🍞', 'rgb(255, 255, 255)'),
   INFORMASJON: MarkerIconBase('ℹ️', 'rgb(255, 255, 255)'),
   UTSTYRSENTRAL: MarkerIconBase('🛠️', 'rgb(255, 255, 255)'),
