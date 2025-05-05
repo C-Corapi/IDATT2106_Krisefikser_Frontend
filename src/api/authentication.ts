@@ -29,15 +29,28 @@ export async function login(username: string, password: string) {
       email: username,
       password: password,
     })
-    setToken(response.data.accessToken ?? null)
-    setUserDecisionForLocationSharing()
-    initUser()
-
-  } catch (error) {
-    if (isAxiosError(error)) {
-      errorHandler(error)
+    if (response.status === 200) {
+      setToken(response.data.accessToken ?? null)
+      setUserDecisionForLocationSharing()
+      initUser()
     }
+    return response;
+  } catch (error) {
     throw error
+  }
+}
+
+export async function verifyAdminCode(email: string, code: string): Promise<any> {
+  try {
+    const response = await authClient.post(`admin/verify/${email}/${code}`);
+    if (response.status === 200) {
+      setToken(response.data.accessToken ?? null)
+      setUserDecisionForLocationSharing()
+      initUser()
+    }
+    return response;
+  } catch (error) {
+    throw new Error('Error sending verification email');
   }
 }
 

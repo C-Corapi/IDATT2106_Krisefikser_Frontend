@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import InformationCard from '@/components/common/InformationCard.vue'
+  import InformationCard from '@/components/layout/InformationCard.vue'
 
   defineProps<{
     sections: {
@@ -8,9 +8,9 @@
       description?: string
     }[]
 
-    listTitle: string
-    listSubtitle: string
-    listItems: string[]
+    listTitle?: string
+    listSubtitle?: string
+    listItems?: string[]
 
     infoCard?: {
       title: string

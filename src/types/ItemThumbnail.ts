@@ -3,4 +3,5 @@ export interface ItemThumbnail {
   amount: number;
   unit: string;
   category: string;
+  firstExpirationDate: Date;
 }

@@ -40,6 +40,7 @@ h3 {
   margin-top: 20px;
   font-size: 24px;
 }
+
 h4 {
   margin-top: 20px;
   font-size: 20px;
@@ -56,6 +57,15 @@ header{
   justify-items: center;
   align-items: flex-start;
   gap: 1.5rem;
+}
+
+.page-wrapper {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1.2rem;
+  margin: 3rem 3rem 3rem 3rem;
 }
 
 /* Responsive adjustments */
@@ -81,6 +91,7 @@ header{
 
 .error-message {
   color: #ff4d4d;
+  background-color: rgba(255, 77, 77, 0.1);
   border: 1px solid #ff4d4d;
   border-radius: 4px;
   padding: 10px 15px;
@@ -88,6 +99,19 @@ header{
   width: 80%;
   text-align: center;
   font-weight: 500;
+}
+
+.success-message {
+  color: green;
+  background-color: rgba(56, 193, 114, 0.05);
+  border: 1px solid green;
+  border-radius: 4px;
+  padding: 10px 15px;
+  width: 80%;
+  text-align: center;
+  font-weight: 500;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 button {
@@ -99,7 +123,7 @@ button {
   border-radius: 10px;
   cursor: pointer;
   font-size: 18px;
-  margin-top: 20px;
+  margin: 1rem;
 }
 
 button:hover {
@@ -260,17 +284,21 @@ body {
   color: var(--color-text);
 }
 
-.modal-header {
+.modal-title {
   position: absolute;
   top: 1rem;
   right: 1rem;
 }
 
-.modal-title {
+.modal-header {
   font-size: 1.5rem;
   font-weight: bold;
   color: var(--color-orange);
   margin-bottom: 1rem;
+}
+
+.modal-content {
+  margin: 20px 0;
 }
 
 .modal-batch-display {
@@ -303,6 +331,10 @@ body {
   color: var(--color-heading);
 }
 
+.expired-warning {
+  color: var(--color-red-dominant);
+  font-weight: bold;
+}
 
 
 @media (min-width: 1024px) {

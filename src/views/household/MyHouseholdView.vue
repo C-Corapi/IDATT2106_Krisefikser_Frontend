@@ -10,11 +10,11 @@
   import AllUsersList from '@/components/household_and_groups/AllUsersList.vue';
   import StorageList from '@/components/storage/StorageList.vue';
   import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';
-  import { getAllItemsByType } from '@/api/storage.ts';
+  import { getAllItemsByType } from '@/api/apiStorage.ts';
   import type { MarkerDto } from '@/types/dto/MarkerDto.ts';
   import MiniMap from '@/components/household_and_groups/MiniMap.vue';
   import InviteCodeCard from '@/components/household_and_groups/InviteCodeCard.vue';
-  import InformationCard from '@/components/common/InformationCard.vue';
+  import InformationCard from '@/components/layout/InformationCard.vue';
   import AlertModal from '@/components/common/AlertModal.vue';
   import router from '@/router';
 

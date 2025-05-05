@@ -12,7 +12,6 @@ defineProps<{
 }>();
 
 const handleClick = (link: string) => {
-  // Handle click event if needed
   if (link) {
     router.push(link);
   }
