@@ -12,8 +12,9 @@
         <p>Ambulanse: 113</p>
       </div>
       <div class="footer-links">
-        <p>Om oss</p>
-        <p>Kontakt oss</p>
+        <p>
+          <router-link to="/about-us">Om oss</router-link>
+        </p>
         <p>
           <router-link to="/privacy">Personvernerklæring</router-link>
         </p>
