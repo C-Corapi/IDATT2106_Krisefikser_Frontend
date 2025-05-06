@@ -1,6 +1,6 @@
 <!-- filepath: src/components/Modal.vue -->
 <template>
-  <div class="modal-overlay" v-if="visible">
+  <div class="modal-overlay">
     <div class="modal">
         <h2 class="alert-title">{{ title }}</h2>
       <div class="modal-body">
@@ -35,7 +35,6 @@ import FormInput from './FormInput.vue';
 const props = defineProps({
   title: String,
   description: String,
-  visible: Boolean,
   confirmText: {
     type: String,
     required: false
@@ -83,8 +82,6 @@ const handleFormSubmit = () => {
   // Emit the confirm event with the input value (or empty string if no input)
   emit('confirm', inputValue.value);
 };
-
-
 </script>
 
 

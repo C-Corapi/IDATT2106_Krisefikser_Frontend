@@ -3,7 +3,7 @@ import { defineProps, defineEmits } from 'vue';
 import { iconComponents as mapIcons } from './useMapIcons.ts';
 import { Pencil } from 'lucide-vue-next';
 import type { Event } from '@/types/Event.ts';
-import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto.ts';
+import type { Marker } from '@/types/Marker';
 
 // Define props
 const props = defineProps<{
@@ -13,10 +13,7 @@ const props = defineProps<{
 
 // Define emits for edit actions
 const emit = defineEmits<{
-  (e: 'edit-marker', marker: Marker): void;
-  (e: 'edit-event', event: Event): void;
-  (e: 'create-marker'): void;
-  (e: 'create-event'): void;
+  (e: 'edit', item: Marker | Event): void;
 }>();
 
 // Format label for display
@@ -38,7 +35,7 @@ const formatLabel = (label: string) => {
       <div v-for="marker in props.markers" :key="'marker-' + marker.id" class="list">
         <div class="list-entry">
           <div class="left-group">
-            <button class="admin-btn" @click="emit('edit-marker', marker)">
+            <button class="admin-btn" @click="emit('edit', marker)">
               <Pencil :size="20" />
             </button>
             <span>{{ marker.name || formatLabel(marker.category) }}</span>
@@ -52,7 +49,7 @@ const formatLabel = (label: string) => {
       <div v-for="event in props.events" :key="'event-' + event.id" class="list">
         <div class="list-entry">
           <div class="left-group">
-            <button class="admin-btn" @click="emit('edit-event', event)">
+            <button class="admin-btn" @click="emit('edit', event)">
               <Pencil :size="20" />
             </button>
             <span>{{ event.description || formatLabel(event.eventCategory) }}</span>
@@ -66,7 +63,7 @@ const formatLabel = (label: string) => {
 <style scoped>
 .sidebar {
   min-width: 200px;
-  max-width: 100%;
+  max-width: 400px;
   width: auto;
   max-height: 80vh;
   height: 100%;
@@ -112,8 +109,6 @@ h2 {
 
 .list {
   width: 100%;
-  margin-bottom: 0.5rem;
-  padding-bottom: 0.5rem;
   border-bottom: 1px solid #ccc;
 }
 
@@ -142,7 +137,6 @@ h2 {
   font-size: 18px;
   cursor: pointer;
   justify-content: center;
-  margin-top: 0px;
 }
 
 .left-group span {

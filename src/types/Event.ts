@@ -27,7 +27,7 @@ export const CRISIS_LEVELS = {
 export type CrisisLevels = keyof typeof CRISIS_LEVELS;
 
 export interface Event {
-  id?: number;
+  id: number;
   description: string;
   eventCategory: EventCategories;
   latitude: number;
@@ -40,6 +40,7 @@ export interface Event {
 
 export function createBlankEvent(): Event {
   return {
+    id: 0,
     eventCategory: '',
     description: '',
     latitude: 0,

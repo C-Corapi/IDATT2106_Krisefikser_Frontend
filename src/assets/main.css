@@ -18,6 +18,7 @@ a,
   color: var(--color-text);
   transition: 0.4s;
   padding: 3px;
+  font-size: 1rem;
 }
 
 h1 {

@@ -15,7 +15,7 @@ import type { Marker } from '@/types/Marker';
 import '@/api/apiMapEvent';
 
 import type { Event, EventCategories } from '@/types/Event';
-import { events } from '@/api/apiMapEvent'; // LIST OF EVENTS
+import { events, getAllEvents, subscribeToEvents } from '@/api/apiMapEvent';
 import { EVENT_CATEGORIES } from '@/types/Event';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 
@@ -23,11 +23,11 @@ const markers = ref<Marker[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
 const selectedItem = ref<Marker | Event | null>(null);
+const adminSelectedItem = ref<Marker | Event | null>(null);
 
 // Item selection from TheMap component
 const handleSelectedItemUpdate = (item: Marker | Event) => {
   selectedItem.value = item; // Update selected item
-  console.log('Selected item updated in MapView:', selectedItem.value);
 };
 
 // =============================
@@ -60,9 +60,11 @@ const filteredMarkers = computed(() =>
 );
 
 // Filters events based on selected event types (using eventTypeFilters)
-const filteredEvents = computed(() =>
+const filteredEvents = computed(() => {
   events.value.filter(event => eventCategoryFilters.value[event.eventCategory])
-);
+  console.log('Filtered events:', events.value)
+  return events.value;
+});
 
 // =============================
 // ADMIN
@@ -71,14 +73,15 @@ const filteredEvents = computed(() =>
 const isAdmin = true; // REPLACE WITH ACTUAL AUTHENTICATION CHECK
 const createMarker = ref(false); // Flag to show marker creation modal
 const createEvent = ref(false); // Flag to show event creation modal
+const isEditing = ref(false); // Flag to indicate if the item is being edited
 
-// Event handlers for editing
-function handleEditMarker(marker: Marker) {
-  selectedItem.value = marker;
-}
-function handleEditEvent(event: Event) {
-  selectedItem.value = event;
-}
+const handleEdit = (item: Marker | Event) => {
+  console.log('MAPVIEW EDIT:', item);
+  adminSelectedItem.value = item; // Set the selected item for editing
+  isEditing.value = true;
+  createMarker.value = false;
+  createEvent.value = false;
+};
 
 // Event handlers for adding new items
 function handleAddMarker() {
@@ -104,7 +107,11 @@ function handleAddEvent() {
   });
 }
 
-
+function handleClose() {
+  selectedItem.value = null; // Close the selected item
+  adminSelectedItem.value = null; // Close the admin selected item
+  isEditing.value = false; // Reset editing state
+}
 
 onMounted(async () => {
   try {
@@ -158,7 +165,10 @@ onMounted(async () => {
         :markers="filteredMarkers"
         :events="filteredEvents"
         :is-admin="isAdmin"
+        :selected-item="selectedItem"
         @update:selectedItem="handleSelectedItemUpdate"
+        @edit="handleEdit"
+        @close="handleClose"
         />
     </div>
   </div>
@@ -172,14 +182,14 @@ onMounted(async () => {
       <AdminSidebar
         :markers="markers"
         :events="events"
-        :selectedItem="selectedItem"
-        @edit-marker="handleEditMarker"
-        @edit-event="handleEditEvent"
+        @edit="handleEdit"
       />
       <AdminItem
-        :selectedItem="selectedItem"
+        :selectedItem="adminSelectedItem"
+        :isEditing="isEditing"
         :createMarker="createMarker"
         :createEvent="createEvent"
+        @update="(updatedItem) => selectedItem = updatedItem"
       />
     </div>
   </div>
@@ -193,13 +203,13 @@ onMounted(async () => {
   justify-content: center;
   align-items: center;
   padding-top: 1rem;
+  gap: 2rem;
 }
 
 .map-area {
   width: 100%;
   height: 100%;
   padding-left: 1rem;
-  padding-right: 10rem;
   border-radius: 10px;
   overflow: hidden;
   position: relative;
@@ -219,7 +229,7 @@ onMounted(async () => {
   width: 100%;
   height: 100%; /* Admin item takes the full height of the viewport */
   padding-top: 1rem;
-  gap: 1rem;
+  gap: 2rem;
 }
 
 .loading,

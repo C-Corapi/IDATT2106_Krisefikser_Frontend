@@ -6,11 +6,12 @@ const props = defineProps({
   modelValue: {
     type: [String, Number],
     default: '',
-  },
+    },
   label: {
     type: String,
-    required: true,
-  },
+    required: false,
+    default: '',
+    },
   id: {
     type: String,
     required: true,

@@ -6,12 +6,13 @@ import { LMap, LTileLayer, LMarker, LCircle} from '@vue-leaflet/vue-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { iconComponents as mapIcons } from './useMapIcons.ts';
 import MapItemDetail from './MapItemDetail.vue';
-import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto';
+import type { Marker } from '@/types/Marker';
 import type { Event } from '@/types/Event.ts';
 import { CRISIS_LEVELS } from './useMapIcons.ts';
 
 // Props
 const props = defineProps<{
+  selectedItem: Marker | Event | null;
   markers: Marker[];
   events: Event[];
   zoom?: number;
@@ -20,7 +21,7 @@ const props = defineProps<{
 }>();
 
 // Emit selectedItem to the parent (MapView)
-const emit = defineEmits(['update:selectedItem']);
+const emit = defineEmits(['update:selectedItem', 'edit', 'close']);
 
 const handleItemSelect = (item: Marker | Event) => {
   console.log('Item selected:', item); // This is to log the selected item for debugging
@@ -28,10 +29,10 @@ const handleItemSelect = (item: Marker | Event) => {
 };
 
 // Reactive variables
-const selectedItem = ref<Marker | Event | null>(null);
 const isMounted = ref(false);
 const userCoordinates = ref<[number, number] | null>(null);
-const centerCoordinates = ref<[number, number]>([63.43, 10.39]); // DEFAULT CENTER (TRONDHEIM)
+const centerCoordinates = ref<[number, number]>([60.6, 7]); // DEFAULT CENTER (TRONDHEIM: 63.43, 10.39)
+const initialZoom = 6; // DEFAULT ZOOM LEVEL (13.5)
 
 // Types for Leaflet Icon
 type LeafletAnyIcon = L.Icon | L.DivIcon;
@@ -127,49 +128,64 @@ const getUserLocation = () => {
 // OVERLAY HANDLING
 const leafletMap = ref<any>(null);
 
-// Method to show overlay for either marker or event
-const showOverlay = (item: Marker | Event, type: 'marker' | 'event') => {
-  selectedItem.value = item;
-};
 
 // Close overlay
 const closeOverlay = () => {
-  selectedItem.value = null;
+  emit('close');
 };
 
-// Watch for changes in selected item to enable/disable scroll wheel zoom
-watch(selectedItem, (newVal) => {
-  const map = leafletMap.value?.leafletObject;
-  if (map) {
-    if (newVal) {
-      map.scrollWheelZoom.disable();
-    } else {
-      map.scrollWheelZoom.enable();
-    }
-  }
-});
 
-// Only show event markers if icon is ready
-const showEvents = computed(() => !!Object.keys(eventIcons.value).length);
 
 // Mount event and marker icons
 onMounted(async () => {
   isMounted.value = true;
   console.log('map component mounted.');
+  // Get user location
 
-  // await getUserLocation();
-
-  // Setup marker icons
+  // Load marker icons
   for (const marker of props.markers) {
     if (!markerIcons.value[marker.category]) {
       markerIcons.value[marker.category] = await createMapIcon('marker', marker.category);
     }
   }
 
-  // Setup event icons based on event types
+  // Load event icons
   for (const event of props.events) {
     if (!eventIcons.value[event.eventCategory]) {
       eventIcons.value[event.eventCategory] = await createMapIcon('event', event.eventCategory);
+    }
+  }
+});
+
+// Watch for changes in props.events to handle new events dynamically
+watch(
+  () => props.events,
+  async (newEvents, oldEvents) => {
+    console.log('New events:', newEvents);
+    // Identify new events by comparing with old events
+    const newEventCategories = newEvents
+      .filter((event) => !oldEvents?.some((oldEvent) => oldEvent === event))
+      .map((event) => event.eventCategory);
+
+    // Generate icons for new event categories
+    for (const category of new Set(newEventCategories)) {
+      if (!eventIcons.value[category]) {
+        console.log(`Generating icon for new event category: ${category}`);
+        eventIcons.value[category] = await createMapIcon('event', category);
+      }
+    }
+  },
+  { deep: true }
+);
+// Watch for changes in props.selectedItem to update the local selected item
+// Watch for changes in selected item to enable/disable scroll wheel zoom
+watch(() => props.selectedItem, (newVal) =>{
+  const map = leafletMap.value?.leafletObject;
+  if (map) {
+    if (newVal) {
+      map.scrollWheelZoom.disable();
+    } else {
+      map.scrollWheelZoom.enable();
     }
   }
 });
@@ -181,7 +197,7 @@ onMounted(async () => {
     <LMap
       ref="leafletMap"
       v-if="isMounted"
-      :zoom="props.zoom || 13.5"
+      :zoom="props.zoom || initialZoom"
       :center="userCoordinates || props.center || centerCoordinates"
     >
       <LTileLayer
@@ -196,7 +212,6 @@ onMounted(async () => {
         :lat-lng="[marker.latitude, marker.longitude]"
         :icon="markerIcons[marker.category]"
         @click="() => {
-          showOverlay(marker, 'marker');
           handleItemSelect(marker);
         }"
       />
@@ -204,11 +219,10 @@ onMounted(async () => {
       <!-- EVENTS (krisetilstander, e.g. brann) -->
       <LMarker
         v-for="event in props.events"
-        :key="'event-' + event.id"
+        :key="'event-' + event.description"
         :lat-lng="[event.latitude, event.longitude]"
         :icon="eventIcons[event.eventCategory]"
         @click="() => {
-          showOverlay(event, 'event');
           handleItemSelect(event);
         }"
       />
@@ -238,6 +252,7 @@ onMounted(async () => {
         :selected-item="selectedItem"
         :is-admin="props.isAdmin"
         @close="closeOverlay"
+        @edit="(item) => emit('edit', item)"
       />
     </LMap>
   </div>
@@ -247,6 +262,8 @@ onMounted(async () => {
 .map-container {
   width: 100%;
   height: 100%;
+  min-height: 100%;
+  min-width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
 }
