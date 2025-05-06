@@ -13,7 +13,7 @@ const router = createRouter({
     {
       path: '/storage',
       name: 'storage',
-      component: () => import('../views/storage/StorageView.vue'),
+      component: () => import('../views/storage/HouseholdStorageView.vue'),
     },
     {
       path: '/login',
@@ -69,6 +69,12 @@ const router = createRouter({
       name: 'group',
       component: () => import('@/views/group/GroupView.vue'),
       props: true,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/group/:groupId/storage',
+      name: 'group-storage',
+      component: () => import('@/views/storage/GroupStorageView.vue'),
       meta: { requiresAuth: true },
     },
     {

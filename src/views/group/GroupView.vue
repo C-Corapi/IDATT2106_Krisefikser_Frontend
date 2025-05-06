@@ -63,7 +63,7 @@ onMounted(async() => {
     <p v-else>Ingen husstander i denne gruppen.</p>
   </div>
   <div class="grid-container">
-    <RouterLink to="/group/create-group">
+    <RouterLink :to="{ name: 'group-storage', params: { groupId: groupId} }">
       <button class="button">Gå til gruppens beredskapslager</button>
     </RouterLink>
   </div>
