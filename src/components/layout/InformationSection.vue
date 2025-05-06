@@ -6,6 +6,7 @@
       title: string
       subtitle?: string
       description?: string
+      listItems?: string[]
     }[]
 
     listTitle?: string
@@ -31,6 +32,9 @@
         <p class="title">{{ section.title }}</p>
         <p class="subtitle" v-if="section.subtitle">{{ section.subtitle }}</p>
         <p class="description" v-if="section.description">{{ section.description }}</p>
+        <ul class="bullet-list" v-if="section.listItems">
+          <li v-for="(item, index) in section.listItems" :key="index">{{ item }}</li>
+        </ul>
       </div>
     </div>
     <div class="list-column" v-if="listTitle">
