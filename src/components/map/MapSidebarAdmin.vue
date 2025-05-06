@@ -117,16 +117,18 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1px;
+
 }
 
 .left-group {
   display: flex;
   align-items: center;
   gap: 1rem;
+  margin: 0.5rem 0;
 }
 
 .admin-btn {
+  margin: 0;
   display: flex;
   align-items: center;
   background: var(--color-orange);
@@ -140,7 +142,7 @@ h2 {
 }
 
 .left-group span {
-  max-width: 300px; /* Prevent long descriptions from breaking layout */
+  max-width: 200px; /* Prevent long descriptions from breaking layout */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

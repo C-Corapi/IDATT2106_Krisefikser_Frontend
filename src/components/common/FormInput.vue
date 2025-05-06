@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import InputVisibility  from '@/components/common/InputVisibility.vue';
+import { Check, X } from 'lucide-vue-next';
 
 const props = defineProps({
   modelValue: {
@@ -107,42 +108,31 @@ const charCount = computed(() => {
       <span v-if="required" class="required">*</span>
     </label>
     <div class="input-wrapper">
-
-    <input
-      :id="id"
-      :type="inputType"
-      :value="modelValue"
-      :placeholder="placeholder"
-      :required="required"
-      :maxlength="maxlength"
-      :min="min"
-      :step="step"
-      :class="isValid !== null ? inputClasses : null"
-      @input="updateValue"
-    />
-
-    <InputVisibility
-      v-if="type === 'password'"
-      :type="inputType"
-      @update:type="updateType"
-    />
-    <div v-if="type === 'number' && unit" class="unit-display">
-      {{ unit }}
+      <input
+        :id="id"
+        :type="inputType"
+        :value="modelValue"
+        :placeholder="placeholder"
+        :required="required"
+        :maxlength="maxlength"
+        :min="min"
+        :step="step"
+        :class="isValid !== null ? inputClasses : null"
+        @input="updateValue"
+      />
+      <InputVisibility
+        v-if="type === 'password'"
+        :type="inputType"
+        @update:type="updateType"
+      />
     </div>
-  </div>
-
-
     <div v-if="isValid !== null" class="validation-icon">
-      <span v-if="isValid" class="valid-icon">✓</span>
-      <span v-else class="invalid-icon">✗</span>
+      <span v-if="isValid" class="valid-icon"><Check/></span>
+      <span v-else class="invalid-icon"><X/></span>
     </div>
-    </div>
-
-
-
     <small v-if="helpText" class="help-text">{{ helpText }}</small>
-  <!-- Display password requirements -->
-  <ul class="requirements">
+    <!-- Display password requirements -->
+    <ul class="requirements">
       <li
         v-for="(requirement, index) in requirements"
         :key="index"
@@ -151,6 +141,7 @@ const charCount = computed(() => {
         {{ requirement.text }}
       </li>
     </ul>
+  </div>
 </template>
 
 <style scoped>
@@ -246,9 +237,8 @@ const charCount = computed(() => {
 
 .validation-icon {
   position: absolute;
-  right: -18px;
-  top: 42px;
-  font-size: 16px;
+  right: -10%;
+  bottom: 25%;
   z-index: 2;
 }
 

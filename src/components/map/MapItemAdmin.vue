@@ -452,7 +452,7 @@ function handleDelete() {
 
       <div class="group">
         <div class="group-title">Posisjon</div>
-          <div class="group-coordinates">
+          <div class="group coordinates">
           <FormInput
             id="marker-latitude"
             label="Latitude"
@@ -513,31 +513,21 @@ function handleDelete() {
       <!-- EVENT TIME -->
       <div class="group">
         <div class="group-title">Tid</div>
-          <label>Starttid</label>
-          <VueDatePicker
-            v-model="startDate"
-            teleport="body"
-            enable-time-picker
-            locale="nb"
-            :min-date="startDate || undefined"
-            :format="'dd.MM.yyyy HH:mm'"
-            :clearable="false"
-            :month-change-on-scroll="false"
-            :auto-apply="true"
-            :state="true"
+          <FormInput
+            id="event-start-time"
+            label="Start tid"
+            type="datetime-local"
+            model-value="startDate"
+            :is-valid="isStartTimeValid"
+            @update:model-value="(event) => startDate = event"
           />
-          <label>Sluttid</label>
-          <VueDatePicker
-            v-model="endDate"
-            teleport="body"
-            enable-time-picker
-            locale="nb"
-            :min-date="startDate || undefined"
-            :format="'dd.MM.yyyy HH:mm'"
-            :clearable="false"
-            :month-change-on-scroll="false"
-            :auto-apply="true"
-            :state="true"
+          <FormInput
+            id="event-end-time"
+            label="Slutt tid"
+            type="datetime-local"
+            model-value="endDate"
+            :is-valid="isEndTimeValid"
+            @update:model-value="(event) => endDate = event"
           />
       </div>
 
@@ -548,24 +538,27 @@ function handleDelete() {
           id="event-radius"
           type="number"
           v-model="(localItem as Event).radius"
+          :is-valid="isRadiusValid"
         />
       </div>
 
       <!-- EVENT POSITION -->
       <div class="group">
         <div class="group-title">Posisjon</div>
-          <div class="group-coordinates">
+          <div class="group coordinates">
           <FormInput
             id="event-latitude"
             label="Latitude"
             type="number"
             v-model.number="(localItem as Event).latitude"
+            :is-valid="isLatValid"
           />
           <FormInput
             id="event-longitude"
             label="Longitude"
             type="number"
             v-model.number="(localItem as Event).longitude"
+            :is-valid="isLonValid"
           />
         </div>
       </div>
@@ -588,6 +581,8 @@ function handleDelete() {
 
 .group {
   margin-top: 1.5rem;
+  padding-right: 0.75rem;
+  width: fit-content;
 }
 
 .group-title {

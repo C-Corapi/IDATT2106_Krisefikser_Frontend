@@ -1,8 +1,11 @@
 <script setup lang="ts">
-defineProps<{
+
+import { ref, defineProps } from 'vue';
+
+const props = defineProps<{
   menuSelection: { markers: boolean; events: boolean };
   markerCategoryFilters: Record<string, boolean>;
-  eventTypeFilters: Record<string, boolean>;
+  eventCategoryFilters: Record<string, boolean>;
 }>();
 
 const formatLabel = (label: string) => {
@@ -12,19 +15,40 @@ const formatLabel = (label: string) => {
     .replace(/^\w/, char => char.toUpperCase())
     .replace(/\s\w/g, match => match.toUpperCase());
 };
+
+// Local state to control visibility of filters
+const showMarkers = ref(true);
+const showEvents = ref(true);
+
+// Methods to toggle visibility and deselect all
+const toggleAllMarkers = () => {
+  showMarkers.value = !showMarkers.value;
+  for (const category in props.markerCategoryFilters) {
+    props.markerCategoryFilters[category] = showMarkers.value;
+  }
+};
+
+const toggleAllEvents = () => {
+  showEvents.value = !showEvents.value;
+  for (const eventCategory in props.eventCategoryFilters) {
+    props.eventCategoryFilters[eventCategory] = showEvents.value;
+  }
+};
+
+// const getIcon()
 </script>
 
 <template>
   <aside class="sidebar">
-    <!-- Buttons for toggling visibility of filter sections -->
-    <div class="sidebar-nav">
-      <button @click="$emit('toggle-section', 'markers')" :class="{ active: menuSelection.markers }" class="sidebar-btn">Nøkkelsteder</button>
-      <button @click="$emit('toggle-section', 'events')" :class="{ active: menuSelection.events }" class="sidebar-btn">Faretilstander</button>
-    </div>
-
     <div class="sidebar-toggle">
-      <!-- Nøkkelsteder -->
-      <h2 v-if="menuSelection.markers">Nøkkelsteder</h2>
+      <!-- MARKERS -->
+      <div class="header-row">
+        <h2>Nøkkelsteder</h2>
+        <label class="toggle-label">
+          <input type="checkbox" v-model="showMarkers" class="toggle-input" @change="toggleAllMarkers" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
       <div v-for="(enabled, category) in markerCategoryFilters" :key="category" class="list" v-if="menuSelection.markers">
         <label class="toggle-label">
           <input type="checkbox" v-model="markerCategoryFilters[category]" class="toggle-input" />
@@ -33,18 +57,25 @@ const formatLabel = (label: string) => {
         </label>
       </div>
 
-      <!-- Faretilstander -->
-      <h2 v-if="menuSelection.events">Faretilstander</h2>
-      <div v-for="(enabled, type) in eventTypeFilters" :key="type" class="list" v-if="menuSelection.events">
+      <!-- EVENTS -->
+      <div class="header-row">
+        <h2>Faretilstander</h2>
         <label class="toggle-label">
-          <input type="checkbox" v-model="eventTypeFilters[type]" class="toggle-input" />
+          <input type="checkbox" v-model="showEvents" class="toggle-input" @change="toggleAllEvents" />
           <span class="toggle-slider"></span>
-          {{ formatLabel(type) }}
+        </label>
+      </div>
+      <div v-for="(enabled, eventCategory) in eventCategoryFilters" :key="eventCategory" class="list" v-if="menuSelection.events">
+        <label class="toggle-label">
+          <input type="checkbox" v-model="eventCategoryFilters[eventCategory]" class="toggle-input" />
+          <span class="toggle-slider"></span>
+          {{ formatLabel(eventCategory) }}
         </label>
       </div>
     </div>
   </aside>
 </template>
+
 
 <style scoped>
 .sidebar {
@@ -101,12 +132,25 @@ const formatLabel = (label: string) => {
   color: #666;
 }
 
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 h2 {
+  margin-bottom: 0rem;
+  margin-top: 0rem;
   font-size: 1.5rem;
 }
 
 .list {
   margin-bottom: 0.5rem;
+}
+
+.toggle-label big {
+  font-size: 2rem;
 }
 
 .toggle-label {
