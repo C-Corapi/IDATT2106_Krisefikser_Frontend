@@ -143,6 +143,13 @@ export const getUserId = () => {
 
 export const isAuthenticated = computed(() => isTokenValid());
 
+export const isAdmin = computed(() => {
+  if (token.value) {
+    const decodedToken = jwtDecode(token.value) as { role: string }
+    return decodedToken.role === 'ADMIN'
+  }
+});
+
 
 const setToken = (newToken: string) => {
   if (newToken) {

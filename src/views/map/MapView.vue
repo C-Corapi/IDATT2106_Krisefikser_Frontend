@@ -7,6 +7,7 @@ import AdminHeader from '@/components/map/MapAdminHeader.vue';
 import AdminItem from '@/components/map/MapItemAdmin.vue';
 
 import { isAuthenticated } from '@/api/authentication';
+import { isAdmin } from '@/api/authentication';
 import { hasHousehold } from '@/api/apiHousehold';
 import { locations } from '@/api/apiHouseholdLocations';
 import { getCurrentCoordinates } from '@/api/geolocation';
@@ -95,7 +96,7 @@ const filteredEvents = computed(() => {
 // ADMIN
 // =============================
 
-const isAdmin = true; // REPLACE WITH ACTUAL AUTHENTICATION CHECK
+const userIsAdmin = isAdmin.value ?? false;
 const createMarker = ref(false); // Flag to show marker creation modal
 const createEvent = ref(false); // Flag to show event creation modal
 const isEditing = ref(false); // Flag to indicate if the item is being edited
@@ -194,7 +195,7 @@ onMounted(async () => {
         v-else
         :markers="filteredMarkers"
         :events="filteredEvents"
-        :is-admin="isAdmin"
+        :is-admin="userIsAdmin"
         :selected-item="selectedItem"
         :center="mapCenterCoordinates"
         @update:selectedItem="handleSelectedItemUpdate"
