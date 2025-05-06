@@ -232,8 +232,8 @@ onMounted(async () => {
   display: grid;
   grid-template-columns: auto 1fr;
   height: 70vh;
-  justify-content: center;
-  align-items: center;
+  justify-content: left;
+  align-items: left;
   padding-top: 1rem;
   gap: 2rem;
 }

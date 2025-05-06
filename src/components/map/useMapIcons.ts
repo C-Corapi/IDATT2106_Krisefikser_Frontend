@@ -62,36 +62,70 @@ const EventIconBase = (emoji: string) =>
     )
   );
 
-export const iconComponents = {
-
+  // Emoji mappings for events and markers
+export const EMOJI_MAP = {
   // EVENTS
-  OVERSVØMMELSE: EventIconBase('🌊'),
-  JORDSKJELV: EventIconBase('🌀'),
-  ORKAN: EventIconBase('🌪️'),
-  TORNADO: EventIconBase('🌪️'),
-  BRANN: EventIconBase('🔥'),
-  JORDSKRED: EventIconBase('⛰️'),
-  TSUNAMI: EventIconBase('🌊'),
-  SKYTEEPISODE: EventIconBase('🔫'),
-  BOMBING: EventIconBase('💣'),
-  ATOMUHELL: EventIconBase('☢️'),
-  STRØMBRUDD: EventIconBase('⚡'),
-  VANNMANGEL: EventIconBase('🚱'),
-  BROKOLLAPS: EventIconBase('🚧'),
-  SYKDOMSUTBRUDD: EventIconBase('🦠'),
+  OVERSVØMMELSE: '🌊',
+  JORDSKJELV: '🌀',
+  ORKAN: '🌪️',
+  TORNADO: '🌪️',
+  BRANN: '🔥',
+  JORDSKRED: '⛰️',
+  TSUNAMI: '🌊',
+  SKYTEEPISODE: '🔫',
+  BOMBING: '💣',
+  ATOMUHELL: '☢️',
+  STRØMBRUDD: '⚡',
+  VANNMANGEL: '🚱',
+  BROKOLLAPS: '🚧',
+  SYKDOMSUTBRUDD: '🦠',
 
   // MARKERS
-  PERSON: MarkerIconBase('👤', 'rgb(255, 255, 255)'),
-  HJEM: MarkerIconBase('🏠', 'rgb(255, 255, 255)'),
-  MØTESTED: MarkerIconBase('📍', 'rgb(255, 255, 255)'),
-  SYKEHUS: MarkerIconBase('🏥', 'rgb(255, 255, 255)'),
-  TILFLUKTSROM: MarkerIconBase('🛡️', 'rgb(255, 255, 255)'),
-  BRANNSTASJON: MarkerIconBase('🚒', 'rgb(255, 255, 255)'),
-  HJERTESTARTER: MarkerIconBase('❤️', 'rgb(255, 255, 255)'),
-  DRIVSTOFF: MarkerIconBase('⛽', 'rgb(255, 255, 255)'),
-  VANNFYLLING: MarkerIconBase('💧', 'rgb(255, 255, 255)'),
-  MATSTASJON: MarkerIconBase('🍞', 'rgb(255, 255, 255)'),
-  INFORMASJON: MarkerIconBase('ℹ️', 'rgb(255, 255, 255)'),
-  UTSTYRSENTRAL: MarkerIconBase('🛠️', 'rgb(255, 255, 255)'),
+  PERSON: '👤',
+  HJEM: '🏠',
+  MØTESTED: '📍',
+  SYKEHUS: '🏥',
+  TILFLUKTSROM: '🛡️',
+  BRANNSTASJON: '🚒',
+  HJERTESTARTER: '❤️',
+  DRIVSTOFF: '⛽',
+  VANNFYLLING: '💧',
+  MATSTASJON: '🍞',
+  INFORMASJON: 'ℹ️',
+  UTSTYRSENTRAL: '🛠️',
 };
+
+export const iconComponents = {
+  // EVENTS
+  OVERSVØMMELSE: EventIconBase(EMOJI_MAP.OVERSVØMMELSE),
+  JORDSKJELV: EventIconBase(EMOJI_MAP.JORDSKJELV),
+  ORKAN: EventIconBase(EMOJI_MAP.ORKAN),
+  TORNADO: EventIconBase(EMOJI_MAP.TORNADO),
+  BRANN: EventIconBase(EMOJI_MAP.BRANN),
+  JORDSKRED: EventIconBase(EMOJI_MAP.JORDSKRED),
+  TSUNAMI: EventIconBase(EMOJI_MAP.TSUNAMI),
+  SKYTEEPISODE: EventIconBase(EMOJI_MAP.SKYTEEPISODE),
+  BOMBING: EventIconBase(EMOJI_MAP.BOMBING),
+  ATOMUHELL: EventIconBase(EMOJI_MAP.ATOMUHELL),
+  STRØMBRUDD: EventIconBase(EMOJI_MAP.STRØMBRUDD),
+  VANNMANGEL: EventIconBase(EMOJI_MAP.VANNMANGEL),
+  BROKOLLAPS: EventIconBase(EMOJI_MAP.BROKOLLAPS),
+  SYKDOMSUTBRUDD: EventIconBase(EMOJI_MAP.SYKDOMSUTBRUDD),
+
+  // MARKERS
+  PERSON: MarkerIconBase(EMOJI_MAP.PERSON, 'rgb(255, 255, 255)'),
+  HJEM: MarkerIconBase(EMOJI_MAP.HJEM, 'rgb(255, 255, 255)'),
+  MØTESTED: MarkerIconBase(EMOJI_MAP.MØTESTED, 'rgb(255, 255, 255)'),
+  SYKEHUS: MarkerIconBase(EMOJI_MAP.SYKEHUS, 'rgb(255, 255, 255)'),
+  TILFLUKTSROM: MarkerIconBase(EMOJI_MAP.TILFLUKTSROM, 'rgb(255, 255, 255)'),
+  BRANNSTASJON: MarkerIconBase(EMOJI_MAP.BRANNSTASJON, 'rgb(255, 255, 255)'),
+  HJERTESTARTER: MarkerIconBase(EMOJI_MAP.HJERTESTARTER, 'rgb(255, 255, 255)'),
+  DRIVSTOFF: MarkerIconBase(EMOJI_MAP.DRIVSTOFF, 'rgb(255, 255, 255)'),
+  VANNFYLLING: MarkerIconBase(EMOJI_MAP.VANNFYLLING, 'rgb(255, 255, 255)'),
+  MATSTASJON: MarkerIconBase(EMOJI_MAP.MATSTASJON, 'rgb(255, 255, 255)'),
+  INFORMASJON: MarkerIconBase(EMOJI_MAP.INFORMASJON, 'rgb(255, 255, 255)'),
+  UTSTYRSENTRAL: MarkerIconBase(EMOJI_MAP.UTSTYRSENTRAL, 'rgb(255, 255, 255)'),
+};
+
+
 

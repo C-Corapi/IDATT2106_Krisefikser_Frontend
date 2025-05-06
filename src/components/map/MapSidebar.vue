@@ -1,6 +1,7 @@
 <script setup lang="ts">
 
 import { ref, defineProps } from 'vue';
+import { EMOJI_MAP } from '@/components/map/useMapIcons';
 
 const props = defineProps<{
   menuSelection: { markers: boolean; events: boolean };
@@ -19,23 +20,28 @@ const formatLabel = (label: string) => {
 // Local state to control visibility of filters
 const showMarkers = ref(true);
 const showEvents = ref(true);
+const markerCategoryFilters = ref(props.markerCategoryFilters);
+const eventCategoryFilters = ref(props.eventCategoryFilters);
 
 // Methods to toggle visibility and deselect all
 const toggleAllMarkers = () => {
-  showMarkers.value = !showMarkers.value;
-  for (const category in props.markerCategoryFilters) {
-    props.markerCategoryFilters[category] = showMarkers.value;
+  for (const category in markerCategoryFilters.value) {
+    markerCategoryFilters.value[category] = showMarkers.value;
   }
 };
 
 const toggleAllEvents = () => {
-  showEvents.value = !showEvents.value;
-  for (const eventCategory in props.eventCategoryFilters) {
-    props.eventCategoryFilters[eventCategory] = showEvents.value;
+  for (const eventCategory in eventCategoryFilters.value) {
+    eventCategoryFilters.value[eventCategory] = showEvents.value;
   }
 };
 
-// const getIcon()
+
+const getEmoji = (category: string): string => {
+  return EMOJI_MAP[category as keyof typeof EMOJI_MAP] || '';
+};
+
+
 </script>
 
 <template>
@@ -53,7 +59,8 @@ const toggleAllEvents = () => {
         <label class="toggle-label">
           <input type="checkbox" v-model="markerCategoryFilters[category]" class="toggle-input" />
           <span class="toggle-slider"></span>
-          {{ formatLabel(category) }}
+          <span>{{ getEmoji(category) }}</span>
+          <span>{{ formatLabel(category) }}</span>
         </label>
       </div>
 
@@ -69,7 +76,8 @@ const toggleAllEvents = () => {
         <label class="toggle-label">
           <input type="checkbox" v-model="eventCategoryFilters[eventCategory]" class="toggle-input" />
           <span class="toggle-slider"></span>
-          {{ formatLabel(eventCategory) }}
+          <span>{{ getEmoji(eventCategory) }}</span>
+          <span>{{ formatLabel(eventCategory) }}</span>
         </label>
       </div>
     </div>
