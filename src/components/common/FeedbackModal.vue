@@ -56,6 +56,8 @@ const dismiss = (): void => {
   padding: 0.75rem 1.5rem;
   border-radius: 1rem;
   min-width: 260px;
+  min-height: 50px;
+  max-height: 50vh;
   max-width: 90vw;
   display: flex;
   justify-content: space-between;

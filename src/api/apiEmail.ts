@@ -18,3 +18,11 @@ export async function resetPassword(resetPasswordRequest: ResetPasswordDto): Pro
     throw error;
   }
 }
+
+export async function sendEmailVerification(email: string): Promise<void> {
+  try {
+    await apiClient.post(`/auth/send-verification/${email}`);
+  } catch (error) {
+    throw new Error('Error sending user verification email: ' + error);
+  }
+}

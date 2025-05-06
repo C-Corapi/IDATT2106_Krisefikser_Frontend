@@ -17,6 +17,9 @@
   import InformationCard from '@/components/layout/InformationCard.vue';
   import AlertModal from '@/components/common/AlertModal.vue';
   import router from '@/router';
+  import GroupCard from '@/components/household_and_groups/GroupCard.vue'
+  import type { GroupDto } from '@/types/dto/GroupDto.ts'
+  import { getCurrentGroups } from '@/api/apiEmergencyGroup.ts'
 
 
   const householdId = ref();
@@ -29,6 +32,8 @@
   const members = ref<MemberDto[]>([]);
   const users = ref<UserDTO[]>([]);
   const storageItems = ref<ItemThumbnail[]>([]);
+  const groups = ref<GroupDto[]>([]);
+
 
 
   const showModal = ref(false);
@@ -110,6 +115,7 @@
           storageItems.value = await getAllItemsByType();
           members.value = await getHouseholdMembers(household.id);
           users.value = await getHouseholdUsers(household.id);
+          groups.value = await getCurrentGroups();
           isLoading.value = false;
 
         }
@@ -150,10 +156,9 @@
       :is-clickable="true"
     />
     <AllUsersList :users="users" :members="members" :ownerId="ownerId" :isEditable="false"/>
-
-    <div v-if="isLoading" class="loading">Laster inn kart...</div>
-
-    <MiniMap v-else :markers="[address, meetingPoint]" :center="[address.latitude, address.longitude]" :zoom="15" />
+    <GroupCard
+      :title="'Beredskapsgrupper'"
+      :groups="groups" />
 
 
   </div>
@@ -171,7 +176,11 @@
       :description="'Trykk her for å forlate husstanden.'"
       :danger="true"
       />
+    <div v-if="isLoading" class="loading">Laster inn kart...</div>
+    <MiniMap v-else :markers="[address, meetingPoint]" :center="[address.latitude, address.longitude]" :zoom="15" />
+
   </div>
+
   <div class="grid-container">
     <InviteCodeCard
         v-if="isOwner"

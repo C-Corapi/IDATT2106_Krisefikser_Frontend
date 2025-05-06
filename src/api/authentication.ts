@@ -42,7 +42,7 @@ export async function login(username: string, password: string) {
 
 export async function verifyAdminCode(email: string, code: string): Promise<any> {
   try {
-    const response = await authClient.post(`admin/verify/${email}/${code}`);
+    const response = await authClient.post(`/verify/${email}/${code}`);
     if (response.status === 200) {
       setToken(response.data.accessToken ?? null)
       setUserDecisionForLocationSharing()
@@ -125,7 +125,6 @@ export const getUserId = () => {
     const decodedToken = jwtDecode(token.value) as { sub: number }
     return Number(decodedToken.sub)
   }
-  return null
 }
 
 export const isAuthenticated = computed(() => isTokenValid());

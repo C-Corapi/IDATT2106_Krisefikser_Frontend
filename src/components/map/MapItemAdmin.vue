@@ -58,24 +58,23 @@ const showFeedbackModal = ref(false);
 
 // Validation states
 const isNameValid = ref(true); // For Marker only
-const isEventCategoryValid = ref(true); // For Event only
 const isDescriptionValid = ref(true);
 const isLatValid = ref(true);
 const isLonValid = ref(true);
 const isRadiusValid = ref(true);
 const isStartTimeValid = ref(true);
 const isEndTimeValid = ref(true);
-const successMessage = ref('Item saved successfully');
 
-// Validation error messages
+// Validation messages
 const nameError = ref('');
-const eventCategoryError = ref('');
 const descriptionError = ref('');
 const latError = ref('');
 const lonError = ref('');
 const radiusError = ref('');
 const startTimeError = ref('');
 const endTimeError = ref('');
+const feedbackType = ref<'error' | 'success'>('error');
+const successMessage = ref('');
 
 // =============================
 // COMPUTED
@@ -108,7 +107,6 @@ const eventCategoryOptions = Object.entries(EVENT_CATEGORIES).map(([value, label
 const canSave = computed(() => {
   if (isEvent.value) {
     return (
-      isEventCategoryValid.value &&
       isDescriptionValid.value &&
       isLatValid.value &&
       isLonValid.value &&
@@ -152,14 +150,12 @@ watch(
   () => [props.createMarker, props.createEvent],
   ([createMarker, createEvent]) => {
     if (createMarker) {
-      console.log('Initializing blank MARKER');
       localItem.value = JSON.parse(JSON.stringify(createBlankMarker()));
       createMode.value = true;
       editMode.value = true; // Enable editing for new marker
       startDate.value = null;
       endDate.value = null;
     } else if (createEvent) {
-      console.log('Initializing blank EVENT');
       localItem.value = JSON.parse(JSON.stringify(createBlankEvent()));
       createMode.value = true;
       editMode.value = true; // Enable editing for new event
@@ -217,7 +213,6 @@ function toggleCrisisLevel(level: string) {
 function validateAll() {
   // Reset validation states
   isNameValid.value = true;
-  isEventCategoryValid.value = true;
   isDescriptionValid.value = true;
   isLatValid.value = true;
   isLonValid.value = true;
@@ -225,7 +220,6 @@ function validateAll() {
   isStartTimeValid.value = true;
   isEndTimeValid.value = true;
   nameError.value = '';
-  eventCategoryError.value = '';
   descriptionError.value = '';
   latError.value = '';
   lonError.value = '';
@@ -239,7 +233,7 @@ function validateAll() {
   }
 
   // Validate common properties
-  const descriptionResult = validateText(localItem.value.description);
+  const descriptionResult = validateText(localItem.value.description, "Beskrivelse");
   const latResult = validateLatitude(localItem.value.latitude);
   const lonResult = validateLongitude(localItem.value.longitude);
 
@@ -252,21 +246,18 @@ function validateAll() {
 
   if (isMarker.value) {
     const marker = localItem.value as Marker;
-    const nameResult = validateText(marker.name);
+    const nameResult = validateText(marker.name, "Navn");
     isNameValid.value = nameResult.isValid;
     nameError.value = nameResult.errorMessage;
   } else if (isEvent.value) {
     const event = localItem.value as Event;
-    const eventCategoryResult = validateText(event.eventCategory);
     const radiusResult = validateRadius(event.radius);
     const startTimeResult = validateStartTime(startDate.value);
     const endTimeResult = validateEndTime(endDate.value, startDate.value);
 
-    isEventCategoryValid.value = eventCategoryResult.isValid;
     isRadiusValid.value = radiusResult.isValid;
     isStartTimeValid.value = startTimeResult.isValid;
     isEndTimeValid.value = endTimeResult.isValid;
-    eventCategoryError.value = eventCategoryResult.errorMessage;
     radiusError.value = radiusResult.errorMessage;
     startTimeError.value = startTimeResult.errorMessage;
     endTimeError.value = endTimeResult.errorMessage;
@@ -275,7 +266,6 @@ function validateAll() {
   // Set global error message
   errorMessage.value = [
     nameError.value,
-    eventCategoryError.value,
     descriptionError.value,
     latError.value,
     lonError.value,
@@ -284,7 +274,7 @@ function validateAll() {
     endTimeError.value,
   ]
     .filter((msg) => msg)
-    .join(' ');
+    .join('. ');
 }
 
 async function handleSave() {
@@ -292,11 +282,12 @@ async function handleSave() {
 
   // Force the feedback modal to refresh
   showFeedbackModal.value = false;
-  await nextTick(); // ensure Vue processes the DOM update
+  await nextTick(); // Ensure Vue processes the DOM update
 
   validateAll();
   if (!canSave.value) {
-    errorMessage.value = errorMessage.value || 'Vennligst korriger feilene i skjemaet.';
+    errorMessage.value = errorMessage.value || 'Vennligst korriger feilene i skjemaet';
+    feedbackType.value = 'error'; // Explicitly set to error
     showFeedbackModal.value = true;
     return;
   }
@@ -306,7 +297,8 @@ async function handleSave() {
     if (isEvent.value) {
       const event = localItem.value as Event;
       if (!startDate.value || !endDate.value) {
-        errorMessage.value = 'Starttid og sluttid må være angitt.';
+        errorMessage.value = 'Tid må være angitt';
+        feedbackType.value = 'error';
         showFeedbackModal.value = true;
         return;
       }
@@ -315,25 +307,33 @@ async function handleSave() {
 
       if (createMode.value) {
         await createEvent(event);
+        successMessage.value = 'Lagring vellykket';
       } else {
         await updateEvent(event);
         emit('update', event);
         console.log('FRONTEND CALL:', event);
+        successMessage.value = 'Oppdatering vellykket';
       }
     } else if (isMarker.value) {
       if (createMode.value) {
         await createMarker(localItem.value as Marker);
+        successMessage.value = 'Lagring vellykket';
       } else {
         await updateMarker(localItem.value as Marker);
+        successMessage.value = 'Oppdatering vellykket';
       }
     }
 
-    errorMessage.value = '';
+    // Set feedback for success
+    feedbackType.value = 'success'; // Set to success
+    errorMessage.value = ''; // Clear error message
+    showFeedbackModal.value = true; // Show the modal
     editMode.value = false;
     createMode.value = false;
-    showFeedbackModal.value = false;
+    localItem.value = null;
   } catch (error: any) {
     errorMessage.value = 'Kunne ikke lagre: ' + (error.message || 'Ukjent feil');
+    feedbackType.value = 'error'; // Set to error
     showFeedbackModal.value = true;
     console.error('Save failed:', error);
   } finally {
@@ -344,7 +344,7 @@ async function handleSave() {
 
 function handleRestore() {
   if (!backup.value) {
-    errorMessage.value = 'Gjenoppretting feilet: Ingen sikkerhetskopi tilgjengelig';
+    errorMessage.value = 'Gjenoppretting feilet: Ingen kopi tilgjengelig';
     console.warn('Restore failed: No backup available');
     return;
   }
@@ -389,9 +389,9 @@ function handleDelete() {
 <template>
   <FeedbackModal
     v-if="showFeedbackModal"
-    :message="errorMessage"
-    type="error"
-    @close="errorMessage = ''"
+    :message="feedbackType === 'error' ? errorMessage : successMessage"
+    :type="feedbackType"
+    @close="showFeedbackModal = false"
   />
   <div v-if="localItem || createMode" class="container">
     <!-- Admin buttons -->

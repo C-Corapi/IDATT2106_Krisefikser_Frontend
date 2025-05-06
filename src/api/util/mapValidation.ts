@@ -8,9 +8,9 @@ export interface ValidationResult {
 }
 
 // Validator for text (not empty)
-export const validateText = (value: string | null | undefined): ValidationResult => {
+export const validateText = (value: string | null | undefined, fieldName: string): ValidationResult => {
   if (!value || value.trim().length === 0) {
-    return { isValid: false, errorMessage: 'Feltet kan ikke være tomt.' };
+    return { isValid: false, errorMessage: `${fieldName} er tomt` };
   }
   return { isValid: true, errorMessage: '' };
 };

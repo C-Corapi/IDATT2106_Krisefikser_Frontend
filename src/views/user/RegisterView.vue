@@ -5,7 +5,10 @@
   import { register } from '@/api/authentication.ts';
   import type { RegisterRequest } from '@/types/dto/RegisterRequest.ts';
   import PrivacyAgreementModal from '@/components/common/PrivacyAgreementModal.vue';
-import { validateEmail, validateName, validatePassword, validateRepeatPassword } from '@/api/util/inputValidation';
+  import { verifyAdminCode } from '@/api/authentication.ts';
+  import { sendEmailVerification} from '@/api/apiEmail.ts'
+  import AlertModal from '@/components/common/AlertModal.vue';
+  import { validateCodeFormat, validateEmail, validatePassword, validateName, validateRepeatPassword } from '@/api/util/inputValidation.ts';
 
   const title = 'Opprett bruker';
   const description = 'Vennligst oppgi nødvendig informasjon for å registrere deg.';
@@ -38,9 +41,18 @@ import { validateEmail, validateName, validatePassword, validateRepeatPassword }
   const password = ref('');
   const repeatPassword = ref('');
   const privacyAgreement = ref(false);
+  const isSubmitting = ref(false);
+  const isRequestSent = ref(false);
+  const registerRequest = ref<RegisterRequest | null>(null);
 
 
-
+  // Modal visibility state
+  const verificationModalTitle = ref('Verifiser eposten din for å fullføre registrering av brukeren din');
+  const verificationModalDescription = ref('Skriv inn e-posten din for å motta en verifikasjonskode.');
+  const verificationModalInputLabel = ref('E-post');
+  const verificationModalInputPlaceholder = ref('Skriv inn e-posten din');
+  const verificationModalConfirmText = ref('Bekreft epost');
+  const verificationModalCloseText = ref('Lukk');
 
   const isFirstNameValid = ref<boolean | undefined>(undefined);
   const isLastNameValid = ref<boolean | undefined>(undefined);
@@ -49,12 +61,12 @@ import { validateEmail, validateName, validatePassword, validateRepeatPassword }
   const isRepeatPasswordValid = ref<boolean | undefined>(undefined);
   const isPrivacyAgreementValid = ref<boolean | undefined>(undefined);
   const showPrivacyModal = ref(false);
+  const showVerificationModal = ref(false);
 
 
 
   const routeToLogin = () => {
-    // Replace with your desired navigation logic
-    router.push({ path: '/login' }); // Assuming you have a route named 'Register'
+    router.push({ path: '/login' });
     console.log('Navigating to login page...');
   };
 
@@ -86,7 +98,44 @@ watch(privacyAgreement, (value) => {
     isPrivacyAgreementValid.value = validatePrivacyAgreement(value);
   });
 
+  const handleConfirm = async (inputValue: string) => {
+      console.log('Admin verification code:', inputValue);
+      await handleUserVerification(inputValue);
+  };
 
+  const openVerificationModal = () => {
+    verificationModalTitle.value = 'Verifiser e-post';
+    verificationModalDescription.value = 'Skriv inn koden du har mottatt på e-post for å verifisere deg.';
+    verificationModalInputLabel.value = 'Kode';
+    verificationModalInputPlaceholder.value = 'Skriv inn koden din';
+    verificationModalConfirmText.value = 'Verifiser';
+    verificationModalCloseText.value = 'Lukk';
+    showVerificationModal.value = true;
+    isRequestSent.value = false;
+    isSubmitting.value = false;
+  };
+
+  const handleUserVerification = async (code: string) => {
+    console.log('Verifying user code:', code);
+    if (!code) {
+      errorMessage.value = 'Koden er ugyldig.';
+      return;
+    }
+    try {
+      isSubmitting.value = true;
+      const response = await verifyAdminCode(email.value, code);
+      if (response && registerRequest.value) {
+        errorMessage.value = '';
+        await register(registerRequest.value);
+        router.push('/profile');
+      } else {
+        errorMessage.value = 'Ugyldig kode.';
+      }
+    } catch (error) {
+      errorMessage.value = 'Verifisering feilet.';
+      console.error('Registration failed:', error);
+    }
+  };
 
   const handleRegister = async () => {
   try {
@@ -104,17 +153,14 @@ watch(privacyAgreement, (value) => {
        isPrivacyAgreementValid.value = false;
       return;
     }
-
-    const registerRequest: RegisterRequest = {
+    registerRequest.value = {
       firstName: firstName.value,
       lastName: lastName.value,
       email: email.value,
       password: password.value,
     };
-
-    await register(registerRequest);
-    errorMessage.value = '';
-    router.push({ path: '/'});
+    await sendEmailVerification(email.value);
+    openVerificationModal();
 
   } catch (error) {
     console.error('Error during registration:', error);
@@ -168,7 +214,6 @@ watch(privacyAgreement, (value) => {
             @update:model-value="(value) => (email = value)"
           />
 
-
           <FormInput
             id="password"
             :label="passwordText"
@@ -211,6 +256,20 @@ watch(privacyAgreement, (value) => {
       <h3>{{ newUser }}</h3>
       <button class="register" @click="routeToLogin">{{ goToLogin }}</button>
     </div>
+    <AlertModal
+      v-if="showVerificationModal"
+      :title="verificationModalTitle"
+      :description="verificationModalDescription"
+      :input-label="verificationModalInputLabel"
+      :input-placeholder="verificationModalInputPlaceholder"
+      :input-validation=" validateCodeFormat "
+      :is-submitting="isSubmitting"
+      :confirmText="verificationModalConfirmText"
+      :closeText="verificationModalCloseText"
+      :visible="showVerificationModal"
+      @close="showVerificationModal = false"
+      @confirm="handleConfirm"
+    />
     </div>
 </template>
 
