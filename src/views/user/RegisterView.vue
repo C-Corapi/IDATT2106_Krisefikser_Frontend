@@ -4,7 +4,7 @@
   import FormInput from '@/components/common/FormInput.vue';
   import { register } from '@/api/authentication.ts';
   import type { RegisterRequest } from '@/types/dto/RegisterRequest.ts';
-  import PrivacyAgreementModal from '@/components/common/PrivacyAgreementModal.vue';
+  import PrivacyAgreementModal from '@/components/user/PrivacyAgreementModal.vue';
   import { verifyCode } from '@/api/authentication.ts';
   import { sendEmailVerification} from '@/api/email'
   import AlertModal from '@/components/common/AlertModal.vue';

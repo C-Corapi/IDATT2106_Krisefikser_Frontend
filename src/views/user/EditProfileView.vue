@@ -3,7 +3,7 @@ import { ref, watch, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import FormInput from '@/components/common/FormInput.vue';
 import ChangePasswordModal from '@/components/user/ChangePasswordModal.vue'
-import DeleteAccountModal from '@/components/user/DeleteAccountModal.vue';
+import AlertModal from '@/components/common/AlertModal.vue'
 import { getCurrentUser, updateUser, updatePassword, deleteUser } from '@/api/user.ts';
 import type { UserDTO } from '@/types/dto/UserDTO.ts'
 import { validateEmail, validateName } from '@/util/inputValidation.ts';
@@ -31,7 +31,7 @@ const firstName = ref('');
 const lastName = ref('');
 const email = ref('');
 const showChangePasswordModal = ref(false);
-const showDeleteModal = ref(false);
+const showAlertModal = ref(false);
 
 const isFirstNameValid = ref<boolean | undefined>(undefined);
 const isLastNameValid = ref<boolean | undefined>(undefined);
@@ -51,16 +51,16 @@ const confirmChangePassword = async (payload: { oldPassword: string; newPassword
   await handleChangePassword(payload);
 };
 
-const openDeleteModal = () => {
-  showDeleteModal.value = true;
-};
+const openAlertModal = () => {
+  showAlertModal.value = true;
+}
 
-const closeDeleteModal = () => {
-  showDeleteModal.value = false;
-};
+const closeAlertModal = () => {
+  showAlertModal.value = false;
+}
 
 const confirmDelete = async () => {
-  showDeleteModal.value = false;
+  showAlertModal.value = false;
   await handleDeleteUser();
 };
 
@@ -180,7 +180,7 @@ const handleDeleteUser = async () => {
       <div class="button-group">
         <button type="button" class="change-password-button" @click="openChangePasswordModal">{{ changePasswordButton }}</button>
         <button type="submit" class="save-button">{{ saveButton }}</button>
-        <button type="button" class="delete-button" @click="openDeleteModal">{{ deleteButton }}</button>
+        <button type="button" class="delete-button" @click="openAlertModal">{{ deleteButton }}</button>
       </div>
 
       <ChangePasswordModal
@@ -189,9 +189,14 @@ const handleDeleteUser = async () => {
         @confirm="confirmChangePassword"
       />
 
-      <DeleteAccountModal
-        :show="showDeleteModal"
-        @close="closeDeleteModal"
+      <AlertModal
+        v-if="showAlertModal"
+        title="Bekreft sletting"
+        description="Er du sikker på at du vil slette kontoen din? Denne handlingen kan ikke angres."
+        :confirmText="'Slett'"
+        :closeText="'Avbryt'"
+        :visible="showAlertModal"
+        @close="closeAlertModal"
         @confirm="confirmDelete"
       />
     </form>
