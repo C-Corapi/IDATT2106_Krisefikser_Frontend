@@ -1,5 +1,5 @@
 
-const baseURL = 'https://nominatim.openstreetmap.org/search?';
+import { nominatimClient } from "./client/nominatimClient";
 
 /**
  * Fetches the location based on the provided address.
@@ -17,23 +17,14 @@ export async function getLocationByCoordinates(
 
     await delay(1000);
 
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
-      {
-        method: 'GET',
-        headers: {
-          'Accept': 'application/json',
-          'User-Agent': 'Krisefikser (krisefikser@example.com)' // Replace with your contact info
-        },
-      }
-    );
+    const response = await nominatimClient.get(`reverse?lat=${latitude}&lon=${longitude}&format=json`);
 
-    if (!response.ok) {
+    if (response.status !== 200) {
       console.log('Error response:', response);
       throw new Error(`Error fetching location: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data = response.data;
 
     console.log('Response from getLocationByCoordinates:', data);
 
@@ -69,18 +60,9 @@ export async function isExistingAddress(address: string): Promise<boolean> {
   await delay(2000);
 
   // Make the API request
-  const response = await fetch(
-    `https://nominatim.openstreetmap.org/search?${params.toString()}`,
-    {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        'User-Agent': 'Krisefikser (krisefikser@example.com)', // Replace with your contact info
-      },
-    }
-  );
+  const response = await nominatimClient.get(`search?${params.toString()}`);
 
-  const data = await response.json();
+  const data = await response.data;
 
   // If we get at least one result, the address likely exists
   return Array.isArray(data) && data.length > 0;
@@ -110,23 +92,14 @@ export async function getCoordinatesFromAddress(address:string):
 
     await delay(1000);
 
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/search?${params.toString()}`,
-      {
-        method: 'GET',
-        headers: {
-          Accept: 'application/json',
-          'User-Agent': 'Krisefikser (krisefikser@example.com)', // Replace with your contact info
-        },
-      }
-    );
+    const response = await nominatimClient.get(`search?${params.toString()}`);
 
-    if (!response.ok) {
+    if (response.status !== 200) {
       console.log('Error response:', response);
       throw new Error(`Error fetching location: ${response.statusText}`);
     }
 
-    const data = await response.json();
+    const data = response.data;
 
     console.log('Response from getCoordinatesFromAddress:', data[0]);
 

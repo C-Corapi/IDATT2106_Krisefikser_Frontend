@@ -1,4 +1,4 @@
-import { apiClient } from '@/api/apiClient.ts'
+import { apiClient } from '@/api/client/apiClient'
 import { errorHandler } from '@/api/errorHandler.ts'
 import { isAxiosError } from 'axios'
 import type { ItemThumbnail } from '@/types/ItemThumbnail.ts'

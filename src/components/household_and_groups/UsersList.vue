@@ -5,7 +5,7 @@ import type { UserDTO } from '@/types/dto/UserDTO';
 import { getUserId } from '@/api/authentication';
 import type { MemberDto } from '@/types/dto/MemberDto';
 import EntryContainer from './EntryContainer.vue';
-import { addMember, setHouseholdOwner, updateMember } from '@/api/apiHousehold';
+import { addMember, setHouseholdOwner, updateMember } from '@/api/household';
 import MemberInput from './MemberInput.vue';
 import AlertModal from '../common/AlertModal.vue';
 import router from '@/router';

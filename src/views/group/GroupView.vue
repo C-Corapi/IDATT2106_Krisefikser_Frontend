@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router';
 import type { GroupDto } from '@/types/dto/GroupDto';
-import { fetchGroup, getAllHouseholdsInGroup } from '@/api/apiEmergencyGroup.ts'
+import { fetchGroup, getAllHouseholdsInGroup } from '@/api/emergencyGroup'
 import HouseholdInGroup from '@/components/household_and_groups/HouseholdInGroup.vue'
 import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts';
 import InviteCodeCard from '@/components/household_and_groups/InviteCodeCard.vue'

@@ -9,7 +9,7 @@ import {
   deleteAllItemsOfType,
   getAllItemsCategorized,
   getAllUnits
-} from '@/api/apiStorage.ts'
+} from '@/api/storage'
 import ViewItemModal from '@/components/storage/ViewItemModal.vue'
 
 const props = defineProps({

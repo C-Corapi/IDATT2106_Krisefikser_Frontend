@@ -4,7 +4,7 @@ import FormInput from '@/components/common/FormInput.vue';
 import FormSelect from '@/components/common/FormSelect.vue';
 import type { NewItem } from '@/types/dto/NewItem.ts';
 import type { ItemName } from '@/types/ItemName.ts'
-import { getAllItemNamesInCategory } from '@/api/apiStorage.ts'
+import { getAllItemNamesInCategory } from '@/api/storage'
 
 const props = defineProps({
   isOpen: {

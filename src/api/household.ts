@@ -1,11 +1,11 @@
 import type { Axios, AxiosResponse } from "axios";
 import type { HouseholdDto } from "@/types/dto/HouseholdDto";
-import { apiClient } from "./apiClient";
+import { apiClient } from "./client/apiClient";
 import type { MemberDto } from "@/types/dto/MemberDto";
 import { getUserId, removeHouseholdId, setHouseholdId } from './authentication'
 import type { UserDTO } from "@/types/dto/UserDTO";
 import { getCurrentUser } from "./user";
-import { unsubscribeFromLocations } from '@/api/apiHouseholdLocations.ts'
+import { unsubscribeFromLocations } from '@/api/householdLocations'
 
 const BASE_URL = '/household';
 

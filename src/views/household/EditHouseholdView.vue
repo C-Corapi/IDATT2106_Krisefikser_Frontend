@@ -4,14 +4,14 @@
   import FormInput from '@/components/common/FormInput.vue';
   import type { MemberDto } from '@/types/dto/MemberDto';
   import type { UserDTO } from '@/types/dto/UserDTO';
-  import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers, removeHouseholdUser } from '@/api/apiHousehold';
-  import { getCoordinatesFromAddress, getLocationByCoordinates } from '@/api/apiLocation';
-  import { validateAddress } from '@/api/util/inputValidation.ts';
+  import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers, removeHouseholdUser } from '@/api/household';
+  import { getCoordinatesFromAddress, getLocationByCoordinates } from '@/api/nominatimLocation';
+  import { validateAddress } from '@/util/inputValidation.ts';
   import { getUserId } from '@/api/authentication.ts';
-  import { updateHousehold } from '@/api/apiHousehold.ts';
+  import { updateHousehold } from '@/api/household';
   import type { HouseholdDto } from '@/types/dto/HouseholdDto';
   import type { MarkerDto } from '@/types/dto/MarkerDto';
-  import { createMarker } from '@/api/apiMapMarker';
+  import { createMarker } from '@/api/mapMarker';
   import AllUsersList from '@/components/household_and_groups/AllUsersList.vue';
 
   const title = 'Rediger husstand';

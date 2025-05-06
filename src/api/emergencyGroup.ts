@@ -1,5 +1,5 @@
 import axios, { type AxiosResponse } from 'axios'
-import { apiClient } from '@/api/apiClient.ts'
+import { apiClient } from '@/api/client/apiClient'
 import type { GroupDto } from '@/types/dto/GroupDto.ts'
 import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts'
 

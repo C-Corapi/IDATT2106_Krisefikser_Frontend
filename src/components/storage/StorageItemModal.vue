@@ -11,7 +11,7 @@
     getAllItemNames,
     getAllUnits,
     updateItem
-  } from '@/api/apiStorage.ts'
+  } from '@/api/storage'
 
   const items = ref<Item[]>([])
   const itemTypes = ref<ItemName[]>([])

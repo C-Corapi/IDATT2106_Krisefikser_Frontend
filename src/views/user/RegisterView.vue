@@ -6,9 +6,14 @@
   import type { RegisterRequest } from '@/types/dto/RegisterRequest.ts';
   import PrivacyAgreementModal from '@/components/common/PrivacyAgreementModal.vue';
   import { verifyCode } from '@/api/authentication.ts';
-  import { sendEmailVerification} from '@/api/apiEmail.ts'
+  import { sendEmailVerification} from '@/api/email'
   import AlertModal from '@/components/common/AlertModal.vue';
-  import { validateCodeFormat, validateEmail, validatePassword, validateName, validateRepeatPassword } from '@/api/util/inputValidation.ts';
+  import {
+    validateCodeFormat,
+    validateEmail,
+    validatePassword,
+    validateName,
+    validateRepeatPassword } from '@/util/inputValidation.ts';
 
   const title = 'Opprett bruker';
   const description = 'Vennligst oppgi nødvendig informasjon for å registrere deg.';
