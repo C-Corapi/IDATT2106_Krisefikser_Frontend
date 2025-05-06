@@ -60,7 +60,7 @@ const listItems = [
 const infoCard = {
   title: 'Kart',
   description: 'Bruk kartet for oversikt over møtested, tilfuktsrom, hjertestartere, sykehus, og kriseberørte områder',
-  link: '/kart'
+  link: '/map'
 }
 </script>
 
