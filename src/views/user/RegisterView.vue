@@ -5,7 +5,7 @@
   import { register } from '@/api/authentication.ts';
   import type { RegisterRequest } from '@/types/dto/RegisterRequest.ts';
   import PrivacyAgreementModal from '@/components/common/PrivacyAgreementModal.vue';
-  import { verifyAdminCode } from '@/api/authentication.ts';
+  import { verifyCode } from '@/api/authentication.ts';
   import { sendEmailVerification} from '@/api/apiEmail.ts'
   import AlertModal from '@/components/common/AlertModal.vue';
   import { validateCodeFormat, validateEmail, validatePassword, validateName, validateRepeatPassword } from '@/api/util/inputValidation.ts';
@@ -123,7 +123,7 @@ watch(privacyAgreement, (value) => {
     }
     try {
       isSubmitting.value = true;
-      const response = await verifyAdminCode(email.value, code);
+      const response = await verifyCode(email.value, code);
       if (response && registerRequest.value) {
         errorMessage.value = '';
         await register(registerRequest.value);
