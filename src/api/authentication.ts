@@ -125,7 +125,6 @@ export const getUserId = () => {
     const decodedToken = jwtDecode(token.value) as { sub: number }
     return Number(decodedToken.sub)
   }
-  return null
 }
 
 export const isAuthenticated = computed(() => isTokenValid());
