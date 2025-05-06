@@ -11,11 +11,6 @@ const router = createRouter({
       component: HomeView,
     },
     {
-      path: '/about',
-      name: 'about',
-      component: () => import('@/views/information/AboutView.vue'),
-    },
-    {
       path: '/storage',
       name: 'storage',
       component: () => import('../views/storage/StorageView.vue'),
