@@ -1,6 +1,6 @@
 <script setup lang="ts">
-
-import { defineProps, defineComponent } from 'vue';
+import { RouterLink } from 'vue-router'
+import { defineProps } from 'vue';
 
 defineProps<{
   title: string;
@@ -12,7 +12,7 @@ defineProps<{
 
 </script>
 <template>
-  <router-link v-if="link" :to="link" class="card-link">
+  <RouterLink v-if="link" :to="link" class="card-link">
     <div :class="['card-container', { danger }]">
       <p class="card-title">{{ title }}</p>
       <p class="card-description">{{ description }}</p>
@@ -20,7 +20,7 @@ defineProps<{
         <component :is="component" />
       </div>
     </div>
-  </router-link>
+  </RouterLink>
 
   <div v-else :class="['card-container', { danger }]" @click="$emit('click')">
     <p class="card-title">{{ title }}</p>
