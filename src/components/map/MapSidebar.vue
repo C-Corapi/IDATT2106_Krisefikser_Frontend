@@ -37,6 +37,11 @@ const formatLabel = (label: string) => {
 
       <!-- Faretilstander -->
       <h2 v-if="menuSelection.events">Faretilstander</h2>
+      <label class="toggle-label big">
+        <input type="checkbox" v-model="eventCategoryFilters['all']" class="toggle-input" />
+        <span class="toggle-slider"></span>
+        Alle
+      </label>
       <div v-for="(enabled, eventCategory) in eventCategoryFilters" :key="eventCategory" class="list" v-if="menuSelection.events">
         <label class="toggle-label">
           <input type="checkbox" v-model="eventCategoryFilters[eventCategory]" class="toggle-input" />
@@ -109,6 +114,10 @@ h2 {
 
 .list {
   margin-bottom: 0.5rem;
+}
+
+.toggle-label big {
+  font-size: 2rem;
 }
 
 .toggle-label {

@@ -513,31 +513,21 @@ function handleDelete() {
       <!-- EVENT TIME -->
       <div class="group">
         <div class="group-title">Tid</div>
-          <label>Starttid</label>
-          <VueDatePicker
-            v-model="startDate"
-            teleport="body"
-            enable-time-picker
-            locale="nb"
-            :min-date="startDate || undefined"
-            :format="'dd.MM.yyyy HH:mm'"
-            :clearable="false"
-            :month-change-on-scroll="false"
-            :auto-apply="true"
-            :state="true"
+          <FormInput
+            id="event-start-time"
+            label="Start tid"
+            type="datetime-local"
+            model-value="startDate"
+            :is-valid="isStartTimeValid"
+            @update:model-value="(event) => startDate = event"
           />
-          <label>Sluttid</label>
-          <VueDatePicker
-            v-model="endDate"
-            teleport="body"
-            enable-time-picker
-            locale="nb"
-            :min-date="startDate || undefined"
-            :format="'dd.MM.yyyy HH:mm'"
-            :clearable="false"
-            :month-change-on-scroll="false"
-            :auto-apply="true"
-            :state="true"
+          <FormInput
+            id="event-end-time"
+            label="Slutt tid"
+            type="datetime-local"
+            model-value="endDate"
+            :is-valid="isEndTimeValid"
+            @update:model-value="(event) => endDate = event"
           />
       </div>
 
