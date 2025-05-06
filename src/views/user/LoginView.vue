@@ -2,10 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router';
 import FormInput from '@/components/common/FormInput.vue';
-import VerificationModal from '@/components/user/VerificationModal.vue'
 import { login, verifyAdminCode } from '@/api/authentication.ts';
-import { apiClient } from '@/api/apiClient.ts'
-import { getCurrentUser } from '@/api/user.ts'
 import AlertModal from '@/components/common/AlertModal.vue';
 import { validateCodeFormat, validateEmail } from '@/api/util/inputValidation.ts';
 import { requestResetPasswordLink } from '@/api/apiEmail';
@@ -120,7 +117,7 @@ const handleLogin = async () => {
       return;
     }
     errorMessage.value = '';
-    router.push('/profile');
+    router.push({ path: '/profile' });
   } catch (error: any) {
     console.error('Error in login', error);
     if (error.response && error.response.status === 403) {
@@ -195,7 +192,7 @@ const handleAdminVerification = async (code: string) => {
     const response = await verifyAdminCode(email.value, code);
     if (response) {
       errorMessage.value = '';
-      router.push('/profile');
+      router.push({ path: '/profile' });
     } else {
       errorMessage.value = 'Ugyldig kode.';
     }
