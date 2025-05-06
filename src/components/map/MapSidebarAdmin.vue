@@ -3,7 +3,7 @@ import { defineProps, defineEmits } from 'vue';
 import { iconComponents as mapIcons } from './useMapIcons.ts';
 import { Pencil } from 'lucide-vue-next';
 import type { Event } from '@/types/Event.ts';
-import type { MarkerDisplayDTO as Marker } from '@/types/dto/MarkerDto.ts';
+import type { Marker } from '@/types/Marker';
 
 // Define props
 const props = defineProps<{

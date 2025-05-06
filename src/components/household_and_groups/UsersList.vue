@@ -173,7 +173,6 @@ const setUserAsOwner = async (userId: number) => {
     :confirmText="'Sett som eier'"
     :closeText="'Avbryt'"
     :user="selectedUser"
-    :visible="showModal"
     @close="closeModal"
     @confirm="selectedUser?.id !== undefined && setUserAsOwner(selectedUser.id)"
   />

@@ -31,6 +31,12 @@ const props = defineProps<{
   isEditing: boolean;
 }>();
 
+const emit = defineEmits<{
+  (e: 'close'): void;
+  (e: 'update', item: Marker | Event): void;
+  (e: 'create', item: Marker | Event): void;
+}>();
+
 // =============================
 // STATE / REFS
 // =============================
@@ -152,7 +158,7 @@ function toggleCrisisLevel(level: string) {
   }
 }
 
-function save() {
+function handleSave() {
   if (!localItem.value) return;
 
   if (isEvent.value) {
@@ -165,7 +171,7 @@ function save() {
       createEvent(event);
     } else {
       updateEvent(event);
-      console.log('FRONTEND CALL:', event); // Debug
+      emit('update', event);
     }
   } else if (isMarker.value) {
     if (createMode.value) {
@@ -179,7 +185,7 @@ function save() {
   createMode.value = false;
 }
 
-function restore() {
+function handleRestore() {
   if (!backup.value) {
     console.warn('Restore failed: No backup available'); // Debug
     return;
@@ -188,11 +194,12 @@ function restore() {
   localItem.value = JSON.parse(JSON.stringify(backup.value));
 }
 
-function remove() {
+function handleDelete() {
   if (!localItem.value) return;
 
   if (isEvent.value) {
     deleteEvent(localItem.value as Event);
+    emit('close');
   } else {
     if (localItem.value?.id !== undefined) {
       deleteMarker(localItem.value.id);
@@ -216,14 +223,14 @@ function remove() {
     <div class="group admin">
       <div class="admin-btn-group">
         <div class="admin-btn-left">
-          <button class="admin-btn save" @click="save">
+          <button class="admin-btn save" @click="handleSave">
             <Check :size="20" />
           </button>
-          <button class="admin-btn restore" @click="restore">
+          <button class="admin-btn restore" @click="handleRestore">
             <Restore :size="20" />
           </button>
         </div>
-        <button class="admin-btn delete" @click="remove">
+        <button class="admin-btn delete" @click="handleDelete">
           <Trash2 :size="20" />
         </button>
       </div>
@@ -394,7 +401,7 @@ function remove() {
   flex-direction: column;
   padding: 1rem;
   background: var(--color-heading);
-  color: white;
+  color: var(--color-header-text);
   border-radius: 10px;
   width: 50%;
   height: fit-content;
@@ -412,7 +419,7 @@ function remove() {
   margin-bottom: 0.5rem;
   font-weight: bold;
   font-size: 20px;
-  color: white;
+  color: var(--color-header-text);
 }
 
 .group-title::before,
@@ -492,7 +499,7 @@ function remove() {
   width: 100%;
   padding: 0.25rem 0.5rem;
   font-weight: bold;
-  color: white;
+  color: var(--color-header-text);
   font-size: 15px;
   border-radius: 5px;
   text-align: center;

@@ -187,12 +187,12 @@ function handleEditClick(item: Marker | Event) {
   padding: 1rem;
   border-radius: 10px;
   background: var(--color-heading);
-  color: white;
+  color: var(--color-header-text);
 }
 
 .content-title {
   font-size: 2.5rem;
-  color: white;
+  color: var(--color-header-text);
   padding-right: 3rem;
 }
 
@@ -205,7 +205,8 @@ function handleEditClick(item: Marker | Event) {
   position: absolute;
   top: 10px;
   right: 15px;
-  background: var(--color-blue);
+  background: var(--color-background);
+  color: var(--color-text);
   border: none;
   border-radius: 50%;
   width: 40px;
@@ -251,7 +252,7 @@ function handleEditClick(item: Marker | Event) {
   margin-bottom: 0.5rem;
   font-weight: bold;
   font-size: 20px;
-  color: white;
+  color: var(--color-header-text);
 }
 
 .group-title::before,
@@ -265,7 +266,8 @@ function handleEditClick(item: Marker | Event) {
 .admin-btn {
   display: flex;
   align-items: center;
-  background: var(--color-orange);
+  background-color: var(--color-danger);
+  color: var(--color-danger-text);
   border: 1px solid #ffffff;
   border-radius: 50%;
   width: 40px;
@@ -292,7 +294,7 @@ function handleEditClick(item: Marker | Event) {
   width: 100%;
   padding: 0.25rem 0.5rem;
   font-weight: bold;
-  color: white;
+  color: var(--color-header-text);
   font-size: 15px;
   border-radius: 5px;
   text-align: center;
