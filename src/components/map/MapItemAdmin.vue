@@ -420,7 +420,7 @@ function handleDelete() {
       </div>
     </div>
 
-    <!-- Marker -->
+    <!-- MARKER -->
     <div v-if="isMarker" class="content-details">
       <div class="group">
         <div class="group-title">Navn</div>
@@ -428,6 +428,7 @@ function handleDelete() {
           id="marker-name"
           v-model="(localItem as Marker).name"
           :is-valid="isNameValid"
+          class="form-input"
         />
       </div>
 
@@ -437,6 +438,7 @@ function handleDelete() {
           id="marker-description"
           v-model="(localItem as Marker).description"
           :is-valid="isDescriptionValid"
+          class="form-input"
         />
       </div>
 
@@ -447,6 +449,7 @@ function handleDelete() {
           v-model="(localItem as Marker).category"
           :options="markerCategoryOptions"
           :disabled="isRestrictedMarker"
+          class="form-input"
         />
       </div>
 
@@ -459,6 +462,7 @@ function handleDelete() {
             type="number"
             v-model.number="(localItem as Marker).latitude"
             :is-valid="isLatValid"
+            class="form-input"
           />
           <FormInput
             id="marker-longitude"
@@ -466,6 +470,7 @@ function handleDelete() {
             type="number"
             v-model.number="(localItem as Marker).longitude"
             :is-valid="isLonValid"
+            class="form-input"
           />
         </div>
       </div>
@@ -577,6 +582,11 @@ function handleDelete() {
   width: fit-content;
   height: fit-content;
   max-height: 100%;
+}
+
+.form-input {
+  padding: 0;
+  margin: 0;
 }
 
 .group {

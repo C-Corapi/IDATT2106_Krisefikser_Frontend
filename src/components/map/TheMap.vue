@@ -101,7 +101,6 @@ onMounted(async () => {
 watch(
   () => props.events,
   async (newEvents, oldEvents) => {
-    console.log('New events:', newEvents);
     // Identify new events by comparing with old events
     const newEventCategories = newEvents
       .filter((event) => !oldEvents?.some((oldEvent) => oldEvent === event))
@@ -121,7 +120,6 @@ watch(
 watch(
   () => props.markers,
   async (newMarkers, oldMarkers) => {
-    console.log('New markers:', newMarkers);
     // Identify new markers by comparing with old markers
     const newMarkerCategories = newMarkers
       .filter((marker) => !oldMarkers?.some((oldMarker) => oldMarker === marker))

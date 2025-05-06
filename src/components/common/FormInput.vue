@@ -146,6 +146,43 @@ const charCount = computed(() => {
 
 <style scoped>
 
+.input-container {
+  margin-top: 1.2rem;
+  position: relative;
+  align-items: bottom;
+}
+
+.input-container label {
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.input-container.small input {
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  min-width: 200px;
+}
+
+.input-container input {
+  padding: 0.85rem 1.95rem 0.85rem 0.85rem ;
+  min-width: 300px;
+  width: 100%;
+  font-size: 1rem;
+  border: 1px solid var(--color-accent-2);
+  border-radius: 6px;
+  transition: all 0.3s;
+  background-color: #f8fafc;
+  color: #3d4852;
+}
+
+.input-container input:focus {
+  border-color: #3490dc;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(52, 144, 220, 0.25);
+  background-color: #ffffff;
+}
+
 .unit-display {
   position: absolute;
   right: 12px;
@@ -181,48 +218,11 @@ const charCount = computed(() => {
   color: red;
 }
 
-.input-container {
-  display: flex;
-  flex-direction: column;
-  margin-top: 1.2rem;
-  position: relative;
-}
-
-.input-container label {
-  margin-bottom: 0.5rem;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
 .required {
   color: #e3342f;
   margin-left: 2px;
 }
 
-.input-container.small input {
-  padding: 0.5rem 1rem;
-  font-size: 0.85rem;
-  min-width: 200px;
-}
-
-.input-container input {
-  padding: 0.85rem 1.95rem 0.85rem 0.85rem ;
-  min-width: 300px;
-  width: 100%;
-  font-size: 1rem;
-  border: 1px solid var(--color-accent-2);
-  border-radius: 6px;
-  transition: all 0.3s;
-  background-color: #f8fafc;
-  color: #3d4852;
-}
-
-.input-container input:focus {
-  border-color: #3490dc;
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(52, 144, 220, 0.25);
-  background-color: #ffffff;
-}
 
 /* Input validation styles */
 .input-error {

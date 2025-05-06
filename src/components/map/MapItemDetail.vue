@@ -202,6 +202,7 @@ function handleEditClick(item: Marker | Event) {
 .content {
   position: relative;
   min-width: 300px;
+  max-width: 400px;
   max-height: 90%;
   overflow-y: auto;
   padding: 1rem;
@@ -281,21 +282,6 @@ function handleEditClick(item: Marker | Event) {
   flex: 1;
   height: 1px;
   background-color: var(--color-orange);
-}
-
-.admin-btn {
-  display: flex;
-  align-items: center;
-  background-color: var(--color-danger);
-  color: var(--color-danger-text);
-  border: 1px solid #ffffff;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  justify-content: center;
-  margin-top: 0px;
 }
 
 .crisis-levels {
