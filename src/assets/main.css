@@ -278,8 +278,10 @@ body {
   background: var(--vt-c-white);
   padding: 2rem;
   border-radius: 1rem;
-  width: 800px;
+  width: 80%;
   max-width: 90%;
+  height: 70vh;
+  overflow-y: auto;
   text-align: center;
   color: var(--color-text);
 }
@@ -320,6 +322,9 @@ body {
   color: var(--color-text);
 }
 
+.modal-button {
+  width: 6rem;
+}
 
 .intro {
   text-align: center;
@@ -336,6 +341,20 @@ body {
   font-weight: bold;
 }
 
+.form-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+}
+
+.storage-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+}
 
 @media (min-width: 1024px) {
   body {

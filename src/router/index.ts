@@ -20,7 +20,6 @@ const router = createRouter({
       name: 'storage',
       component: () => import('../views/storage/StorageView.vue'),
     },
-
     {
       path: '/login',
       name: 'login',

@@ -4,11 +4,11 @@ import { CircleX, Trash2, Pencil, Save } from 'lucide-vue-next';
 import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';
 import type { Item } from '@/types/Item.ts'
 import type { NewItem } from '@/types/dto/NewItem.ts'
-import type { ItemType } from '@/types/ItemType.ts'
-import { addItem, deleteItem, getAllItemsOfType, getAllItemTypes } from '@/api/apiStorage.ts'
+import type { ItemName } from '@/types/ItemName.ts'
+import { addItem, deleteItem, getAllItemsOfType, getAllItemNames } from '@/api/apiStorage.ts'
 
 const items = ref<Item[]>([])
-const itemTypes = ref<ItemType[]>([])
+const itemTypes = ref<ItemName[]>([])
 
 type ViewProps = {
   mode: 'view';
@@ -30,7 +30,7 @@ const loadModalData = async () => {
     newItem.value.name = localLabel.value;
   }
   if (props.mode === 'create') {
-    itemTypes.value = await getAllItemTypes();
+    itemTypes.value = await getAllItemNames();
     console.log(itemTypes);
   }
 };
