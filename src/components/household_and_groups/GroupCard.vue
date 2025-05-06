@@ -22,7 +22,7 @@ const props = defineProps({
   <div class="list-container">
     <h4 class="list-title">{{ title }}</h4>
     <ul class="entry-list">
-      <h2 v-if="groups.length > 0 && !isEditable" class="underline">{{ listTitle }}</h2>
+      <h2 v-if="groups.length > 0" class="underline">{{ title }}</h2>
       <li
         v-for="(group, index) in groups"
         :key="group.id ?? index"

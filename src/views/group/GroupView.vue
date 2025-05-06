@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router';
 import type { GroupDto } from '@/types/dto/GroupDto';
 import { fetchGroup, getAllHouseholdsInGroup } from '@/api/apiEmergencyGroup.ts'
@@ -18,13 +18,11 @@ const households = ref<HouseholdDto[]>([])
 const ownerIds = ref<number[]>([])
 const inviteCode = ref<string>('')
 
-const currentUser = ref<number>(getUserId())
+const currentUser = ref<number>()
 
 
-const isOwner = computed(() => {
-  console.log('Current user ID:', getUserId());
-  return ownerIds.value.includes(currentUser.value)
-});
+const isOwner = ref(false)
+
 
 
 onMounted(async() => {
@@ -41,9 +39,10 @@ onMounted(async() => {
     households.value = groupHouseholds
     ownerIds.value   = groupHouseholds.map(h => h.adminId)
     inviteCode.value = fetchedGroup.inviteCode
-  } catch (err: any) {
+    currentUser.value = getUserId() ?? 0
+    isOwner.value = ownerIds.value.includes(currentUser.value)
+  } catch (err) {
     console.error('Error loading group data:', err)
-    error.value = err.message || 'Noe gikk galt når data skulle hentes'
   } finally {
     isLoading.value = false
   }
