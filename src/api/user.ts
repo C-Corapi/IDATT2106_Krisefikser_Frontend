@@ -8,7 +8,7 @@ export const getCurrentUser = async (): Promise<UserDTO> => {
     const response = await apiClient.get<UserDTO>(`/user/user-details/`);
     return response.data;
   } catch (error) {
-    throw new Error('Error fetching user details');
+    throw new Error('Error fetching user details: ' + error);
   }
 }
 
@@ -17,7 +17,7 @@ export const updateUser = async (userDto: UserDTO): Promise<void> => {
   try {
     await apiClient.put('/user/update-user-details', userDto);
   } catch (error) {
-    throw new Error('Error updating user details');
+    throw new Error('Error updating user details: ' + error);
   }
 }
 
@@ -26,16 +26,16 @@ export const updatePassword = async (passwordDto: UpdatePasswordDTO): Promise<vo
   try {
     await apiClient.put('/user/update-password', passwordDto);
   } catch (error) {
-    throw new Error('Error updating password');
+    throw new Error('Error updating password: ' + error);
   }
 }
 
 // Delete a user by ID
-export const deleteUser = async (id: number): Promise<void> => {
+export const deleteUser = async (): Promise<void> => {
   try {
-    await apiClient.delete(`/user/delete/${id}`);
+    await apiClient.delete(`/user/delete`);
   } catch (error) {
-    throw new Error('Error deleting user');
+    throw new Error('Error deleting user: ' + error);
   }
 }
 
@@ -43,6 +43,6 @@ export const setLocationSharing = async (isSharing: boolean): Promise<void> => {
   try {
     await apiClient.put(`/user/set-location-sharing`, isSharing);
   } catch (error) {
-    throw new Error('Error setting location sharing');
+    throw new Error('Error setting location sharing: ' + error);
   }
 }
