@@ -18,7 +18,7 @@ export function subscribeToEvents() {
     }
     const eventDto = messageEvent.eventDto
     const newEvent: Event = {
-      id: eventDto.id,
+      id: eventDto.id ?? -1, // Fallback to -1 if id is undefined
       description: eventDto.description,
       eventCategory: eventDto.eventCategory as EventCategories,
       latitude: eventDto.latitude,

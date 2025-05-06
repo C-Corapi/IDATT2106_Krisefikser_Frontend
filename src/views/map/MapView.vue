@@ -28,7 +28,6 @@ const adminSelectedItem = ref<Marker | Event | null>(null);
 // Item selection from TheMap component
 const handleSelectedItemUpdate = (item: Marker | Event) => {
   selectedItem.value = item; // Update selected item
-  console.log('Selected item updated in MapView:', selectedItem.value);
 };
 
 // =============================
@@ -61,9 +60,11 @@ const filteredMarkers = computed(() =>
 );
 
 // Filters events based on selected event types (using eventTypeFilters)
-const filteredEvents = computed(() =>
+const filteredEvents = computed(() => {
   events.value.filter(event => eventCategoryFilters.value[event.eventCategory])
-);
+  console.log('Filtered events:', events.value)
+  return events.value;
+});
 
 // =============================
 // ADMIN
@@ -76,7 +77,7 @@ const isEditing = ref(false); // Flag to indicate if the item is being edited
 
 const handleEdit = (item: Marker | Event) => {
   console.log('MAPVIEW EDIT:', item);
-  adminSelectedItem.value = item;
+  adminSelectedItem.value = item; // Set the selected item for editing
   isEditing.value = true;
   createMarker.value = false;
   createEvent.value = false;
@@ -104,6 +105,12 @@ function handleAddEvent() {
   nextTick(() => {
     createEvent.value = true;
   });
+}
+
+function handleClose() {
+  selectedItem.value = null; // Close the selected item
+  adminSelectedItem.value = null; // Close the admin selected item
+  isEditing.value = false; // Reset editing state
 }
 
 onMounted(async () => {
@@ -158,8 +165,10 @@ onMounted(async () => {
         :markers="filteredMarkers"
         :events="filteredEvents"
         :is-admin="isAdmin"
+        :selected-item="selectedItem"
         @update:selectedItem="handleSelectedItemUpdate"
         @edit="handleEdit"
+        @close="handleClose"
         />
     </div>
   </div>
@@ -180,6 +189,7 @@ onMounted(async () => {
         :isEditing="isEditing"
         :createMarker="createMarker"
         :createEvent="createEvent"
+        @update="(updatedItem) => selectedItem = updatedItem"
       />
     </div>
   </div>

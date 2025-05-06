@@ -39,7 +39,8 @@ export const validateLongitude = (longitude: number | null | undefined): Validat
 
 // Validator for radius (must be a positive number)
 export const validateRadius = (radius: number | null | undefined): ValidationResult => {
-  if (typeof radius !== 'number' || isNaN(radius)) {
+  if (!radius || isNaN(radius)) {
+    console.log('Radius:', radius);
     return { isValid: false, errorMessage: 'Radius må være et tall.' };
   }
   if (radius <= 0) {
