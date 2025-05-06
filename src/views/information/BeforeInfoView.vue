@@ -46,7 +46,7 @@ const listItems = [
 const infoCard = {
   title: 'Beredskapslager',
   description: 'Sjekk at lageret ditt har alt du trenger',
-  link: '/beredskapslager'
+  link: '/storage'
 }
 </script>
 
