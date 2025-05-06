@@ -96,55 +96,46 @@ watch(() => props.isOpen, (newVal) => {
   <div v-if="isOpen" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title">Legg til ny</h2>
         <button class="modal-button" @click="onClose">×</button>
       </div>
+      <h2 class="modal-title">Legg til ny</h2>
       <form @submit.prevent="handleSubmit">
-        <div class="form-row">
-          <FormSelect
-            id="item-name"
-            :model-value="selectedLabel"
-            label="Navn"
-            :options="nameOptions"
-            :required="true"
-            @update:model-value="(value) => (selectedLabel = value)"
-          />
-          <FormInput
-            id="item-name-custom"
-            v-if="isCustomSelected"
-            :model-value="name"
-            label="Egendefinert navn"
-            :required="true"
-            :is-valid="name.length > 0"
-            @update:model-value="(value) => (name = value)"
-          />
-        </div>
-        <div class="form-row">
-          <div>
-            <FormInput
-              id="item-amount"
-              :model-value="amount"
-              label="Mengde"
-              :required="true"
-              type="number"
-              min="0"
-              @update:model-value="(value) => (amount = value)"
-            />
-            <template v-if="!isCustomSelected">
-              {{ currentUnit }}
-            </template>
-          </div>
-          <template v-if="isCustomSelected">
-            <FormSelect
-              id="item-unit"
-              :model-value="selectedUnit"
-              label="Enhet"
-              :options="units.map(unit => ({ value: unit, text: unit }))"
-              :required="true"
-              @update:model-value="(value) => (selectedUnit = value)"
-            />
-          </template>
-        </div>
+        <FormSelect
+          id="item-name"
+          :model-value="selectedLabel"
+          label="Navn"
+          :options="nameOptions"
+          :required="true"
+          @update:model-value="(value) => (selectedLabel = value)"
+        />
+        <FormInput
+          id="item-name-custom"
+          v-if="isCustomSelected"
+          :model-value="name"
+          label="Egendefinert navn"
+          :required="true"
+          :is-valid="name.length > 0"
+          @update:model-value="(value) => (name = value)"
+        />
+        <FormInput
+          id="item-amount"
+          :model-value="amount"
+          label="Mengde"
+          :required="true"
+          type="number"
+          min="0"
+          :unit="currentUnit"
+          @update:model-value="(value) => (amount = value)"
+        />
+        <FormSelect
+          v-if="isCustomSelected"
+          id="item-unit"
+          :model-value="selectedUnit"
+          label="Enhet"
+          :options="units.map(unit => ({ value: unit, text: unit }))"
+          :required="true"
+          @update:model-value="(value) => (selectedUnit = value)"
+        />
         <FormInput
           id="item-expiration-date"
           :model-value="expirationDate"

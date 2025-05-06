@@ -22,7 +22,6 @@ const props = defineProps({
     default: null,
   },
 })
-
 const foodItems = ref<ItemThumbnail[]>([]);
 const equipmentItems = ref<ItemThumbnail[]>([]);
 const selectedItem = ref<ItemThumbnail>({} as ItemThumbnail);
@@ -54,10 +53,6 @@ const handleCreateItem = async (item: NewItem) => {
   await updateItems();
 }
 
-const handleUpdateItem = async () => {
-  [foodItems.value, equipmentItems.value] = await getAllItemsCategorized();
-}
-
 const handleDelete = async (item: ItemThumbnail) => {
   if (!props.groupId) {
     await deleteAllItemsOfType(item.name);
@@ -67,7 +62,7 @@ const handleDelete = async (item: ItemThumbnail) => {
 }
 
 const updateItems = async () => {
-  [foodItems.value, equipmentItems.value] = await getAllItemsCategorized();
+  [foodItems.value, equipmentItems.value] = await getAllItemsCategorized(props.groupId);
 }
 
 onMounted(async () => {
@@ -150,7 +145,7 @@ const checklistSections = [
     </div>
   </div>
   <CreateItemModal :category="selectedCategory" :units="units" :is-open="newItemModalOpen" @close="closeNewItemModal" @create="handleCreateItem" />
-  <ViewItemModal :item-thumbnail="selectedItem" :is-open="viewItemModalOpen" :is-owner="isOwner" @close="closeViewModal" @update-item="handleUpdateItem" @delete="handleDelete" />
+  <ViewItemModal :item-thumbnail="selectedItem" :is-open="viewItemModalOpen" :is-owner="isOwner" :group-id="groupId" @close="closeViewModal" @update-item="updateItems" @delete="handleDelete" />
 </template>
 
 <style scoped>

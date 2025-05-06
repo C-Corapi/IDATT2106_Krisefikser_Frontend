@@ -5,6 +5,7 @@ import type { NewItem } from '@/types/dto/NewItem.ts';
 import type { Item } from '@/types/Item.ts';
 import { addItem, deleteItem, getAllItemsOfType, updateItem } from '@/api/storage'
 import FormInput from '@/components/common/FormInput.vue'
+import { getHouseholdId } from '@/api/authentication.ts'
 
 const props = defineProps({
   isOpen: {
@@ -99,65 +100,68 @@ watch(() => props.itemThumbnail,
   <div v-if="isOpen" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title">{{itemThumbnail.name}}</h2>
         <button class="modal-button" @click="onClose">×</button>
       </div>
-      <div class="modal-body">
-          <div v-for="item in items" :key="item.id" class="storage-item">
-            <template v-if="editItemId === item.id">
-              <FormInput
-                id="item-amount"
-                :model-value="editedAmount"
-                label="Mengde"
-                type="number"
-                min="0"
-                @update:model-value="(value) => (editedAmount = value)"
-              />
-            </template>
-            <template v-else>
-              <div>
-                Mengde: {{ item.amount }} {{ props.itemThumbnail.unit }}
-              </div>
-            </template>
-            <div v-if="item.expirationDate">
-              Utløpsdato: {{ `${item.expirationDate.getUTCDate()}/${item.expirationDate.getUTCMonth()+1}/${item.expirationDate.getUTCFullYear()}` }}
-            </div>
-            <template v-if="isOwner">
-              <template v-if="editItemId === item.id">
-                <button class="modal-button" @click="handleEditItem">Lagre</button>
-                <button class="modal-button" @click="handleCancelEditItem">Avbryt</button>
-              </template>
-              <template v-else>
-                <button class="modal-button" @click="openEditItem(item)">Rediger</button>
-              </template>
-              <button class="modal-button" @click="handleDeleteItem(item)">Slett</button>
-            </template>
-          </div>
-          <form @submit.prevent="handleAddItem" class="form-row" v-if="isOwner">
+      <h2 class="modal-title">{{itemThumbnail.name}}</h2>
+        <div v-for="item in items" :key="item.id" class="storage-item">
+          <template v-if="editItemId === item.id">
             <FormInput
               id="item-amount"
-              :model-value="newItemAmount"
+              :model-value="editedAmount"
               label="Mengde"
-              :required="true"
               type="number"
               min="0"
-              @update:model-value="(value) => (newItemAmount = value)"
+              size="small"
+              :unit="itemThumbnail.unit"
+              @update:model-value="(value) => (editedAmount = value)"
             />
-            <span>{{itemThumbnail.unit}}</span>
-            <FormInput
-              id="item-expiration-date"
-              :model-value="newItemDate"
-              label="Utløpsdato"
-              type="date"
-              :required="false"
-              @update:model-value="(value) => (newItemDate = value)"
-            />
-            <button class="modal-button" type="submit">Legg til</button>
-          </form>
-        <template v-if="!groupId && isOwner">
-          <button class="modal-button" @click="emit('delete', itemThumbnail)">Slett alt</button>
-        </template>
-      </div>
+          </template>
+          <template v-else>
+            <div>
+              Mengde: {{ item.amount }} {{ props.itemThumbnail.unit }}
+            </div>
+          </template>
+          <div v-if="item.expirationDate">
+            Utløpsdato: {{ `${item.expirationDate.getUTCDate()}/${item.expirationDate.getUTCMonth()+1}/${item.expirationDate.getUTCFullYear()}` }}
+          </div>
+          <div v-if="item.donorId">
+            Donert av: {{ item.donorId }}
+          </div>
+          <div v-if="isOwner && (item.donorId == Number(getHouseholdId()) || !item.donorId)" class="storage-item-actions">
+            <template v-if="editItemId === item.id">
+              <button class="small-modal-button" @click="handleEditItem">Lagre</button>
+              <button class="small-modal-button" @click="handleCancelEditItem">Avbryt</button>
+            </template>
+            <template v-else>
+              <button class="small-modal-button" @click="openEditItem(item)">Rediger</button>
+            </template>
+            <button class="small-modal-button" @click="handleDeleteItem(item)">Slett</button>
+          </div>
+        </div>
+        <form @submit.prevent="handleAddItem" v-if="isOwner" class="add-item-form">
+          <FormInput
+            id="item-amount"
+            :model-value="newItemAmount"
+            label="Mengde"
+            :required="true"
+            type="number"
+            min="0"
+            :unit="itemThumbnail.unit"
+            @update:model-value="(value) => (newItemAmount = value)"
+          />
+          <FormInput
+            id="item-expiration-date"
+            :model-value="newItemDate"
+            label="Utløpsdato"
+            type="date"
+            :required="false"
+            @update:model-value="(value) => (newItemDate = value)"
+          />
+          <button class="modal-button" type="submit">Legg til ny</button>
+        </form>
+      <template v-if="!groupId && isOwner">
+        <button class="modal-button" @click="emit('delete', itemThumbnail)">Slett alt</button>
+      </template>
     </div>
   </div>
 </template>
