@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Storage from '@/components/storage/Storage.vue'
 import { ref, onMounted } from 'vue'
-import { isHouseholdOwner } from '@/api/apiHousehold.ts'
+import { isHouseholdOwner } from '@/api/household'
 
 const isOwner = ref(false) // Replace with actual admin check
 

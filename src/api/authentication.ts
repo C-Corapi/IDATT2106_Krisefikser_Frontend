@@ -1,4 +1,3 @@
-import axios from 'axios'
 import type { AxiosResponse } from 'axios'
 import { isAxiosError } from 'axios'
 import type { RegisterRequest } from '@/types/dto/RegisterRequest.ts'
@@ -10,18 +9,14 @@ import {
   fetchLocations,
   subscribeToLocations,
   unsubscribeFromLocations
-} from '@/api/apiHouseholdLocations.ts'
-import { createWsClient } from '@/api/ws/wsClient.ts'
+} from '@/api/householdLocations'
+import { createWsClient } from '@/api/client/wsClient'
+import { authClient } from '@/api/client/authClient.ts'
 import { getCurrentUser } from '@/api/user.ts'
 import { setUserDecisionForLocationSharing } from '@/api/geolocation.ts'
 
 const token = ref(sessionStorage.getItem('jwt') ?? null)
 
-export const authClient = axios.create({
-  baseURL: 'http://localhost:8080/auth',
-  headers: { 'Content-Type': 'application/json' },
-  withCredentials: true,
-})
 
 export async function login(username: string, password: string) {
   try {

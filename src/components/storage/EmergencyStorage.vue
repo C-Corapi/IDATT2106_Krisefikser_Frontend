@@ -4,8 +4,8 @@ import StorageItemModal from './StorageItemModal.vue'
 import type { ItemThumbnail } from '@/types/ItemThumbnail.ts'
 import type { NewItem } from '@/types/dto/NewItem.ts'
 import StorageList from './StorageList.vue'
-import { deleteAllItemsOfType, getAllItems, getAllItemsCategorized } from '@/api/apiStorage.ts'
-import { isHouseholdOwner } from '@/api/apiHousehold.ts'
+import { deleteAllItemsOfType, getAllItems, getAllItemsCategorized } from '@/api/storage'
+import { isHouseholdOwner } from '@/api/household'
 
 type Mode = 'view' | 'create'
 

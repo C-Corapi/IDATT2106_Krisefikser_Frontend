@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';
 import type { NewItem } from '@/types/dto/NewItem.ts';
 import type { Item } from '@/types/Item.ts';
-import { addItem, deleteItem, getAllItemsOfType, updateItem } from '@/api/apiStorage.ts'
+import { addItem, deleteItem, getAllItemsOfType, updateItem } from '@/api/storage'
 import FormInput from '@/components/common/FormInput.vue'
 
 const props = defineProps({

@@ -7,11 +7,11 @@ import { nb } from 'date-fns/locale';
 
 import type { Marker, MarkerCategory } from '@/types/Marker';
 import { MARKER_CATEGORIES, createBlankMarker } from '@/types/Marker';
-import { createMarker, updateMarker, deleteMarker } from '@/api/apiMapMarker';
+import { createMarker, updateMarker, deleteMarker } from '@/api/mapMarker';
 
 import type { Event } from '@/types/Event';
 import { createBlankEvent, EVENT_CATEGORIES } from '@/types/Event';
-import { createEvent, updateEvent, deleteEvent } from '@/api/apiMapEvent';
+import { createEvent, updateEvent, deleteEvent } from '@/api/mapEvent';
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
 
 import {
@@ -21,7 +21,7 @@ import {
   validateRadius,
   validateStartTime,
   validateEndTime,
-} from '@/api/util/mapValidation';
+} from '@/util/mapValidation';
 import AlertModal from '@/components/common/AlertModal.vue';
 import FormInput from '@/components/common/FormInput.vue';
 import FormSelect from '@/components/common/FormSelect.vue';

@@ -1,4 +1,4 @@
-import { isExistingAddress } from '../apiLocation'
+import { isExistingAddress } from '../api/nominatimLocation';
 
 interface ValidationOptions {
   verifyExists?: boolean;  // Whether to verify address existence via API

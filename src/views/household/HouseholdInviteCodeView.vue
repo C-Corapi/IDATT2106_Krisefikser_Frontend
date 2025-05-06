@@ -2,7 +2,7 @@
   import { ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/common/FormInput.vue';
-import { joinHousehold } from '@/api/apiHousehold.ts';
+import { joinHousehold } from '@/api/household';
 
 
   const title = 'Bli med i husstand';

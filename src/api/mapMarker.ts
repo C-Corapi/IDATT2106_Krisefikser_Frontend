@@ -1,6 +1,6 @@
 import axios from 'axios';
 import type { AxiosResponse } from 'axios';
-import { apiClient } from '@/api/apiClient.ts';
+import { apiClient } from '@/api/client/apiClient';
 
 import type { Marker } from '@/types/Marker.ts';
 import type { MarkerDto } from '@/types/dto/MarkerDto';

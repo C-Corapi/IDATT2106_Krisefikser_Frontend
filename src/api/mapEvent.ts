@@ -2,10 +2,10 @@ import { ref } from 'vue'
 import type { Event } from '@/types/Event.ts'
 import type { EventCategories, CrisisLevels } from '@/types/Event.ts'
 import type { UpdateEventDto } from '@/types/dto/UpdateEventDto.ts'
-import { apiClient } from '@/api/apiClient.ts'
+import { apiClient } from '@/api/client/apiClient'
 import type { AxiosResponse } from 'axios'
 import type { EventDto } from '@/types/dto/EventDto.ts'
-import { wsClientSubscriptions, publishMessage } from '@/api/ws/wsClient.ts'
+import { wsClientSubscriptions, publishMessage } from '@/api/client/wsClient'
 
 export const events = ref<Event[]>([])
 

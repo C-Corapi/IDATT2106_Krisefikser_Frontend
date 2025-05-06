@@ -1,6 +1,6 @@
 import type { ResetPasswordDto } from "@/types/dto/ResetPasswordDto";
-import { apiClient } from "./apiClient";
-import { authClient } from "./authentication";
+import { apiClient } from "./client/apiClient";
+import { authClient } from "./client/authClient";
 
 
 export async function requestResetPasswordLink(email: string): Promise<void> {

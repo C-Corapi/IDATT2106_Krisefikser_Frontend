@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { authClient } from '@/api/authentication.ts'
+import { authClient } from '@/api/client/authClient.ts'
 
 export const apiClient = axios.create({
   baseURL: 'http://localhost:8080',

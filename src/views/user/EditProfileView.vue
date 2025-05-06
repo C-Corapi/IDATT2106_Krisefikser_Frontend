@@ -6,7 +6,7 @@ import ChangePasswordModal from '@/components/user/ChangePasswordModal.vue'
 import DeleteAccountModal from '@/components/user/DeleteAccountModal.vue';
 import { getCurrentUser, updateUser, updatePassword, deleteUser } from '@/api/user.ts';
 import type { UserDTO } from '@/types/dto/UserDTO.ts'
-import { validateEmail, validateName } from '@/api/util/inputValidation.ts';
+import { validateEmail, validateName } from '@/util/inputValidation.ts';
 import { logout } from '@/api/authentication.ts'
 
 const title = 'Rediger profil';
