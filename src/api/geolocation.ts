@@ -27,3 +27,58 @@ export function setUserDecisionForLocationSharing() {
     }
   );
 }
+
+export const getCurrentCoordinates = async (): Promise<[number, number] | null> => {
+  return new Promise((resolve) => {
+    console.log('Attempting to fetch user location');
+
+    const options = {
+      enableHighAccuracy: true,
+      timeout: 10000,
+      maximumAge: 0,
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        console.log('Location fetched:', { latitude, longitude });
+        resolve([latitude, longitude]);
+      },
+      async (error) => {
+        console.error('Geolocation error:', error.message, { code: error.code });
+
+        if (error.code === error.TIMEOUT) {
+          console.warn('Retrying with extended timeout...');
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              const { latitude, longitude } = position.coords;
+              console.log('Retry successful:', { latitude, longitude });
+              resolve([latitude, longitude]);
+            },
+            async (retryError) => {
+              console.error('Retry geolocation failed:', retryError.message);
+              const fallback = await getFallbackLocationFromIP();
+              resolve(fallback);
+            },
+            { ...options, timeout: 30000 }
+          );
+        } else {
+          const fallback = await getFallbackLocationFromIP();
+          resolve(fallback);
+        }
+      },
+      options
+    );
+  });
+};
+
+export const getFallbackLocationFromIP = async (): Promise<[number, number] | null> => {
+  try {
+    const response = await fetch("https://ipapi.co/json/");
+    const data = await response.json();
+    return [data.latitude, data.longitude];
+  } catch (error) {
+    console.error("IP-based geolocation failed:", error);
+    return null;
+  }
+};
