@@ -16,7 +16,7 @@ const props = defineProps<{
   markers: Marker[];
   events: Event[];
   zoom?: number;
-  center?: [number, number] | undefined;
+  center?: [number, number] | null;
   isAdmin: boolean;
 }>();
 
@@ -31,8 +31,8 @@ const handleItemSelect = (item: Marker | Event) => {
 // Reactive variables
 const isMounted = ref(false);
 const userCoordinates = ref<[number, number] | null>(null);
-const centerCoordinates = ref<[number, number]>([60.6, 7]); // DEFAULT CENTER (TRONDHEIM: 63.43, 10.39)
-const initialZoom = 6; // DEFAULT ZOOM LEVEL (13.5)
+const centerCoordinates = ref<[number, number]>([63.43, 10.39]); // DEFAULT CENTER (TRONDHEIM: 63.43, 10.39) // TEST CENTER (60.6, 7)
+const initialZoom = 11.5; // DEFAULT ZOOM LEVEL (11.5) TEST ZOOM LEVEL (6)
 
 // Types for Leaflet Icon
 type LeafletAnyIcon = L.Icon | L.DivIcon;
@@ -69,78 +69,18 @@ const createMapIcon = async (
 // Reactive map icon storage for markers and events
 const markerIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
 const eventIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
-const userIcon = ref<L.Icon<L.IconOptions> | null>(null);
-
-// User's location (if available)
-const userLocation = ref<{
-  latitude: number | null;
-  longitude: number | null;
-}>({
-  latitude: null,
-  longitude: null
-});
-
-// Fetch user location using geolocation API
-const getUserLocation = () => {
-  console.log('Attempting to fetch user location...');
-  if (!navigator.geolocation) {
-    console.error('Geolocation is not supported by this browser.');
-    return;
-  }
-
-  console.log('Geolocation is supported by this browser.');
-
-  // Options for geolocation request
-  const options = {
-    enableHighAccuracy: false,
-    timeout: 10000, // 10 seconds timeout
-    maximumAge: 0, // No cached position
-  };
-
-  navigator.geolocation.getCurrentPosition(
-    (position) => {
-      const { latitude, longitude } = position.coords;
-      console.log('Successfully fetched user location:', { latitude, longitude });
-      userCoordinates.value = [latitude, longitude];
-      centerCoordinates.value = [latitude, longitude];
-    },
-    (error) => {
-      console.error('Geolocation error:', error.message, { code: error.code });
-      switch (error.code) {
-        case error.PERMISSION_DENIED:
-          console.error('Permission denied: User did not allow location access.');
-          break;
-        case error.POSITION_UNAVAILABLE:
-          console.error('Position unavailable: Location could not be determined.');
-          break;
-        case error.TIMEOUT:
-          console.error('Timeout: Geolocation request took too long.');
-          break;
-        default:
-          console.error('Unknown geolocation error.');
-          break;
-      }
-    },
-    options
-  );
-};
 
 // OVERLAY HANDLING
 const leafletMap = ref<any>(null);
-
 
 // Close overlay
 const closeOverlay = () => {
   emit('close');
 };
 
-
-
 // Mount event and marker icons
 onMounted(async () => {
   isMounted.value = true;
-  console.log('map component mounted.');
-  // Get user location
 
   // Load marker icons
   for (const marker of props.markers) {
@@ -177,8 +117,28 @@ watch(
   },
   { deep: true }
 );
+
+watch(
+  () => props.markers,
+  async (newMarkers, oldMarkers) => {
+    console.log('New markers:', newMarkers);
+    // Identify new markers by comparing with old markers
+    const newMarkerCategories = newMarkers
+      .filter((marker) => !oldMarkers?.some((oldMarker) => oldMarker === marker))
+      .map((marker) => marker.category);
+
+    // Generate icons for new marker categories
+    for (const category of new Set(newMarkerCategories)) {
+      if (!markerIcons.value[category]) {
+        console.log(`Generating icon for new marker category: ${category}`);
+        markerIcons.value[category] = await createMapIcon('marker', category);
+      }
+    }
+  },
+  { deep: true }
+)
+
 // Watch for changes in props.selectedItem to update the local selected item
-// Watch for changes in selected item to enable/disable scroll wheel zoom
 watch(() => props.selectedItem, (newVal) =>{
   const map = leafletMap.value?.leafletObject;
   if (map) {

@@ -7,11 +7,15 @@ import AdminHeader from '@/components/map/MapAdminHeader.vue';
 import AdminItem from '@/components/map/MapItemAdmin.vue';
 
 import { isAuthenticated } from '@/api/authentication';
+import { isAdmin } from '@/api/authentication';
 import { hasHousehold } from '@/api/apiHousehold';
+import { locations } from '@/api/apiHouseholdLocations';
+import { getCurrentCoordinates } from '@/api/geolocation';
 
 import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '@/api/apiMapMarker';
 import type { MarkerCategory } from '@/types/Marker';
 import type { Marker } from '@/types/Marker';
+import { createPublicPositionMarker } from '@/types/Marker';
 import '@/api/apiMapEvent';
 
 import type { Event, EventCategories } from '@/types/Event';
@@ -24,11 +28,34 @@ const loading = ref(false);
 const error = ref<string | null>(null);
 const selectedItem = ref<Marker | Event | null>(null);
 const adminSelectedItem = ref<Marker | Event | null>(null);
+const mapCenterCoordinates = ref<[number, number] | null>(null);
+const notLoggedInMarker = ref<Marker | null>(null);
 
 // Item selection from TheMap component
 const handleSelectedItemUpdate = (item: Marker | Event) => {
   selectedItem.value = item; // Update selected item
 };
+
+// =============================
+// NOT LOGGED IN USER LOCATION
+// =============================
+
+const getUserLocation = async () => {
+  const coordinates = await getCurrentCoordinates();
+  if (coordinates) {
+    const [latitude, longitude] = coordinates;
+    const marker = createPublicPositionMarker();
+    marker.latitude = latitude;
+    marker.longitude = longitude;
+    markers.value.push(marker);
+
+    // Set the map center to the user's location
+    mapCenterCoordinates.value = [latitude, longitude];
+  } else {
+    console.log('Failed to get user location');
+  }
+};
+
 
 // =============================
 // SIDEBAR FILTERING
@@ -62,7 +89,6 @@ const filteredMarkers = computed(() =>
 // Filters events based on selected event types (using eventTypeFilters)
 const filteredEvents = computed(() => {
   events.value.filter(event => eventCategoryFilters.value[event.eventCategory])
-  console.log('Filtered events:', events.value)
   return events.value;
 });
 
@@ -70,7 +96,7 @@ const filteredEvents = computed(() => {
 // ADMIN
 // =============================
 
-const isAdmin = true; // REPLACE WITH ACTUAL AUTHENTICATION CHECK
+const userIsAdmin = isAdmin.value ?? false;
 const createMarker = ref(false); // Flag to show marker creation modal
 const createEvent = ref(false); // Flag to show event creation modal
 const isEditing = ref(false); // Flag to indicate if the item is being edited
@@ -130,11 +156,16 @@ onMounted(async () => {
       fetchedMeetingPoint = await getMeetingPointMarkerByHousehold(); // Fetch meeting point marker
     }
 
+    if (!isAuthenticated.value) {
+      getUserLocation(); // Get user's location if not authenticated
+    }
+
     // Combine general markers, household and meeting point markers into one list
     markers.value = [
       ...fetchedMarkers,
       ...(fetchedHousehold ? [fetchedHousehold] : []),
       ...(fetchedMeetingPoint ? [fetchedMeetingPoint] : []),
+      ...locations.value,
     ];
 
     // Assign fetched events to the events list
@@ -164,8 +195,9 @@ onMounted(async () => {
         v-else
         :markers="filteredMarkers"
         :events="filteredEvents"
-        :is-admin="isAdmin"
+        :is-admin="userIsAdmin"
         :selected-item="selectedItem"
+        :center="mapCenterCoordinates"
         @update:selectedItem="handleSelectedItemUpdate"
         @edit="handleEdit"
         @close="handleClose"

@@ -36,4 +36,29 @@ export function createBlankMarker(): Marker {
   }
 };
 
+// Define marker for not logged in users
+export function createPublicPositionMarker(): Marker {
+  const time = new Date();
+  const formattedDate = time.toLocaleDateString('nb-NO', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  });
+  const formattedTime = time.toLocaleTimeString('nb-NO', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  });
+
+  return {
+    name: 'Din Posisjon',
+    description: `Posisjon ved ${formattedDate} ${formattedTime}`,
+    category: "PERSON",
+    latitude: 0,
+    longitude: 0
+  };
+}
+
+
 
