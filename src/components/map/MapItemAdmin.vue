@@ -301,18 +301,18 @@ async function save() {
 
       if (createMode.value) {
         await createEvent(event);
-        successMessage.value = 'Lagring vellykket';
+        successMessage.value = 'Lagret';
       } else {
         await updateEvent(event);
-        successMessage.value = 'Oppdatering vellykket';
+        successMessage.value = 'Oppdatert';
       }
     } else if (isMarker.value) {
       if (createMode.value) {
         await createMarker(localItem.value as Marker);
-        successMessage.value = 'Lagring vellykket';
+        successMessage.value = 'Lagret, refresh nettside for å se';
       } else {
         await updateMarker(localItem.value as Marker);
-        successMessage.value = 'Oppdatering vellykket';
+        successMessage.value = 'Oppdatert, refresh nettside for å se';
       }
     }
 
@@ -332,9 +332,12 @@ async function save() {
     isSubmitting.value = false;
   }
 }
+
 function restore() {
   if (!backup.value) {
     errorMessage.value = 'Gjenoppretting feilet: Ingen kopi tilgjengelig';
+    feedbackType.value = 'error';
+    showFeedbackModal.value = true;
     console.warn('Restore failed: No backup available');
     return;
   }
@@ -345,7 +348,9 @@ function restore() {
     endDate.value = new Date(backup.value.endTime);
   }
   errorMessage.value = '';
-  validateAll();
+  successMessage.value = 'Gjennopprettet';
+  feedbackType.value = 'success';
+  showFeedbackModal.value = true;
 }
 
 function remove() {
@@ -361,6 +366,8 @@ function remove() {
       } else {
         console.warn('Cannot delete marker: ID is undefined');
         errorMessage.value = 'Kunne ikke slette: Markør-ID er udefinert';
+        feedbackType.value = 'error';
+        showFeedbackModal.value = true;
         return;
       }
     }
@@ -368,8 +375,13 @@ function remove() {
     editMode.value = false;
     createMode.value = false;
     errorMessage.value = '';
+    successMessage.value = 'Slettet';
+    feedbackType.value = 'success';
+    showFeedbackModal.value = true;
   } catch (error: any) {
     errorMessage.value = 'Kunne ikke slette: ' + (error.message || 'Ukjent feil');
+    feedbackType.value = 'error';
+    showFeedbackModal.value = true;
     console.error('Delete failed:', error);
   }
 }

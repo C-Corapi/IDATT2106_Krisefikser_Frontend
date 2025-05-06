@@ -49,20 +49,20 @@ const dismiss = (): void => {
 
 <style scoped>
 .snackbar {
+  min-width: 260px;
+  min-height: 100px;
+  max-height: 100px;
+  max-width: 90vw;
   position: fixed;
   bottom: 2rem;
   left: 50%;
   transform: translateX(-50%);
-  padding: 0.75rem 1.5rem;
+  padding: 0.75rem 1rem;
   border-radius: 1rem;
-  min-width: 260px;
-  min-height: 50px;
-  max-height: 50vh;
-  max-width: 90vw;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.95rem;
+  font-size: 1rem;
   z-index: 9999;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
   color: white;
@@ -79,10 +79,9 @@ const dismiss = (): void => {
 .close-btn {
   background: none;
   border: none;
-  font-size: 1.2rem;
+  font-size: 1.5rem;
   color: inherit;
   cursor: pointer;
-  margin-left: 1rem;
 }
 
 /* Transition classes */
