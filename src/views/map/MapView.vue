@@ -47,6 +47,8 @@ const getUserLocation = async () => {
     marker.latitude = latitude;
     marker.longitude = longitude;
     markers.value.push(marker);
+
+    // Set the map center to the user's location
     mapCenterCoordinates.value = [latitude, longitude];
   } else {
     console.log('Failed to get user location');
@@ -194,6 +196,7 @@ onMounted(async () => {
         :events="filteredEvents"
         :is-admin="isAdmin"
         :selected-item="selectedItem"
+        :center="mapCenterCoordinates"
         @update:selectedItem="handleSelectedItemUpdate"
         @edit="handleEdit"
         @close="handleClose"

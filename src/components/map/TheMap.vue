@@ -16,7 +16,7 @@ const props = defineProps<{
   markers: Marker[];
   events: Event[];
   zoom?: number;
-  center?: [number, number] | undefined;
+  center?: [number, number] | null;
   isAdmin: boolean;
 }>();
 
