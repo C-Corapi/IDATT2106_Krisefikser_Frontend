@@ -3,18 +3,18 @@
   import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';
   import type { Item } from '@/types/Item.ts'
   import type { NewItem } from '@/types/dto/NewItem.ts'
-  import type { ItemType } from '@/types/ItemType.ts'
+  import type { ItemName } from '@/types/ItemName.ts'
   import {
     addItem,
     deleteItem,
     getAllItemsOfType,
-    getAllItemTypes,
+    getAllItemNames,
     getAllUnits,
     updateItem
   } from '@/api/apiStorage.ts'
 
   const items = ref<Item[]>([])
-  const itemTypes = ref<ItemType[]>([])
+  const itemTypes = ref<ItemName[]>([])
   const units = ref<string[]>([]);
 
   const props = defineProps<({
@@ -37,7 +37,7 @@
       newItem.value.name = localLabel.value;
     }
     if (props.mode === 'create') {
-      itemTypes.value = await getAllItemTypes();
+      itemTypes.value = await getAllItemNames();
       if (props.selectedCategory) {
         itemTypes.value = itemTypes.value.filter(
           (type) => type.category === props.selectedCategory

@@ -4,7 +4,7 @@ import StorageItemModal from './StorageItemModal.vue'
 import type { ItemThumbnail } from '@/types/ItemThumbnail.ts'
 import type { NewItem } from '@/types/dto/NewItem.ts'
 import StorageList from './StorageList.vue'
-import { deleteAllItemsOfType, getAllItemsByType } from '@/api/apiStorage.ts'
+import { deleteAllItemsOfType, getAllItems, getAllItemsCategorized } from '@/api/apiStorage.ts'
 import { isHouseholdOwner } from '@/api/apiHousehold.ts'
 
 type Mode = 'view' | 'create'
@@ -14,6 +14,9 @@ const selectedItem = ref<ItemThumbnail | NewItem | null>(null)
 const selectedCategory = ref<string | null>(null);
 const isOwner = ref(false) // Replace with actual admin check
 const modalMode = ref<Mode>('view')
+const foodItems = ref<ItemThumbnail[]>([])
+const equipmentItems = ref<ItemThumbnail[]>([])
+
 
 const openModal = (item: ItemThumbnail) => {
   modalMode.value = 'view'
@@ -42,7 +45,7 @@ const handleDeleteItem = async () => {
 }
 
 const handleUpdateItem = async () => {
-  categoryMap.value = groupItemsByCategory(await getAllItemsByType())
+  categoryMap.value = groupItemsByCategory(await getAllItems())
 }
 
 function groupItemsByCategory(items: ItemThumbnail[]): Map<string, ItemThumbnail[]> {
@@ -98,21 +101,29 @@ const checklistSections = [
 ]
 
 onMounted(async () => {
-  categoryMap.value = groupItemsByCategory(await getAllItemsByType())
+  [foodItems.value, equipmentItems.value] = await getAllItemsCategorized()
+  categoryMap.value = groupItemsByCategory(await getAllItems())
   isOwner.value = await isHouseholdOwner();
 })
 </script>
 
 <template>
   <div class="container">
-    <StorageList v-for="[category, items] of categoryMap"
-      :key="category"
-
-      :items="items"
+    <StorageList
+      :title="'Mat og Drikke'"
+      :items="foodItems"
       :is-admin="isOwner"
-      :category="category"
+      :category="'MAT_OG_DRIKKE'"
       @open-modal="openModal"
-      @open-new-item-modal="openNewItemModal(category)"
+      @open-new-item-modal="openNewItemModal('MAT_OG_DRIKKE')"
+    />
+    <StorageList
+      :title="'Utstyr'"
+      :items="equipmentItems"
+      :is-admin="isOwner"
+      :category="'UTSTYR'"
+      @open-modal="openModal"
+      @open-new-item-modal="openNewItemModal('UTSTYR')"
     />
     <div class="column">
       <h1 class="section-title">Sjekkliste</h1>

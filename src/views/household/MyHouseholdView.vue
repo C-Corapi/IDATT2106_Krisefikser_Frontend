@@ -10,7 +10,7 @@
   import AllUsersList from '@/components/household_and_groups/AllUsersList.vue';
   import StorageList from '@/components/storage/StorageList.vue';
   import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';
-  import { getAllItemsByType } from '@/api/apiStorage.ts';
+  import { getAllItems } from '@/api/apiStorage.ts';
   import type { MarkerDto } from '@/types/dto/MarkerDto.ts';
   import MiniMap from '@/components/household_and_groups/MiniMap.vue';
   import InviteCodeCard from '@/components/household_and_groups/InviteCodeCard.vue';
@@ -112,7 +112,7 @@
           console.log('household meeting point: ', household.meetingPoint);
 
 
-          storageItems.value = await getAllItemsByType();
+          storageItems.value = await getAllItems();
           members.value = await getHouseholdMembers(household.id);
           users.value = await getHouseholdUsers(household.id);
           groups.value = await getCurrentGroups();
