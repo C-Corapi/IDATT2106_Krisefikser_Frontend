@@ -41,7 +41,7 @@ const listItems = [
 const infoCard = {
   title: 'Husstand',
   description: 'Sjekk hvordan det går husstanden og beredskapslageret ditt',
-  link: '/husstand'
+  link: '/household'
 }
 
 </script>

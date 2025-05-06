@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { RouterLink, RouterView } from 'vue-router'
-import { isAuthenticated, isTokenValid } from '@/api/authentication.ts'
+import { RouterLink } from 'vue-router'
+import { isAuthenticated } from '@/api/authentication.ts'
 import IconMap from '../icons/navigator/IconMap.vue'
-import IconInfo from '../icons/navigator/IconInfo.vue'
+import IconHouse from '../icons/navigator/IconHouse.vue'
 import IconUser from '../icons/navigator/IconUser.vue'
-import { onMounted, watch } from 'vue'
+import IconHouses from '../icons/navigator/IconHouses.vue'
+import { watch } from 'vue'
 
 
 const home = 'Hjem'
 const household = 'Husstand'
+const groups = "Beredskapsgrupper"
 const map = 'Kart'
 const user = 'Profil'
 const login = 'Logg inn'
@@ -38,7 +40,9 @@ watch(
       </RouterLink>
     </nav>
     <nav class="nav">
-      <RouterLink to="/household" class="nav-link"> <IconInfo/> {{ household }}</RouterLink>
+      <RouterLink to="/house-groups" class="nav-link"> <IconHouses/> {{ groups }}</RouterLink>
+
+      <RouterLink to="/household" class="nav-link"> <IconHouse/> {{ household }}</RouterLink>
 
       <RouterLink to="/map" class="nav-link"> <IconMap/> {{ map }}</RouterLink>
 
