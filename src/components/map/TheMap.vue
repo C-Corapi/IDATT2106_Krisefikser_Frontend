@@ -160,9 +160,9 @@ onMounted(async () => {
 // Watch for changes in props.events to handle new events dynamically
 watch(
   () => props.events,
-  async (newEvents) => {
+  async (newEvents, oldEvents) => {
     console.log('New events:', newEvents);
-    /* // Identify new events by comparing with old events
+    // Identify new events by comparing with old events
     const newEventCategories = newEvents
       .filter((event) => !oldEvents?.some((oldEvent) => oldEvent === event))
       .map((event) => event.eventCategory);
@@ -173,11 +173,22 @@ watch(
         console.log(`Generating icon for new event category: ${category}`);
         eventIcons.value[category] = await createMapIcon('event', category);
       }
-    } */
+    }
   },
   { deep: true }
 );
 // Watch for changes in props.selectedItem to update the local selected item
+// Watch for changes in selected item to enable/disable scroll wheel zoom
+watch(() => props.selectedItem, (newVal) =>{
+  const map = leafletMap.value?.leafletObject;
+  if (map) {
+    if (newVal) {
+      map.scrollWheelZoom.disable();
+    } else {
+      map.scrollWheelZoom.enable();
+    }
+  }
+});
 </script>
 
 

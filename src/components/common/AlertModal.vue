@@ -82,8 +82,6 @@ const handleFormSubmit = () => {
   // Emit the confirm event with the input value (or empty string if no input)
   emit('confirm', inputValue.value);
 };
-
-
 </script>
 
 

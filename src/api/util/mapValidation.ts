@@ -1,0 +1,72 @@
+/**
+ * Validation functions for Marker and Event data
+ */
+
+export interface ValidationResult {
+  isValid: boolean;
+  errorMessage: string;
+}
+
+// Validator for text (not empty)
+export const validateText = (value: string | null | undefined): ValidationResult => {
+  if (!value || value.trim().length === 0) {
+    return { isValid: false, errorMessage: 'Feltet kan ikke være tomt.' };
+  }
+  return { isValid: true, errorMessage: '' };
+};
+
+// Validator for latitude
+export const validateLatitude = (latitude: number | null | undefined): ValidationResult => {
+  if (typeof latitude !== 'number' || isNaN(latitude)) {
+    return { isValid: false, errorMessage: 'Latitude må være et tall.' };
+  }
+  if (latitude < -90 || latitude > 90) {
+    return { isValid: false, errorMessage: 'Latitude må være mellom -90 og 90.' };
+  }
+  return { isValid: true, errorMessage: '' };
+};
+
+// Validator for longitude
+export const validateLongitude = (longitude: number | null | undefined): ValidationResult => {
+  if (typeof longitude !== 'number' || isNaN(longitude)) {
+    return { isValid: false, errorMessage: 'Longitude må være et tall.' };
+  }
+  if (longitude < -180 || longitude > 180) {
+    return { isValid: false, errorMessage: 'Longitude må være mellom -180 og 180.' };
+  }
+  return { isValid: true, errorMessage: '' };
+};
+
+// Validator for radius (must be a positive number)
+export const validateRadius = (radius: number | null | undefined): ValidationResult => {
+  if (!radius || isNaN(radius)) {
+    console.log('Radius:', radius);
+    return { isValid: false, errorMessage: 'Radius må være et tall.' };
+  }
+  if (radius <= 0) {
+    return { isValid: false, errorMessage: 'Radius må være større enn 0.' };
+  }
+  return { isValid: true, errorMessage: '' };
+};
+
+// Validator for start time (must be a valid Date)
+export const validateStartTime = (startTime: Date | null | undefined): ValidationResult => {
+  if (!(startTime instanceof Date) || isNaN(startTime.getTime())) {
+    return { isValid: false, errorMessage: 'Starttid må være en gyldig dato.' };
+  }
+  return { isValid: true, errorMessage: '' };
+};
+
+// Validator for end time (must be a valid Date and after startTime)
+export const validateEndTime = (
+  endTime: Date | null | undefined,
+  startTime: Date | null | undefined
+): ValidationResult => {
+  if (!(endTime instanceof Date) || isNaN(endTime.getTime())) {
+    return { isValid: false, errorMessage: 'Sluttid må være en gyldig dato.' };
+  }
+  if (startTime instanceof Date && !isNaN(startTime.getTime()) && endTime <= startTime) {
+    return { isValid: false, errorMessage: 'Sluttid må være etter starttid.' };
+  }
+  return { isValid: true, errorMessage: '' };
+};

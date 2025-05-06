@@ -1,25 +1,31 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, computed, watch, nextTick } from 'vue';
 import { Pencil, X, Trash2, Check, RotateCcw as Restore } from 'lucide-vue-next';
+import VueDatePicker from '@vuepic/vue-datepicker';
+import '@vuepic/vue-datepicker/dist/main.css';
+import { nb } from 'date-fns/locale';
 
-import type { Marker } from '@/types/Marker';
-import type { MarkerCategory } from '@/types/Marker';
-import { MARKER_CATEGORIES } from '@/types/Marker';
-import { createBlankMarker } from '@/types/Marker';
+import type { Marker, MarkerCategory } from '@/types/Marker';
+import { MARKER_CATEGORIES, createBlankMarker } from '@/types/Marker';
 import { createMarker, updateMarker, deleteMarker } from '@/api/apiMapMarker';
 
 import type { Event } from '@/types/Event';
-import { createBlankEvent } from '@/types/Event';
-import { EVENT_CATEGORIES } from '@/types/Event';
+import { createBlankEvent, EVENT_CATEGORIES } from '@/types/Event';
 import { createEvent, updateEvent, deleteEvent } from '@/api/apiMapEvent';
 import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
 
-import InputText from '@/components/common/InputText.vue';
-import InputSelector from '@/components/common/InputSelect.vue';
-import InputTime from '@/components/common/InputTime.vue';
-import VueDatePicker from '@vuepic/vue-datepicker';
-import '@vuepic/vue-datepicker/dist/main.css'
-import { nb } from 'date-fns/locale';
+import {
+  validateText,
+  validateLatitude,
+  validateLongitude,
+  validateRadius,
+  validateStartTime,
+  validateEndTime,
+} from '@/api/util/mapValidation';
+import AlertModal from '@/components/common/AlertModal.vue';
+import FormInput from '@/components/common/FormInput.vue';
+import FormSelect from '@/components/common/FormSelect.vue';
+import FeedbackModal from '@/components/common/FeedbackModal.vue';
 
 // =============================
 // PROPS / EMITS
@@ -43,29 +49,47 @@ const emit = defineEmits<{
 const backup = ref<Marker | Event | null>(null);
 const startDate = ref<Date | null>(null);
 const endDate = ref<Date | null>(null);
-let localItem = ref<Marker | Event | null>(null);
+const localItem = ref<Marker | Event | null>(null);
 const createMode = ref(false);
+const editMode = ref(props.isEditing);
+const errorMessage = ref('');
+const isSubmitting = ref(false);
+const showFeedbackModal = ref(false);
+
+// Validation states
+const isNameValid = ref(true); // For Marker only
+const isEventCategoryValid = ref(true); // For Event only
+const isDescriptionValid = ref(true);
+const isLatValid = ref(true);
+const isLonValid = ref(true);
+const isRadiusValid = ref(true);
+const isStartTimeValid = ref(true);
+const isEndTimeValid = ref(true);
+const successMessage = ref('Item saved successfully');
+
+// Validation error messages
+const nameError = ref('');
+const eventCategoryError = ref('');
+const descriptionError = ref('');
+const latError = ref('');
+const lonError = ref('');
+const radiusError = ref('');
+const startTimeError = ref('');
+const endTimeError = ref('');
 
 // =============================
 // COMPUTED
 // =============================
 const isMarker = computed(() => isMarkerType(localItem.value));
 const isEvent = computed(() => isEventType(localItem.value));
-const editMode = ref(props.isEditing);
-watch(
-  () => props.isEditing,
-  (newVal) => {
-    editMode.value = newVal;
-  }
-);
 
 const EXCLUDED_MARKER_CATEGORIES: MarkerCategory[] = ['HJEM', 'MØTESTED', 'PERSON'];
 
 const markerCategoryOptions = Object.entries(MARKER_CATEGORIES)
-  .filter(([value]) => !EXCLUDED_MARKER_CATEGORIES.includes(value as MarkerCategory))
-  .map(([value, label]) => ({
-    value: value as MarkerCategory,
-    label,
+  .filter(([key]) => !EXCLUDED_MARKER_CATEGORIES.includes(key as MarkerCategory))
+  .map(([key, value]) => ({
+    value: key,
+    text: value,
   }));
 
 const isRestrictedMarker = computed(() => {
@@ -78,33 +102,52 @@ const isRestrictedMarker = computed(() => {
 
 const eventCategoryOptions = Object.entries(EVENT_CATEGORIES).map(([value, label]) => ({
   value: value as Event['eventCategory'],
-  label,
+  text: label,
 }));
+
+const canSave = computed(() => {
+  if (isEvent.value) {
+    return (
+      isEventCategoryValid.value &&
+      isDescriptionValid.value &&
+      isLatValid.value &&
+      isLonValid.value &&
+      isRadiusValid.value &&
+      isStartTimeValid.value &&
+      isEndTimeValid.value
+    );
+  }
+  return isNameValid.value && isDescriptionValid.value && isLatValid.value && isLonValid.value;
+});
 
 // =============================
 // WATCHERS
 // =============================
-// Watch for changes in selectedItem prop, and update localItem and backup accordingly
-// Backups is used to restore the item if the user cancels the edit
+watch(
+  () => props.isEditing,
+  (newVal) => {
+    editMode.value = newVal;
+  }
+);
+
 watch(
   () => props.selectedItem,
   (val) => {
-    // Update both localItem and backup
     localItem.value = val ? JSON.parse(JSON.stringify(val)) : null;
     backup.value = val ? JSON.parse(JSON.stringify(val)) : null;
-    if (val && isEvent.value) {
-      startDate.value = new Date((val as Event).startTime);
-      endDate.value = new Date((val as Event).endTime);
+    if (val && isEventType(val)) {
+      startDate.value = new Date(val.startTime);
+      endDate.value = new Date(val.endTime);
     } else {
       startDate.value = null;
       endDate.value = null;
     }
     editMode.value = false;
+    validateAll();
   },
   { immediate: true, deep: true }
 );
 
-// CREATE MODE
 watch(
   () => [props.createMarker, props.createEvent],
   ([createMarker, createEvent]) => {
@@ -112,19 +155,32 @@ watch(
       console.log('Initializing blank MARKER');
       localItem.value = JSON.parse(JSON.stringify(createBlankMarker()));
       createMode.value = true;
-      editMode.value = false;
+      editMode.value = true; // Enable editing for new marker
       startDate.value = null;
       endDate.value = null;
     } else if (createEvent) {
       console.log('Initializing blank EVENT');
       localItem.value = JSON.parse(JSON.stringify(createBlankEvent()));
       createMode.value = true;
-      editMode.value = false;
+      editMode.value = true; // Enable editing for new event
       startDate.value = new Date();
       endDate.value = new Date();
     }
+    validateAll();
   },
   { immediate: true }
+);
+
+watch(
+  () => [
+    localItem.value,
+    startDate.value,
+    endDate.value,
+  ],
+  () => {
+    validateAll();
+  },
+  { deep: true }
 );
 
 // =============================
@@ -158,66 +214,185 @@ function toggleCrisisLevel(level: string) {
   }
 }
 
-function handleSave() {
-  if (!localItem.value) return;
+function validateAll() {
+  // Reset validation states
+  isNameValid.value = true;
+  isEventCategoryValid.value = true;
+  isDescriptionValid.value = true;
+  isLatValid.value = true;
+  isLonValid.value = true;
+  isRadiusValid.value = true;
+  isStartTimeValid.value = true;
+  isEndTimeValid.value = true;
+  nameError.value = '';
+  eventCategoryError.value = '';
+  descriptionError.value = '';
+  latError.value = '';
+  lonError.value = '';
+  radiusError.value = '';
+  startTimeError.value = '';
+  endTimeError.value = '';
+  errorMessage.value = '';
 
-  if (isEvent.value) {
-    const event = localItem.value as Event;
-    if (!startDate.value || !endDate.value) return;
-    event.startTime = startDate.value;
-    event.endTime = endDate.value;
-
-    if (createMode.value) {
-      createEvent(event);
-    } else {
-      updateEvent(event);
-      emit('update', event);
-    }
-  } else if (isMarker.value) {
-    if (createMode.value) {
-      createMarker(localItem.value as Marker);
-    } else {
-      updateMarker(localItem.value as Marker);
-    }
+  if (!localItem.value) {
+    return;
   }
 
-  editMode.value = false;
-  createMode.value = false;
+  // Validate common properties
+  const descriptionResult = validateText(localItem.value.description);
+  const latResult = validateLatitude(localItem.value.latitude);
+  const lonResult = validateLongitude(localItem.value.longitude);
+
+  isDescriptionValid.value = descriptionResult.isValid;
+  isLatValid.value = latResult.isValid;
+  isLonValid.value = lonResult.isValid;
+  descriptionError.value = descriptionResult.errorMessage;
+  latError.value = latResult.errorMessage;
+  lonError.value = lonResult.errorMessage;
+
+  if (isMarker.value) {
+    const marker = localItem.value as Marker;
+    const nameResult = validateText(marker.name);
+    isNameValid.value = nameResult.isValid;
+    nameError.value = nameResult.errorMessage;
+  } else if (isEvent.value) {
+    const event = localItem.value as Event;
+    const eventCategoryResult = validateText(event.eventCategory);
+    const radiusResult = validateRadius(event.radius);
+    const startTimeResult = validateStartTime(startDate.value);
+    const endTimeResult = validateEndTime(endDate.value, startDate.value);
+
+    isEventCategoryValid.value = eventCategoryResult.isValid;
+    isRadiusValid.value = radiusResult.isValid;
+    isStartTimeValid.value = startTimeResult.isValid;
+    isEndTimeValid.value = endTimeResult.isValid;
+    eventCategoryError.value = eventCategoryResult.errorMessage;
+    radiusError.value = radiusResult.errorMessage;
+    startTimeError.value = startTimeResult.errorMessage;
+    endTimeError.value = endTimeResult.errorMessage;
+  }
+
+  // Set global error message
+  errorMessage.value = [
+    nameError.value,
+    eventCategoryError.value,
+    descriptionError.value,
+    latError.value,
+    lonError.value,
+    radiusError.value,
+    startTimeError.value,
+    endTimeError.value,
+  ]
+    .filter((msg) => msg)
+    .join(' ');
 }
+
+async function handleSave() {
+  if (!localItem.value) return;
+
+  // Force the feedback modal to refresh
+  showFeedbackModal.value = false;
+  await nextTick(); // ensure Vue processes the DOM update
+
+  validateAll();
+  if (!canSave.value) {
+    errorMessage.value = errorMessage.value || 'Vennligst korriger feilene i skjemaet.';
+    showFeedbackModal.value = true;
+    return;
+  }
+
+  isSubmitting.value = true;
+  try {
+    if (isEvent.value) {
+      const event = localItem.value as Event;
+      if (!startDate.value || !endDate.value) {
+        errorMessage.value = 'Starttid og sluttid må være angitt.';
+        showFeedbackModal.value = true;
+        return;
+      }
+      event.startTime = startDate.value;
+      event.endTime = endDate.value;
+
+      if (createMode.value) {
+        await createEvent(event);
+      } else {
+        await updateEvent(event);
+        emit('update', event);
+        console.log('FRONTEND CALL:', event);
+      }
+    } else if (isMarker.value) {
+      if (createMode.value) {
+        await createMarker(localItem.value as Marker);
+      } else {
+        await updateMarker(localItem.value as Marker);
+      }
+    }
+
+    errorMessage.value = '';
+    editMode.value = false;
+    createMode.value = false;
+    showFeedbackModal.value = false;
+  } catch (error: any) {
+    errorMessage.value = 'Kunne ikke lagre: ' + (error.message || 'Ukjent feil');
+    showFeedbackModal.value = true;
+    console.error('Save failed:', error);
+  } finally {
+    isSubmitting.value = false;
+  }
+}
+
 
 function handleRestore() {
   if (!backup.value) {
-    console.warn('Restore failed: No backup available'); // Debug
+    errorMessage.value = 'Gjenoppretting feilet: Ingen sikkerhetskopi tilgjengelig';
+    console.warn('Restore failed: No backup available');
     return;
   }
-  console.log('Restoring from backup:', backup.value); // Debug
+  console.log('Restoring from backup:', backup.value);
   localItem.value = JSON.parse(JSON.stringify(backup.value));
+  if (isEventType(backup.value)) {
+    startDate.value = new Date(backup.value.startTime);
+    endDate.value = new Date(backup.value.endTime);
+  }
+  errorMessage.value = '';
+  validateAll();
 }
 
 function handleDelete() {
   if (!localItem.value) return;
 
-  if (isEvent.value) {
-    deleteEvent(localItem.value as Event);
-    emit('close');
-  } else {
-    if (localItem.value?.id !== undefined) {
-      deleteMarker(localItem.value.id);
-      console.log('Deleting marker with ID:', localItem.value.id); // Debug
-      localItem.value = null; // Clear selected item
-    } else {
-      console.warn('Cannot delete marker: ID is undefined');
+  try {
+    if (isEvent.value) {
+      deleteEvent(localItem.value as Event);
+    } else if (isMarker.value) {
+      if (localItem.value.id !== undefined) {
+        deleteMarker(localItem.value.id);
+        console.log('Deleting marker with ID:', localItem.value.id);
+        emit('close');
+      } else {
+        console.warn('Cannot delete marker: ID is undefined');
+        errorMessage.value = 'Kunne ikke slette: Markør-ID er udefinert';
+        return;
+      }
     }
-    console.log('Removing marker:', localItem.value); // Debug
+    localItem.value = null;
+    editMode.value = false;
+    createMode.value = false;
+    errorMessage.value = '';
+  } catch (error: any) {
+    errorMessage.value = 'Kunne ikke slette: ' + (error.message || 'Ukjent feil');
+    console.error('Delete failed:', error);
   }
-
-  localItem.value = null;
-  editMode.value = false;
 }
-
 </script>
 
 <template>
+  <FeedbackModal
+    v-if="showFeedbackModal"
+    :message="errorMessage"
+    type="error"
+    @close="errorMessage = ''"
+  />
   <div v-if="localItem || createMode" class="container">
     <!-- Admin buttons -->
     <div class="group admin">
@@ -240,29 +415,26 @@ function handleDelete() {
     <div v-if="isMarker" class="content-details">
       <div class="group">
         <div class="group-title">Navn</div>
-        <InputText
+        <FormInput
           id="marker-name"
-          label="Navn"
           v-model="(localItem as Marker).name"
-          multiline
+          :is-valid="isNameValid"
         />
       </div>
 
       <div class="group">
         <div class="group-title">Beskrivelse</div>
-        <InputText
+        <FormInput
           id="marker-description"
-          label="Beskrivelse"
           v-model="(localItem as Marker).description"
-          multiline
+          :is-valid="isDescriptionValid"
         />
       </div>
 
       <div class="group">
         <div class="group-title">Kategori</div>
-        <InputSelector
+        <FormSelect
           id="marker-category"
-          label="Kategori"
           v-model="(localItem as Marker).category"
           :options="markerCategoryOptions"
           :disabled="isRestrictedMarker"
@@ -272,17 +444,19 @@ function handleDelete() {
       <div class="group">
         <div class="group-title">Posisjon</div>
           <div class="group-coordinates">
-          <InputText
+          <FormInput
             id="marker-latitude"
             label="Latitude"
             type="number"
             v-model.number="(localItem as Marker).latitude"
+            :is-valid="isLatValid"
           />
-          <InputText
+          <FormInput
             id="marker-longitude"
             label="Longitude"
             type="number"
             v-model.number="(localItem as Marker).longitude"
+            :is-valid="isLonValid"
           />
         </div>
       </div>
@@ -293,9 +467,8 @@ function handleDelete() {
     <div v-if="isEvent" class="content-details">
       <div class="group">
         <div class="group-title">Tittel</div>
-        <InputSelector
+        <FormSelect
           id="event-title"
-          label="Tittel"
           v-model="(localItem as Event).eventCategory"
           :options="eventCategoryOptions"
         />
@@ -322,11 +495,9 @@ function handleDelete() {
       <!-- EVENT DESCRIPTION -->
       <div class="group">
         <div class="group-title">Beskrivelse</div>
-        <InputText
+        <FormInput
           id="event-description"
-          label="Beskrivelse"
           v-model="(localItem as Event).description"
-          multiline
         />
       </div>
 
@@ -361,17 +532,27 @@ function handleDelete() {
           />
       </div>
 
+      <!-- EVENT RADIUS -->
+      <div class="group">
+        <div class="group-title">Radius</div>
+        <FormInput
+          id="event-radius"
+          type="number"
+          v-model="(localItem as Event).radius"
+        />
+      </div>
+
       <!-- EVENT POSITION -->
       <div class="group">
         <div class="group-title">Posisjon</div>
           <div class="group-coordinates">
-          <InputText
+          <FormInput
             id="event-latitude"
             label="Latitude"
             type="number"
             v-model.number="(localItem as Event).latitude"
           />
-          <InputText
+          <FormInput
             id="event-longitude"
             label="Longitude"
             type="number"
@@ -379,21 +560,9 @@ function handleDelete() {
           />
         </div>
       </div>
-
-      <!-- EVENT RADIUS -->
-      <div class="group">
-        <div class="group-title">Radius</div>
-        <InputText
-          id="event-radius"
-          label="Radius"
-          type="number"
-          v-model="(localItem as Event).radius"
-        />
-      </div>
     </div>
   </div>
 </template>
-
 
 <style scoped>
 .container {
@@ -403,7 +572,7 @@ function handleDelete() {
   background: var(--color-heading);
   color: var(--color-header-text);
   border-radius: 10px;
-  width: 50%;
+  width: fit-content;
   height: fit-content;
   max-height: 100%;
 }
@@ -431,7 +600,6 @@ function handleDelete() {
 }
 
 .group.admin {
-  margin-top: 0rem;
   width: 100%;
 }
 
@@ -510,6 +678,10 @@ function handleDelete() {
 .active-crisis-level {
   border: 2px dashed white;
   box-shadow: 0 0 20px white;
+}
+
+.input {
+  width: 80%;
 }
 
 
