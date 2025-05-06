@@ -7,6 +7,7 @@ import DeleteAccountModal from '@/components/user/DeleteAccountModal.vue';
 import { getCurrentUser, updateUser, updatePassword, deleteUser } from '@/api/user.ts';
 import type { UserDTO } from '@/types/dto/UserDTO.ts'
 import { validateEmail, validateName } from '@/api/util/inputValidation.ts';
+import { logout } from '@/api/authentication.ts'
 
 const title = 'Rediger profil';
 const description = 'Endre informasjonen din nedenfor og trykk "Lagre endringer".';
@@ -121,16 +122,10 @@ const handleChangePassword = async (payload: { oldPassword: string; newPassword:
 };
 
 const handleDeleteUser = async () => {
-  const confirmDelete = confirm('Er du sikker på at du vil slette kontoen din? Denne handlingen kan ikke angres.');
-
-  if (!confirmDelete) {
-    return;
-  }
-
   try {
-    const userId = Number(sessionStorage.getItem('userId'));
-    await deleteUser(userId);
+    await deleteUser();
     sessionStorage.clear();
+    await logout()
     await router.push('/');
   } catch (error) {
     console.error('Error deleting user:', error);

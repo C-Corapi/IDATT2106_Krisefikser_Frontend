@@ -120,6 +120,7 @@ const handleLogin = async () => {
       return;
     }
     errorMessage.value = '';
+    router.push('/profile');
   } catch (error: any) {
     console.error('Error in login', error);
     if (error.response && error.response.status === 403) {
