@@ -193,13 +193,13 @@ onMounted(async () => {
   justify-content: center;
   align-items: center;
   padding-top: 1rem;
+  gap: 2rem;
 }
 
 .map-area {
   width: 100%;
   height: 100%;
   padding-left: 1rem;
-  padding-right: 10rem;
   border-radius: 10px;
   overflow: hidden;
   position: relative;
@@ -219,7 +219,7 @@ onMounted(async () => {
   width: 100%;
   height: 100%; /* Admin item takes the full height of the viewport */
   padding-top: 1rem;
-  gap: 1rem;
+  gap: 2rem;
 }
 
 .loading,

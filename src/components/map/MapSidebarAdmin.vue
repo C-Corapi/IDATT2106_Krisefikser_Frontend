@@ -63,7 +63,7 @@ const formatLabel = (label: string) => {
 <style scoped>
 .sidebar {
   min-width: 200px;
-  max-width: 100%;
+  max-width: 400px;
   width: auto;
   max-height: 80vh;
   height: 100%;

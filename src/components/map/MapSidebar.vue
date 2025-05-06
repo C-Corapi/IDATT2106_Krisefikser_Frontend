@@ -49,7 +49,7 @@ const formatLabel = (label: string) => {
 <style scoped>
 .sidebar {
   min-width: 200px;
-  max-width: 100%;
+  max-width: 400px;
   width: auto;
   max-height: 80vh;
   height: 100%;
@@ -63,11 +63,14 @@ const formatLabel = (label: string) => {
 }
 
 .sidebar-nav {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-  padding-bottom: 1rem;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  max-width: 100%;
   border-bottom: 1px solid #ccc;
+  padding-right: 0;
+  padding-left: 0;
 }
 
 .sidebar-btn {
@@ -79,7 +82,6 @@ const formatLabel = (label: string) => {
   text-align: center;
   cursor: pointer;
   transition: background-color 0.3s ease;
-
 }
 
 .sidebar-toggle {
@@ -90,7 +92,7 @@ const formatLabel = (label: string) => {
 }
 
 .sidebar-btn.active {
-  background-color: #4caf50; /* Green background when active */
+  background-color: var(--color-blue);
   color: white;
 }
 
