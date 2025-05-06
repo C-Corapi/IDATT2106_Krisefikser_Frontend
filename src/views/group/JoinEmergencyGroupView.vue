@@ -4,7 +4,7 @@
 import { useRouter } from 'vue-router'
 import { ref, watch } from 'vue'
 import FormInput from '@/components/common/FormInput.vue'
-import { joinEmergencyGroup } from '@/api/apiEmergencyGroup.ts'
+import { joinEmergencyGroup } from '@/api/emergencyGroup'
 
 const title = 'Bli med i beredskapsgruppe';
 const description = 'Vennligst skriv inn invitasjonskoden for å sende forespørsel til beredskapsgruppen.';

@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router';
 import type { GroupDto } from '@/types/dto/GroupDto';
-import { fetchGroup, getAllHouseholdsInGroup } from '@/api/apiEmergencyGroup.ts'
+import { fetchGroup, getAllHouseholdsInGroup } from '@/api/emergencyGroup'
 import HouseholdInGroup from '@/components/household_and_groups/HouseholdInGroup.vue'
 import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts';
 import InviteCodeCard from '@/components/household_and_groups/InviteCodeCard.vue'
@@ -63,7 +63,7 @@ onMounted(async() => {
     <p v-else>Ingen husstander i denne gruppen.</p>
   </div>
   <div class="grid-container">
-    <RouterLink to="/group/create-group">
+    <RouterLink :to="{ name: 'group-storage', params: { groupId: groupId} }">
       <button class="button">Gå til gruppens beredskapslager</button>
     </RouterLink>
   </div>

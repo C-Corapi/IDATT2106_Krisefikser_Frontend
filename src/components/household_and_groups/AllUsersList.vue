@@ -4,7 +4,7 @@ import type { UserDTO } from '@/types/dto/UserDTO';
 import type { MemberDto } from '@/types/dto/MemberDto';
 import { getUserId } from '@/api/authentication';
 import UsersList from './UsersList.vue';
-import { removeHouseholdMember, removeHouseholdUser } from '@/api/apiHousehold';
+import { removeHouseholdMember, removeHouseholdUser } from '@/api/household';
 
 const props = defineProps({
   title: {

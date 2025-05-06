@@ -62,6 +62,14 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  unit: {
+    type: String,
+    default: null,
+  },
+  size: {
+    type: String,
+    default: 'medium',
+  }
 });
 
 const emit = defineEmits(['update:modelValue']);
@@ -94,7 +102,7 @@ const charCount = computed(() => {
 </script>
 
 <template>
-  <div class="input-container">
+  <div :class="['input-container', size]">
     <label :for="id">
       {{ label }}
       <span v-if="required" class="required">*</span>
@@ -138,6 +146,16 @@ const charCount = computed(() => {
 
 <style scoped>
 
+.unit-display {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  color: #606f7b;
+  pointer-events: none;
+}
+
 .input-wrapper {
   position: relative;
   width: 100%;
@@ -179,6 +197,12 @@ const charCount = computed(() => {
 .required {
   color: #e3342f;
   margin-left: 2px;
+}
+
+.input-container.small input {
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  min-width: 200px;
 }
 
 .input-container input {

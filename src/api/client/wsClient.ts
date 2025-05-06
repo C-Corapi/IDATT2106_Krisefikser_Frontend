@@ -1,6 +1,6 @@
 import { Client } from '@stomp/stompjs';
 import type { IMessage, StompSubscription } from '@stomp/stompjs';
-import { getAllEvents, subscribeToEvents } from '@/api/apiMapEvent.ts'
+import { getAllEvents, subscribeToEvents } from '@/api/mapEvent'
 
 type ClientOptions = {
   token?: string;

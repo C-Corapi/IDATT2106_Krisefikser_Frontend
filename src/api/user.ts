@@ -1,4 +1,4 @@
-import { apiClient } from '@/api/apiClient'
+import { apiClient } from '@/api/client/apiClient'
 import type { UserDTO } from '@/types/dto/UserDTO'
 import type { UpdatePasswordDTO } from '@/types/dto/UpdatePasswordDTO'
 

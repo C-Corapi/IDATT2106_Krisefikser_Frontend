@@ -1,4 +1,4 @@
-import { apiClient } from '@/api/apiClient.ts'
+import { apiClient } from '@/api/client/apiClient'
 import { errorHandler } from '@/api/errorHandler.ts'
 import { isAxiosError } from 'axios'
 import type { ItemThumbnail } from '@/types/ItemThumbnail.ts'
@@ -60,6 +60,7 @@ export async function getAllItemsOfType(type: string, groupId: number | null = n
       id: item.id,
       amount: item.amount,
       expirationDate: new Date(item.expirationDate),
+      donorId: item.donorId,
     }))
   } catch (error) {
     if (isAxiosError(error)) {
@@ -127,6 +128,7 @@ export async function updateItem(itemId: number, amount: number, groupId: number
 // add item
 export async function addItem(item: NewItem, groupId: number | null = null) {
   try {
+    console.log('Adding item:', item)
     if (groupId) {
       await apiClient.post(`/emergency-group/storage/add/${groupId}`, item)
     } else {

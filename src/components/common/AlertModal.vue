@@ -1,4 +1,42 @@
-<!-- filepath: src/components/Modal.vue -->
+<script setup lang="ts">
+import { ref } from 'vue';
+import FormInput from './FormInput.vue';
+
+const props = withDefaults(defineProps<{
+  title: string;
+  description: string;
+  confirmText?: string;
+  inputLabel?: string;
+  inputPlaceholder?: string;
+  inputValidation?: (value: string) => boolean;
+  isSubmitting?: boolean;
+  isRequestSent?: boolean;
+  closeText?: string;
+}>(), {
+  closeText: 'Lukk',
+});
+
+const emit = defineEmits(['close', 'confirm']);
+
+const inputValue = ref('');
+
+
+const closeModal = () => {
+  emit('close');
+};
+
+const handleFormSubmit = () => {
+  // If input is required and validation fails, do not emit the confirm event
+  if (props.inputLabel && props.inputValidation && !props.inputValidation(inputValue.value)) {
+    console.error('Invalid input:', inputValue.value);
+    return;
+  }
+
+  // Emit the confirm event with the input value (or empty string if no input)
+  emit('confirm', inputValue.value);
+};
+</script>
+
 <template>
   <div class="modal-overlay">
     <div class="modal">
@@ -26,64 +64,6 @@
     </div>
   </div>
 </template>
-
-<script setup lang="ts">
-import { ref, type PropType } from 'vue';
-import FormInput from './FormInput.vue';
-
-
-const props = defineProps({
-  title: String,
-  description: String,
-  confirmText: {
-    type: String,
-    required: false
-  },
-  inputLabel: {
-    type: String,
-    required: false,
-  },
-  inputPlaceholder: {
-    type: String,
-    required: false,
-  },
-  inputValidation: {
-    type: Function as PropType<(value: string) => boolean>,
-    required: false,
-  },
-  isSubmitting: {
-    type: Boolean,
-    required: false,
-  },
-  isRequestSent: {
-    type: Boolean,
-    required: false,
-  },
-});
-
-const closeText = "Lukk";
-
-const emit = defineEmits(['close', 'confirm']);
-
-const inputValue = ref('');
-
-
-const closeModal = () => {
-  emit('close');
-};
-
-const handleFormSubmit = () => {
-  // If input is required and validation fails, do not emit the confirm event
-  if (props.inputLabel && props.inputValidation && !props.inputValidation(inputValue.value)) {
-    console.error('Invalid input:', inputValue.value);
-    return;
-  }
-
-  // Emit the confirm event with the input value (or empty string if no input)
-  emit('confirm', inputValue.value);
-};
-</script>
-
 
 <style scoped>
 
@@ -127,11 +107,6 @@ const handleFormSubmit = () => {
 
 .close-button {
   background-color: var(--color-heading);
-  border: none;
-  padding: 10px 20px;
-  border-radius: 5px;
-  cursor: pointer;
-  color: var(--color-header-text);
 }
 
 

@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import EntryContainer from '@/components/household_and_groups/EntryContainer.vue'
 import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts'
-import { getLocationByCoordinates } from '@/api/apiLocation.ts'
+import { getLocationByCoordinates } from '@/api/nominatimLocation'
 import { onMounted, watch } from 'vue'
 
 const props = defineProps({

@@ -4,8 +4,8 @@ import { useRouter } from 'vue-router';
 import FormInput from '@/components/common/FormInput.vue';
 import { login, verifyAdminCode } from '@/api/authentication.ts';
 import AlertModal from '@/components/common/AlertModal.vue';
-import { validateCodeFormat, validateEmail } from '@/api/util/inputValidation.ts';
-import { requestResetPasswordLink } from '@/api/apiEmail';
+import { validateCodeFormat, validateEmail } from '@/util/inputValidation.ts';
+import { requestResetPasswordLink } from '@/api/email';
 
 //Labels
 const title = 'Logg inn';

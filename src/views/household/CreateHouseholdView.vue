@@ -2,14 +2,14 @@
   import { onMounted, ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/common/FormInput.vue';
-  import { validateAddress }  from '@/api/util/inputValidation.ts';
+  import { validateAddress }  from '@/util/inputValidation.ts';
   import type { MemberDto } from '@/types/dto/MemberDto.ts';
-  import { createHousehold, hasHousehold } from '@/api/apiHousehold.ts';
-  import { createMarker } from '@/api/apiMapMarker.ts';
+  import { createHousehold, hasHousehold } from '@/api/household';
+  import { createMarker } from '@/api/mapMarker';
   import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts';
   import type { MarkerDto } from '@/types/dto/MarkerDto.ts';
 import AlertModal from '@/components/common/AlertModal.vue';
-  import { getCoordinatesFromAddress } from '@/api/apiLocation.ts'
+  import { getCoordinatesFromAddress } from '@/api/nominatimLocation'
 
   const title = 'Opprett husstand';
   const description = 'Vennligst oppgi nødvendig informasjon for å opprette husstand.';

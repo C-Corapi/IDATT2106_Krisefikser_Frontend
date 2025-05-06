@@ -7,20 +7,20 @@ import AdminHeader from '@/components/map/MapAdminHeader.vue';
 import AdminItem from '@/components/map/MapItemAdmin.vue';
 
 import { isAuthenticated } from '@/api/authentication';
+import { hasHousehold } from '@/api/household';
 import { isAdmin } from '@/api/authentication';
-import { hasHousehold } from '@/api/apiHousehold';
-import { locations } from '@/api/apiHouseholdLocations';
+import { locations } from '@/api/householdLocations';
 import { getCurrentCoordinates } from '@/api/geolocation';
 
-import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '@/api/apiMapMarker';
+import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '@/api/mapMarker';
 import type { MarkerCategory } from '@/types/Marker';
 import type { Marker } from '@/types/Marker';
+import '@/api/mapEvent';
 import { createPublicPositionMarker } from '@/types/Marker';
-import '@/api/apiMapEvent';
 
 import type { Event } from '@/types/Event';
 import type { EventCategories } from '@/types/Event';
-import { events, getAllEvents, subscribeToEvents } from '@/api/apiMapEvent';
+import { events, getAllEvents, subscribeToEvents } from '@/api/mapEvent';
 import { EVENT_CATEGORIES } from '@/types/Event';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 

@@ -4,11 +4,14 @@
   import FormInput from '@/components/common/FormInput.vue';
   import { register } from '@/api/authentication.ts';
   import type { RegisterRequest } from '@/types/dto/RegisterRequest.ts';
-  import PrivacyAgreementModal from '@/components/common/PrivacyAgreementModal.vue';
-import { validateEmail, validatePassword, validateRepeatPassword } from '@/api/util/inputValidation';
-import { resetPassword } from '@/api/apiEmail';
-import type { ResetPasswordDto } from '@/types/dto/ResetPasswordDto';
-import AlertModal from '@/components/common/AlertModal.vue';
+  import PrivacyAgreementModal from '@/components/user/PrivacyAgreementModal.vue';
+  import {
+    validateEmail,
+    validatePassword,
+    validateRepeatPassword } from '@/util/inputValidation';
+  import { resetPassword } from '@/api/email';
+  import type { ResetPasswordDto } from '@/types/dto/ResetPasswordDto';
+  import AlertModal from '@/components/common/AlertModal.vue';
 
   const title = 'Tilbakestill passord';
   const description = 'Vennligst oppgi nytt passord for å tilbakestille det.';
