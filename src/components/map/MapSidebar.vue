@@ -2,7 +2,7 @@
 defineProps<{
   menuSelection: { markers: boolean; events: boolean };
   markerCategoryFilters: Record<string, boolean>;
-  eventTypeFilters: Record<string, boolean>;
+  eventCategoryFilters: Record<string, boolean>;
 }>();
 
 const formatLabel = (label: string) => {
@@ -12,6 +12,8 @@ const formatLabel = (label: string) => {
     .replace(/^\w/, char => char.toUpperCase())
     .replace(/\s\w/g, match => match.toUpperCase());
 };
+
+// const getIcon()
 </script>
 
 <template>
@@ -35,11 +37,11 @@ const formatLabel = (label: string) => {
 
       <!-- Faretilstander -->
       <h2 v-if="menuSelection.events">Faretilstander</h2>
-      <div v-for="(enabled, type) in eventTypeFilters" :key="type" class="list" v-if="menuSelection.events">
+      <div v-for="(enabled, eventCategory) in eventCategoryFilters" :key="eventCategory" class="list" v-if="menuSelection.events">
         <label class="toggle-label">
-          <input type="checkbox" v-model="eventTypeFilters[type]" class="toggle-input" />
+          <input type="checkbox" v-model="eventCategoryFilters[eventCategory]" class="toggle-input" />
           <span class="toggle-slider"></span>
-          {{ formatLabel(type) }}
+          {{ formatLabel(eventCategory) }}
         </label>
       </div>
     </div>

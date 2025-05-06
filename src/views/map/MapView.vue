@@ -18,7 +18,8 @@ import type { Marker } from '@/types/Marker';
 import { createPublicPositionMarker } from '@/types/Marker';
 import '@/api/apiMapEvent';
 
-import type { Event, EventCategories } from '@/types/Event';
+import type { Event } from '@/types/Event';
+import type { EventCategories } from '@/types/Event';
 import { events, getAllEvents, subscribeToEvents } from '@/api/apiMapEvent';
 import { EVENT_CATEGORIES } from '@/types/Event';
 import { MARKER_CATEGORIES } from '@/types/Marker';
@@ -81,16 +82,15 @@ const eventCategoryFilters = ref<Record<EventCategories, boolean>>(
   }, {} as Record<EventCategories, boolean>)
 );
 
-// Filters markers based on selected categories (using markerCategoryFilters)
+// MAP filter markers based on selected categories (using markerCategoryFilters)
 const filteredMarkers = computed(() =>
   markers.value.filter(marker => markerCategoryFilters.value[marker.category])
 );
 
-// Filters events based on selected event types (using eventTypeFilters)
-const filteredEvents = computed(() => {
+// MAP filter events based on selected event types (using eventTypeFilters)
+const filteredEvents = computed(() =>
   events.value.filter(event => eventCategoryFilters.value[event.eventCategory])
-  return events.value;
-});
+);
 
 // =============================
 // ADMIN
@@ -182,7 +182,7 @@ onMounted(async () => {
     <Sidebar
       :menuSelection="menuSelection"
       :markerCategoryFilters="markerCategoryFilters"
-      :eventTypeFilters="eventCategoryFilters"
+      :eventCategoryFilters="eventCategoryFilters"
       @toggle-section="(section: keyof typeof menuSelection) => menuSelection[section] = !menuSelection[section]"
     />
 
