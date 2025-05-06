@@ -1,7 +1,6 @@
 <script setup lang="ts">
-
-import router from '@/router';
-import { defineProps, defineComponent } from 'vue';
+import { RouterLink } from 'vue-router'
+import { defineProps } from 'vue';
 
 defineProps<{
   title: string;
@@ -11,18 +10,22 @@ defineProps<{
   component?: any;
 }>();
 
-const handleClick = (link: string) => {
-  if (link) {
-    router.push(link);
-  }
-};
-
 </script>
 <template>
-  <div :class="['card-container', { danger }]" @click="link ? handleClick(link) : null">
+  <RouterLink v-if="link" :to="link" class="card-link">
+    <div :class="['card-container', { danger }]">
+      <p class="card-title">{{ title }}</p>
+      <p class="card-description">{{ description }}</p>
+      <div v-if="component" class="card-component">
+        <component :is="component" />
+      </div>
+    </div>
+  </RouterLink>
+
+  <div v-else :class="['card-container', { danger }]" @click="$emit('click')">
     <p class="card-title">{{ title }}</p>
     <p class="card-description">{{ description }}</p>
-    <div v-if ="component" class="card-component">
+    <div v-if="component" class="card-component">
       <component :is="component" />
     </div>
   </div>
