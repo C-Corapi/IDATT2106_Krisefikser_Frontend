@@ -164,6 +164,11 @@ function handleEditClick(item: Marker | Event) {
           <!-- EVENT COORDINATES & RADIUS-->
           <div class="group">
             <div class="group-title">Posisjon</div>
+            <div class="group-coordinates">
+              <p><strong>Lat:</strong> {{ selectedItem.latitude }}</p>
+              <p><strong>Lon:</strong> {{ selectedItem.longitude }}</p>
+            </div>
+            <div class="group-title">Google Maps</div>
             <!--- Open in Google maps-->
             <a
               class="underline"
@@ -173,10 +178,6 @@ function handleEditClick(item: Marker | Event) {
             >
                 Åpne posisjon i Google Maps
             </a>
-            <div class="group-coordinates">
-              <p><strong>Lat:</strong> {{ selectedItem.latitude }}</p>
-              <p><strong>Lon:</strong> {{ selectedItem.longitude }}</p>
-            </div>
           </div>
         </div>
       </template>
