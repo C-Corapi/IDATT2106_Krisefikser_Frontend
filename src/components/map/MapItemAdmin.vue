@@ -452,7 +452,7 @@ function handleDelete() {
 
       <div class="group">
         <div class="group-title">Posisjon</div>
-          <div class="group-coordinates">
+          <div class="group coordinates">
           <FormInput
             id="marker-latitude"
             label="Latitude"
@@ -538,24 +538,27 @@ function handleDelete() {
           id="event-radius"
           type="number"
           v-model="(localItem as Event).radius"
+          :is-valid="isRadiusValid"
         />
       </div>
 
       <!-- EVENT POSITION -->
       <div class="group">
         <div class="group-title">Posisjon</div>
-          <div class="group-coordinates">
+          <div class="group coordinates">
           <FormInput
             id="event-latitude"
             label="Latitude"
             type="number"
             v-model.number="(localItem as Event).latitude"
+            :is-valid="isLatValid"
           />
           <FormInput
             id="event-longitude"
             label="Longitude"
             type="number"
             v-model.number="(localItem as Event).longitude"
+            :is-valid="isLonValid"
           />
         </div>
       </div>
@@ -578,6 +581,8 @@ function handleDelete() {
 
 .group {
   margin-top: 1.5rem;
+  padding-right: 1.75rem;
+  width: fit-content;
 }
 
 .group-title {
