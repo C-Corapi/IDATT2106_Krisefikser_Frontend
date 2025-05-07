@@ -86,7 +86,7 @@ const openUserEdit = (user: UserDTO) => {
 };
 
 const openNewMember = () => {
-  selectedMember.value = null;
+  selectedMember.value = undefined;
   displayAddMember.value = true;
 };
 
