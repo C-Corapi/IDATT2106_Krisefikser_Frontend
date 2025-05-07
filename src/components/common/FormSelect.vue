@@ -92,6 +92,7 @@ const charCount = computed(() => {
         :class="inputClasses"
         @input="updateValue"
       >
+        <option value="" disabled selected hidden>{{ placeholder }}</option>
         <option v-for="option in options" :key="option.value" :value="option.value">
           {{ option.text }}
         </option>
