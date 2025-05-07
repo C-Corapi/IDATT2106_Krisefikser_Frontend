@@ -22,12 +22,11 @@ const props = defineProps({
   <div class="list-container">
     <h4 class="list-title">{{ title }}</h4>
     <ul class="entry-list">
-      <h2 v-if="groups.length > 0" class="underline">{{ title }}</h2>
       <li
         v-for="(group, index) in groups"
         :key="group.id ?? index"
         class="entry">
-        <router-link class="entry-title"
+        <router-link class="entry-link"
                      :to="{ name: 'group', params: { groupId: group.id } }">{{group.name}}
         </router-link>
       </li>

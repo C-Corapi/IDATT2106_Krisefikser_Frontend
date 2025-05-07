@@ -261,6 +261,19 @@ body {
   color: var(--color-heading, #333);
 }
 
+.entry-link {
+  text-decoration: underline;
+  cursor: pointer;
+  transition: filter 0.4s;
+  padding: 3px;
+  font-size: 1rem;
+}
+
+.entry-link:hover,
+.entry-link:focus-visible {
+  filter: brightness(var(--hover-brightness));
+}
+
 /****** MODAL STYLES *******/
 .modal-overlay {
   position: fixed;
