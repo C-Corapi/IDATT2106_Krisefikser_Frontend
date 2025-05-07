@@ -229,19 +229,20 @@ onMounted(async () => {
 
 <style scoped>
 .upper-page {
-  display: grid;
-  grid-template-columns: auto 1fr;
+  display: flex;
   height: 70vh;
-  justify-content: left;
-  align-items: left;
+  width: 100%;
+  justify-content: flex-start; /* Align items to the left */
+  align-items: flex-start; /* Align items to the top */
   padding-top: 1rem;
-  gap: 2rem;
+  padding-right: 6rem;
+  gap: 4rem;
+
 }
 
 .map-area {
   width: 100%;
   height: 100%;
-  padding-left: 1rem;
   border-radius: 10px;
   overflow: hidden;
   position: relative;
@@ -261,7 +262,7 @@ onMounted(async () => {
   width: 100%;
   height: 100%; /* Admin item takes the full height of the viewport */
   padding-top: 1rem;
-  gap: 2rem;
+  gap: 3rem;
 }
 
 .loading,

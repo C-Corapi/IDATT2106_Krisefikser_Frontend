@@ -276,6 +276,7 @@ body {
 
 /****** MODAL STYLES *******/
 .modal-overlay {
+  z-index: 1000;
   position: fixed;
   top: 0;
   left: 0;
@@ -289,9 +290,10 @@ body {
 }
 
 .modal-content {
+  z-index: 1000;
+  background-color: var(--color-background);
   position: absolute;
   top: 20%;
-  background: var(--vt-c-white);
   padding: 2rem;
   border-radius: 1rem;
   width: 60%;

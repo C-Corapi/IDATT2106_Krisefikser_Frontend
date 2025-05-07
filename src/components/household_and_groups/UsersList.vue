@@ -4,13 +4,17 @@ import HouseholdCard from '@/components/household_and_groups/HouseholdCard.vue';
 import type { UserDTO } from '@/types/dto/UserDTO';
 import { getUserId } from '@/api/authentication';
 import type { MemberDto } from '@/types/dto/MemberDto';
-import EntryContainer from './EntryContainer.vue';
+import ListEntry from './ListEntry.vue';
 import { addMember, setHouseholdOwner, updateMember } from '@/api/household';
 import MemberInput from './MemberInput.vue';
 import AlertModal from '../common/AlertModal.vue';
 import router from '@/router';
 
 const props = defineProps({
+  id: {
+    type: String,
+    required: false,
+  },
   listTitle: {
     type: String,
     required: false,
@@ -142,7 +146,7 @@ const setUserAsOwner = async (userId: number) => {
 
 </script>
 <template>
-  <ul class="entry-list">
+  <ul class="entry-list" :id="id">
   <h2 v-if="users.length > 0 && !isEditable" class="underline">{{ listTitle }}</h2>
   <li
       v-for="(user, index) in users"
@@ -150,7 +154,7 @@ const setUserAsOwner = async (userId: number) => {
       :style="{ cursor: isEditable ? 'pointer' : 'default' }"
       :key="index"
     >
-    <EntryContainer
+    <ListEntry
       :title="isUserDTO(user) ? title(user) : memberTitle(user)"
       :titleInfo="isUserDTO(user) ? titleInfo(user) : ''"
       :subTitle="isUserDTO(user) ? user.email : user.memberType"

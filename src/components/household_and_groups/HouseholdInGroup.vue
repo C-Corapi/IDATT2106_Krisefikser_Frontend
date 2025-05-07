@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import EntryContainer from '@/components/household_and_groups/EntryContainer.vue'
+import EntryContainer from '@/components/household_and_groups/ListEntry.vue'
 import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts'
 import { getLocationByCoordinates } from '@/api/nominatimLocation'
 import { onMounted, watch } from 'vue'

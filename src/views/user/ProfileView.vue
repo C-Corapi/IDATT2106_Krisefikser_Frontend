@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { logout } from '@/api/authentication.ts'
-import InformationCard from '@/components/layout/InformationCard.vue'
+import InformationCard from '@/components/common/InformationCard.vue'
 
 
 </script>
