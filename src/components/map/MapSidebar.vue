@@ -87,7 +87,7 @@ const getEmoji = (category: string): string => {
 
 <style scoped>
 .sidebar {
-  min-width: 200px;
+  min-width: 300px;
   max-width: 400px;
   width: auto;
   max-height: 80vh;
