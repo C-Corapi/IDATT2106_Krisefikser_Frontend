@@ -67,8 +67,6 @@ export async function deleteHousehold(householdId: number): Promise<string> {
   }
 }
 
-
-
 export async function leaveHousehold(): Promise<string> {
   try {
     const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/leave`);
