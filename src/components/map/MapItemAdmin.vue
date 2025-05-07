@@ -10,7 +10,7 @@ import { createMarker, updateMarker, deleteMarker } from '@/api/mapMarker';
 import type { Event } from '@/types/Event';
 import { createBlankEvent, EVENT_CATEGORIES } from '@/types/Event';
 import { createEvent, updateEvent, deleteEvent } from '@/api/mapEvent';
-import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
+import { CRISIS_LEVEL_LIST } from '@/util/useMapIcons';
 
 import {
   validateText,
