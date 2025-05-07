@@ -2,9 +2,9 @@
 import { ref, onMounted, computed, watch, nextTick } from 'vue';
 import TheMap from '@/components/map/TheMap.vue';
 import Sidebar from '@/components/map/MapSidebar.vue';
-import AdminSidebar from '@/components/map/MapSidebarAdmin.vue';
+import AdminSidebar from '@/components/map/MapAdminSidebar.vue';
 import AdminHeader from '@/components/map/MapAdminHeader.vue';
-import AdminItem from '@/components/map/MapItemAdmin.vue';
+import AdminItem from '@/components/map/MapAdminItem.vue';
 
 import { isAuthenticated } from '@/api/authentication';
 import { hasHousehold } from '@/api/household';
