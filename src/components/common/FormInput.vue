@@ -150,12 +150,24 @@ const assignAutocomplete = computed(() => {
         :class="isValid !== null ? inputClasses : null"
         :style="inputStyle"
         :autocomplete="assignAutocomplete"
+        :aria-describedby="[
+          placeholder ? `${id}-placeholder-desc` : null,
+          requirements.length > 0 ? `${id}-requirements` : null
+          ].filter(Boolean).join(' ')"
         @input="updateValue"
       />
       <InputVisibility
         v-if="type === 'password'"
         @update:type="updateType"
       />
+      <span
+        v-if="placeholder"
+        :id="`${id}-placeholder-desc`"
+        class="visually-hidden"
+      >
+        {{ placeholder }}
+      </span>
+
       <div v-if="type === 'number' && unit" class="unit-display">
         {{ unit }}
       </div>
@@ -165,8 +177,12 @@ const assignAutocomplete = computed(() => {
       <span v-else class="invalid-icon"><X/></span>
     </div>
     <small v-if="helpText" class="help-text">{{ helpText }}</small>
-    <!-- Display password requirements -->
-    <ul class="requirements">
+
+    <ul
+      v-if="requirements.length > 0"
+      class="requirements"
+      :id="`${id}-requirements`"
+    >
       <li
         v-for="(requirement, index) in requirements"
         :key="index"
@@ -302,5 +318,18 @@ const assignAutocomplete = computed(() => {
   color: #606f7b;
   margin-top: 4px;
   font-size: 0.85rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+  border: 0;
+  padding: 0;
+  margin: -1px;
 }
 </style>
