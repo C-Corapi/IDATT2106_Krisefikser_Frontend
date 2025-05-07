@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, h, watch, type Ref } from 'vue';
+import { ref, onMounted, computed, h, watch, type Ref, nextTick } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import L from 'leaflet';
 import { LMap, LTileLayer, LMarker, LCircle} from '@vue-leaflet/vue-leaflet';
@@ -28,14 +28,24 @@ const handleItemSelect = (item: Marker | Event) => {
   emit('update:selectedItem', item); // Emit the event
 };
 
-// Reactive variables
 const isMounted = ref(false);
-const userCoordinates = ref<[number, number] | null>(null);
-const centerCoordinates = ref<[number, number]>([63.43, 10.39]); // DEFAULT CENTER (TRONDHEIM: 63.43, 10.39) // TEST CENTER (60.6, 7)
-const initialZoom = 11.5; // DEFAULT ZOOM LEVEL (11.5) TEST ZOOM LEVEL (6)
 
-// Types for Leaflet Icon
-type LeafletAnyIcon = L.Icon | L.DivIcon;
+// MAP OPTIONS
+const userCoordinates = ref<[number, number] | null>(null);
+const centerCoordinates = ref<[number, number]>([63.42, 10.4]); // DEFAULT CENTER (TRONDHEIM: 63.42, 10.4)
+const initialZoom = 13; // DEFAULT ZOOM LEVEL (3)
+const mapOptions = ref({
+  maxBounds: [
+    [57, 2], // Southwest corner of Norway
+    [71.5, 34] // Northeast corner of Norway
+  ] as L.LatLngBoundsExpression,
+  maxBoundsViscosity: 2.0, // Viscosity for max bounds
+  minZoom: 5, // Minimum zoom level
+  wheelDebounceTime: 200,
+  wheelPxPerZoomLevel: 2000, // Pixels per zoom level
+  fadeAnimation: true,
+  zoomAnimationThreshold: 200000000,
+});
 
 // Function to create map icons dynamically based on type (marker or event)
 const createMapIcon = async (
@@ -149,7 +159,6 @@ watch(() => props.selectedItem, (newVal) =>{
 });
 </script>
 
-
 <template>
   <div class="map-container">
     <LMap
@@ -157,6 +166,7 @@ watch(() => props.selectedItem, (newVal) =>{
       v-if="isMounted"
       :zoom="props.zoom || initialZoom"
       :center="userCoordinates || props.center || centerCoordinates"
+      :options="mapOptions"
     >
       <LTileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -220,9 +230,8 @@ watch(() => props.selectedItem, (newVal) =>{
 .map-container {
   width: 100%;
   height: 100%;
-  min-height: 100%;
-  min-width: 100%;
-  aspect-ratio: 16 / 9;
+  min-height: 400px;
+  min-width: 800px;
   overflow: hidden;
 }
 </style>
