@@ -31,14 +31,10 @@ watch(
 
 <template>
   <header>
-    <RouterLink to="/" class="logo-link">
+    <RouterLink to="/" id="logo-link">
       <img src="../../assets/logo.svg" alt="Logo" class="logo" />
+      <p class="nav-link" id="home">{{ home }}</p>
     </RouterLink>
-    <nav class="home-container">
-      <RouterLink to="/" class="nav-link">
-        {{ home }}
-      </RouterLink>
-    </nav>
     <nav class="nav">
       <RouterLink to="/groups-overview" class="nav-link"> <IconHouses/> {{ groups }}</RouterLink>
 
@@ -56,7 +52,7 @@ watch(
 
 <style scoped>
 
-.logo-link {
+#logo-link {
   display: flex;
   align-items: center;
   height: 100%;
@@ -64,14 +60,12 @@ watch(
 }
 
 .logo {
+  display: flex;
   height: 100%;
   object-fit: contain; /* Ensure the logo scales proportionally without distortion */
+  align-items: center;
 }
 
-.logo{
-  height: 100%;
-  object-fit: contain; /* Ensure the logo scales proportionally without distortion */
-}
 
 header {
   width: 100%;
@@ -143,6 +137,14 @@ header {
 
 .nav-link.router-link-active:after {
   width: 70%;
+}
+
+#home{
+  transition: none;
+}
+
+#home:hover:after {
+  width: 0;
 }
 
 

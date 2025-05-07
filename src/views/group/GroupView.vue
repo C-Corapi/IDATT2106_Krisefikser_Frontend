@@ -94,7 +94,10 @@ onMounted(async() => {
     <button class="button" @click="routeToGroupStorage">
         Gå til gruppens beredskapslager
     </button>
-    <button class="button" @click="leaveEmergencyGroup">
+    <button
+      v-if="isOwner"
+      class="button"
+      @click="leaveEmergencyGroup">
      Forlat beredskapsgruppen
     </button>
   </div>
