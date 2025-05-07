@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import InputVisibility  from '@/components/common/InputVisibility.vue';
+import { Check, X } from 'lucide-vue-next';
 
 const props = defineProps({
   modelValue: {
@@ -97,13 +98,11 @@ const charCount = computed(() => {
           {{ option.text }}
         </option>
       </select>
+      <div v-if="isValid !== null" class="validation-icon">
+        <span v-if="isValid" class="valid-icon"><Check/></span>
+        <span v-else class="invalid-icon"><X/></span>
+      </div>
     </div>
-
-    <div v-if="isValid !== null" class="validation-icon">
-      <span v-if="isValid" class="valid-icon">✓</span>
-      <span v-else class="invalid-icon">✗</span>
-    </div>
-
     <small v-if="helpText" class="help-text">{{ helpText }}</small>
   </div>
 </template>
@@ -111,10 +110,9 @@ const charCount = computed(() => {
 
 <style scoped>
 .input-container {
-  display: flex;
-  flex-direction: column;
   margin-top: 1.2rem;
   position: relative;
+  align-items: bottom;
 }
 
 .input-container label {
@@ -166,9 +164,8 @@ const charCount = computed(() => {
 
 .validation-icon {
   position: absolute;
-  right: -18px;
-  top: 42px;
-  font-size: 16px;
+  right: -10%;
+  bottom: 25%;
   z-index: 2;
 }
 
