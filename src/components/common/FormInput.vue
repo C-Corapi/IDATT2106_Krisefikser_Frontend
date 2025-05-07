@@ -93,6 +93,18 @@ const inputClasses = computed(() => {
   };
 });
 
+const inputStyle = computed(() => {
+  if (props.type === 'number' && props.unit) {
+    const basePadding = 1.5; // rem for spinner
+    const charWidth = 0.6; // estimated rem per character
+    const unitPadding = props.unit.length * charWidth;
+    return {
+      paddingRight: `${basePadding + unitPadding}rem`,
+    };
+  }
+  return {};
+});
+
 </script>
 
 <template>
@@ -112,12 +124,16 @@ const inputClasses = computed(() => {
         :min="min"
         :step="step"
         :class="isValid !== null ? inputClasses : null"
+        :style="inputStyle"
         @input="updateValue"
       />
       <InputVisibility
         v-if="type === 'password'"
         @update:type="updateType"
       />
+      <div v-if="type === 'number' && unit" class="unit-display">
+        {{ unit }}
+      </div>
     </div>
     <div v-if="isValid !== null" class="validation-icon">
       <span v-if="isValid" class="valid-icon"><Check/></span>
@@ -138,6 +154,16 @@ const inputClasses = computed(() => {
 </template>
 
 <style scoped>
+
+.unit-display {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  color: #606f7b;
+  pointer-events: none;
+}
 
 .input-container {
   margin-top: 1.2rem;

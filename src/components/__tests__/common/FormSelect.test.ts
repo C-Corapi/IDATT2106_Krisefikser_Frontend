@@ -26,9 +26,9 @@ describe('FormSelect.vue', () => {
 
     // Check if the options are rendered
     const options = wrapper.findAll('option');
-    expect(options.length).toBe(2);
-    expect(options[0].text()).toBe('Option 1');
-    expect(options[1].text()).toBe('Option 2');
+    expect(options.length).toBe(3);
+    expect(options[1].text()).toBe('Option 1');
+    expect(options[2].text()).toBe('Option 2');
   });
 
   it('emits update:modelValue when an option is selected', async () => {
