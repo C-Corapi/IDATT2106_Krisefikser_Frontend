@@ -23,8 +23,11 @@ a,
 
 h1 {
   color: var(--color-heading);
-  font-size: 64px;
+  font-size: clamp(1.5rem, 8vw, 4rem);
   margin-bottom: 20px;
+  line-height: 1.2;
+  white-space: normal;            /* allow wrapping */
+  overflow-wrap: break-word;
 }
 
 h2 {
