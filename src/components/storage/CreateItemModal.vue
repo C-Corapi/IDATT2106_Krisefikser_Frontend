@@ -60,6 +60,7 @@ const amount = ref<number>(0);
 const expirationDate = ref<string>('');
 const selectedLabel = ref<string>('');
 const selectedUnit = ref<string>('');
+const errorMessage = ref<string>('');
 
 const nameOptions = computed(() => {
   const options = names.value.map((itemName: ItemName) => ({
@@ -85,6 +86,15 @@ const onClose = () => {
 };
 
 const handleSubmit = () => {
+  if (!isNameValid.value || !isAmountValid.value || !isExpirationDateValid.value || (isCustomSelected.value && !isUnitValid.value)) {
+    errorMessage.value = 'Vennligst fyll ut alle feltene.';
+    return;
+  }
+  createItem();
+  onClose();
+};
+
+const createItem = () => {
   if (isCustomSelected.value) {
     emit('create', {
       name: name.value,
@@ -101,8 +111,7 @@ const handleSubmit = () => {
       category: props.category,
     });
   }
-  onClose();
-};
+}
 
 const loadModalData = async () => {
   names.value = await getAllItemNamesInCategory(props.category);
