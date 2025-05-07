@@ -40,7 +40,7 @@ watch(
       </RouterLink>
     </nav>
     <nav class="nav">
-      <RouterLink to="/house-groups" class="nav-link"> <IconHouses/> {{ groups }}</RouterLink>
+      <RouterLink to="/groups-overview" class="nav-link"> <IconHouses/> {{ groups }}</RouterLink>
 
       <RouterLink to="/household" class="nav-link"> <IconHouse/> {{ household }}</RouterLink>
 
