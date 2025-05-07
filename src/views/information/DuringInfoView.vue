@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import InformationSection from '@/components/layout/InformationSection.vue'
+import InformationSection from '@/components/common/InformationSection.vue'
 
 const sections = [
   {

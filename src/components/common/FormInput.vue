@@ -93,12 +93,6 @@ const inputClasses = computed(() => {
   };
 });
 
-const charCount = computed(() => {
-  if (typeof props.modelValue === 'string') {
-    return props.modelValue.length;
-  }
-  return 0;
-});
 </script>
 
 <template>
@@ -122,7 +116,6 @@ const charCount = computed(() => {
       />
       <InputVisibility
         v-if="type === 'password'"
-        :type="inputType"
         @update:type="updateType"
       />
     </div>
@@ -248,13 +241,6 @@ const charCount = computed(() => {
 
 .invalid-icon {
   color: #e3342f;
-}
-
-.character-count {
-  text-align: right;
-  margin-top: 4px;
-  color: #606f7b;
-  font-size: 0.85rem;
 }
 
 .help-text {

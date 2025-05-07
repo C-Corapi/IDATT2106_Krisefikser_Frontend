@@ -122,7 +122,6 @@ watch(address, async (newValue) => {
       });
 
     errorMessage.value = '';
-    router.push({ path: '/storage'});
 
   } catch (error) {
     console.error('Error during registration:', error);
