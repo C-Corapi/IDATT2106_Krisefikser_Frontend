@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, h, watch, type Ref, nextTick } from 'vue';
+import { ref, onMounted, h, watch } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import L from 'leaflet';
 import { LMap, LTileLayer, LMarker, LCircle} from '@vue-leaflet/vue-leaflet';
@@ -228,10 +228,11 @@ watch(() => props.selectedItem, (newVal) =>{
 
 <style scoped>
 .map-container {
-  width: 100%;
-  height: 100%;
-  min-height: 400px;
-  min-width: 800px;
+  position: absolute;  /* ← absolutely fill the parent .map-area */
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   overflow: hidden;
 }
 </style>

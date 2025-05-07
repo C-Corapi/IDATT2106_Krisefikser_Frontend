@@ -104,11 +104,4 @@ const handleFormSubmit = () => {
 .modal-body {
   margin: 20px 0;
 }
-
-.close-button {
-  background-color: var(--color-heading);
-}
-
-
-
 </style>
