@@ -178,6 +178,9 @@ onMounted(async () => {
 </script>
 
 <template>
+  <div class="intro">
+    <h1>Kart</h1>
+  </div>
   <div class="upper-page">
     <Sidebar
       :menuSelection="menuSelection"
