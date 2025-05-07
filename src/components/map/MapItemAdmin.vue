@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from 'vue';
-import { Pencil, X, Trash2, Check, RotateCcw as Restore } from 'lucide-vue-next';
-import VueDatePicker from '@vuepic/vue-datepicker';
+import { Trash2, Check, RotateCcw as Restore } from 'lucide-vue-next';
 import '@vuepic/vue-datepicker/dist/main.css';
-import { nb } from 'date-fns/locale';
 
 import type { Marker, MarkerCategory } from '@/types/Marker';
 import { MARKER_CATEGORIES, createBlankMarker } from '@/types/Marker';
@@ -55,6 +53,7 @@ const editMode = ref(props.isEditing);
 const errorMessage = ref('');
 const isSubmitting = ref(false);
 const showFeedbackModal = ref(false);
+const showAlertModal = ref(false);
 
 // Validation states
 const isNameValid = ref(true); // For Marker only
@@ -117,6 +116,19 @@ const canSave = computed(() => {
   }
   return isNameValid.value && isDescriptionValid.value && isLatValid.value && isLonValid.value;
 });
+
+const openAlertModal = () => {
+  showAlertModal.value = true;
+}
+
+const closeAlertModal = () => {
+  showAlertModal.value = false;
+}
+
+const confirmDelete = async () => {
+  showAlertModal.value = false;
+  await handleDelete();
+};
 
 // =============================
 // WATCHERS
@@ -414,7 +426,7 @@ function handleDelete() {
             <Restore :size="20" />
           </button>
         </div>
-        <button class="admin-btn delete" @click="handleDelete">
+        <button class="admin-btn delete" @click="openAlertModal">
           <Trash2 :size="20" />
         </button>
       </div>
@@ -570,6 +582,16 @@ function handleDelete() {
       </div>
     </div>
   </div>
+  <AlertModal
+    v-if="showAlertModal"
+    title="Bekreft sletting"
+    description="Er du sikker på at du vil slette? Denne handlingen kan ikke angres."
+    :confirmText="'Slett'"
+    :closeText="'Avbryt'"
+    :visible="showAlertModal"
+    @close="closeAlertModal"
+    @confirm="confirmDelete"
+  />
 </template>
 
 <style scoped>
