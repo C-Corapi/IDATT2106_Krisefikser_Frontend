@@ -54,28 +54,29 @@ let lastLat: number | null = null;
 let lastLng: number | null = null;
 
 const threshold = 0.00001;
+if (typeof navigator !== 'undefined' && navigator.geolocation?.watchPosition) {
+  navigator.geolocation.watchPosition((position) => {
+    const { latitude, longitude } = position.coords;
+    if (
+      lastLat !== null &&
+      lastLng !== null &&
+      Math.abs(latitude - lastLat) < threshold &&
+      Math.abs(longitude - lastLng) < threshold
+    ) {
+      // Ignore updates with minimal change
+      return;
+    }
+    lastLat = latitude;
+    lastLng = longitude;
 
-navigator.geolocation.watchPosition((position) => {
-  const { latitude, longitude } = position.coords;
-  if (
-    lastLat !== null &&
-    lastLng !== null &&
-    Math.abs(latitude - lastLat) < threshold &&
-    Math.abs(longitude - lastLng) < threshold
-  ) {
-    // Ignore updates with minimal change
-    return;
-  }
-  lastLat = latitude;
-  lastLng = longitude;
-
-  const email = getEmail();
-  if (isAuthenticated && email) {
-    const marker: UpdateLocationDto = {
-      email: email,
-      latitude,
-      longitude,
-    };
-    publishMyLocation(marker);
-  }
-})
+    const email = getEmail();
+    if (isAuthenticated && email) {
+      const location: UpdateLocationDto = {
+        email: email,
+        latitude,
+        longitude,
+      };
+      publishMyLocation(location);
+    }
+  })
+}
