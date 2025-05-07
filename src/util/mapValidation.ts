@@ -20,8 +20,11 @@ export const validateLatitude = (latitude: number | null | undefined): Validatio
   if (typeof latitude !== 'number' || isNaN(latitude)) {
     return { isValid: false, errorMessage: 'Latitude må være et tall.' };
   }
-  if (latitude < -90 || latitude > 90) {
-    return { isValid: false, errorMessage: 'Latitude må være mellom -90 og 90.' };
+  if (latitude < 57 || latitude > 71.5) {
+    return {
+      isValid: false,
+      errorMessage: 'Latitude må være mellom 57 og 71.5 for å ligge innenfor Norges grenser.'
+    };
   }
   return { isValid: true, errorMessage: '' };
 };
@@ -31,8 +34,11 @@ export const validateLongitude = (longitude: number | null | undefined): Validat
   if (typeof longitude !== 'number' || isNaN(longitude)) {
     return { isValid: false, errorMessage: 'Longitude må være et tall.' };
   }
-  if (longitude < -180 || longitude > 180) {
-    return { isValid: false, errorMessage: 'Longitude må være mellom -180 og 180.' };
+  if (longitude < 2 || longitude > 34) {
+    return {
+      isValid: false,
+      errorMessage: 'Longitude må være mellom 2 og 34 for å ligge innenfor Norges grenser.'
+    };
   }
   return { isValid: true, errorMessage: '' };
 };

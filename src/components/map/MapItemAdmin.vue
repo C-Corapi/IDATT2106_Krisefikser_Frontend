@@ -542,6 +542,7 @@ function handleDelete() {
         <FormInput
           id="event-radius"
           type="number"
+          :unit="'METER'"
           v-model="(localItem as Event).radius"
           :is-valid="isRadiusValid"
         />

@@ -26,12 +26,41 @@ const emit = defineEmits<{
   (e: 'create', item: NewItem): void;
 }>();
 
+const nameText = 'Navn';
+const amountText = 'Mengde';
+const expirationDateText = 'Utløpsdato';
+const unitText = 'Enhet';
+
+const customNameText = 'Egendefinert navn';
+const namePlaceholder = 'Velg navn';
+const unitPlaceholder = 'Velg enhet';
+const expirationDatePlaceholder = 'Velg utløpsdato';
+const amountPlaceholder = 'Skriv inn mengde';
+const customNamePlaceholder = 'Skriv inn egendefinert navn';
+
+const isNameValid = computed(() => {
+  return selectedLabel.value.length > 0;
+});
+const isAmountValid = computed(() => {
+  return amount.value > 0;
+});
+const isExpirationDateValid = computed(() => {
+  return expirationDate.value.length > 0;
+});
+const isUnitValid = computed(() => {
+  return selectedUnit.value.length > 0;
+});
+const isCustomNameValid = computed(() => {
+  return name.value.length > 0;
+})
+
 const names = ref<ItemName[]>([]);
 const name = ref<string>('');
 const amount = ref<number>(0);
 const expirationDate = ref<string>('');
 const selectedLabel = ref<string>('');
 const selectedUnit = ref<string>('');
+const errorMessage = ref<string>('');
 
 const nameOptions = computed(() => {
   const options = names.value.map((itemName: ItemName) => ({
@@ -57,6 +86,15 @@ const onClose = () => {
 };
 
 const handleSubmit = () => {
+  if (!isNameValid.value || !isAmountValid.value || !isExpirationDateValid.value || (isCustomSelected.value && !isUnitValid.value)) {
+    errorMessage.value = 'Vennligst fyll ut alle feltene.';
+    return;
+  }
+  createItem();
+  onClose();
+};
+
+const createItem = () => {
   if (isCustomSelected.value) {
     emit('create', {
       name: name.value,
@@ -73,8 +111,7 @@ const handleSubmit = () => {
       category: props.category,
     });
   }
-  onClose();
-};
+}
 
 const loadModalData = async () => {
   names.value = await getAllItemNamesInCategory(props.category);
@@ -103,45 +140,54 @@ watch(() => props.isOpen, (newVal) => {
         <FormSelect
           id="item-name"
           :model-value="selectedLabel"
-          label="Navn"
+          :label="nameText"
           :options="nameOptions"
           :required="true"
+          :placeholder="namePlaceholder"
+          :is-valid="isNameValid"
           @update:model-value="(value) => (selectedLabel = value)"
         />
         <FormInput
           id="item-name-custom"
           v-if="isCustomSelected"
           :model-value="name"
-          label="Egendefinert navn"
+          :label="customNameText"
           :required="true"
-          :is-valid="name.length > 0"
+          :is-valid="isCustomNameValid"
+          :placeholder="customNamePlaceholder"
           @update:model-value="(value) => (name = value)"
         />
         <FormInput
           id="item-amount"
           :model-value="amount"
-          label="Mengde"
+          :label="amountText"
           :required="true"
           type="number"
           min="0"
           :unit="currentUnit"
+          :is-valid="isAmountValid"
+          :placeholder="amountPlaceholder"
           @update:model-value="(value) => (amount = value)"
         />
         <FormSelect
           v-if="isCustomSelected"
           id="item-unit"
           :model-value="selectedUnit"
-          label="Enhet"
+          :label="unitText"
           :options="units.map(unit => ({ value: unit, text: unit }))"
           :required="true"
+          :is-valid="isUnitValid"
+          :placeholder="unitPlaceholder"
           @update:model-value="(value) => (selectedUnit = value)"
         />
         <FormInput
           id="item-expiration-date"
           :model-value="expirationDate"
-          label="Utløpsdato"
+          :label="expirationDateText"
           type="date"
-          :required="false"
+          :required="true"
+          :is-valid="isExpirationDateValid"
+          :placeholder="expirationDatePlaceholder"
           @update:model-value="(value) => (expirationDate = value)"
         />
         <div class="actions">
