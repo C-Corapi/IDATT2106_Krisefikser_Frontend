@@ -62,34 +62,65 @@ onMounted(async () => {
 
 <style scoped>
 .page-wrapper {
-  justify-content: center;
-  text-align: center;
-  margin: 0;
-  padding: 0;
+  display: flex;
+  align-items: center;
   width: 100%;
-  height: 100%;
+  padding: 1rem;
 }
 
 .row {
   display: flex;
-  flex-direction: row;
-  justify-content: space-evenly;
-  align-items: center;
-  gap: 2rem;
+  width: 100%;
+  max-width: 1200px;
+  gap: 0;
+  justify-content: space-between;
+}
+
+.row > * {
+  flex: 1 1 auto;
+  min-width: 0;  /* ✦ allow content to wrap/shrink */
+}
+
+/* make sure any .card-container inside this page never overflows */
+::v-deep(.card-container) {
+  width: 100% !important;      /* fill the parent column */
+  max-width: 100% !important;  /* never exceed its parent’s width */
+  margin: 0 0 1rem 0 !important;/* only keep vertical spacing */
+  box-sizing: border-box;      /* include padding in that 100% */
 }
 
 .column {
   display: flex;
   flex-direction: column;
+  gap: 1rem;
+  /* same flex as above */
+  flex: 1 0 auto;
+  min-width: 0;
 }
 
 .map-area {
   width: 100%;
-  height: 100%;
   min-height: 15rem;
-  min-width: 20rem;
-  padding-left: 1rem;
-  overflow: hidden;
+  box-sizing: border-box;
   position: relative;
+  overflow: hidden;
 }
+@media (max-width: 768px) {
+  .row {
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  .map-area {
+    min-height: 12rem;
+  }
+}
+@media (max-width: 480px) {
+  .page-wrapper {
+    padding: 0.5rem;
+  }
+  .map-area {
+    min-height: 10rem;
+  }
+}
+
 </style>
