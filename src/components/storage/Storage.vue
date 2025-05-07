@@ -131,13 +131,12 @@ const checklistSections = [
     />
   </div>
   <div class="column">
-    <h1 class="section-title">Sjekkliste</h1>
+    <h1 class="section-title">Anbefalinger fra DSB</h1>
     <div class="checklist">
       <div v-for="(section, index) in checklistSections" :key="index">
-        <h3>{{ section.title }}</h3>
+        <h3 class="list-title">{{ section.title }}</h3>
         <ul class="checklist-items">
-          <li v-for="(item, i) in section.items" :key="i">
-            <input type="checkbox" :id="'item' + index + '-' + i" />
+          <li v-for="(item, i) in section.items" :key="i" class="entry">
             <label :for="'item' + index + '-' + i">{{ item }}</label>
           </li>
         </ul>
