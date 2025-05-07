@@ -55,7 +55,7 @@ const openModal = (item: ItemThumbnail) => {
 };
 
 const routeToStorage = () => {
-  router.push({ name: '/storage' });
+  router.push({ path: '/storage' });  
 };
 
 </script>

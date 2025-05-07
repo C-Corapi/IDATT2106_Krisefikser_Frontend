@@ -14,7 +14,7 @@
   import type { MarkerDto } from '@/types/dto/MarkerDto.ts';
   import MiniMap from '@/components/household_and_groups/MiniMap.vue';
   import InviteCodeCard from '@/components/household_and_groups/InviteCodeCard.vue';
-  import InformationCard from '@/components/layout/InformationCard.vue';
+  import InformationCard from '@/components/common/InformationCard.vue';
   import AlertModal from '@/components/common/AlertModal.vue';
   import router from '@/router';
   import GroupCard from '@/components/household_and_groups/GroupCard.vue'

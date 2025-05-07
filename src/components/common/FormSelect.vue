@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import InputVisibility  from '@/components/common/InputVisibility.vue';
+import { computed } from 'vue';
 
 const props = defineProps({
   modelValue: {
@@ -70,12 +69,6 @@ const inputClasses = computed(() => {
   };
 });
 
-const charCount = computed(() => {
-  if (typeof props.modelValue === 'string') {
-    return props.modelValue.length;
-  }
-  return 0;
-});
 </script>
 
 <template>

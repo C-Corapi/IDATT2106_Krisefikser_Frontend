@@ -2,9 +2,6 @@
   import { ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/common/FormInput.vue';
-  import { register } from '@/api/authentication.ts';
-  import type { RegisterRequest } from '@/types/dto/RegisterRequest.ts';
-  import PrivacyAgreementModal from '@/components/user/PrivacyAgreementModal.vue';
   import {
     validateEmail,
     validatePassword,
