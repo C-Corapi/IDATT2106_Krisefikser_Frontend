@@ -6,7 +6,7 @@ import { fetchGroup, getAllHouseholdsInGroup } from '@/api/emergencyGroup'
 import HouseholdInGroup from '@/components/household_and_groups/HouseholdInGroup.vue'
 import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts';
 import InviteCodeCard from '@/components/household_and_groups/InviteCodeCard.vue'
-import { getUserId } from '@/api/authentication.ts'
+import { getUserId } from '@/services/jwtService';  
 
 const route = useRoute()
 

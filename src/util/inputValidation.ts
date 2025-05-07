@@ -110,4 +110,10 @@ export const validatePassword = (password: string) => {
   }));
 };
 
+export const validatePasswordFormat = (password: string): boolean => {
+  // Basic regex pattern for password validation
+  return /^[a-zA-Z0-9@#$!%^&*\-_]{8,50}$/.test(password);
+}
+
+
 export const validateRepeatPassword = (password: string, repeatPassword: string): boolean => password === repeatPassword;

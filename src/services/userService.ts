@@ -1,0 +1,62 @@
+import { useUserStore } from '@/stores/userStore';
+import { getCurrentUser, updateUser, deleteUser, updatePassword } from '@/api/user';
+import authService from './authService';
+import router from '@/router';
+import type { UpdatePasswordDTO } from '@/types/dto/UpdatePasswordDTO';
+import type { UserDTO } from '@/types/dto/UserDTO';
+import { createWsClient } from '@/api/client/wsClient';
+import { isAuthenticated } from './jwtService';
+import { setUserDecisionForLocationSharing } from '@/api/geolocation';
+
+const userStore = useUserStore();
+
+const userService = {
+  async fetchCurrentUser(): Promise<void> {
+    try {
+      const userData = await getCurrentUser();
+      if (!userData) {
+        console.error('No user data found');
+        return;
+      }
+
+      authService.addWsSubscriptions();
+      userStore.setUser(userData);
+      console.log('User data fetched and set in store:', userStore.getUser());
+    } catch (error) {
+      console.error('Error fetching current user:', error);
+    }
+  },
+
+  async updateUserDetails(userDetails: UserDTO): Promise<void> {
+    try {
+      if (!userDetails) {
+        console.error('No user data to update');
+        return;
+      }
+      console.log('Updating user data:', userDetails);
+      await updateUser(userDetails);
+    } catch (error) {
+      console.error('Error updating user details:', error);
+    }
+  },
+
+  async deleteUser(): Promise<void> {
+    try {
+      await deleteUser();
+      await authService.authLogout();
+      await router.push('/');
+    } catch (error) {
+      console.error('Error deleting user account:', error);
+    }
+  },
+
+  async userUpdatePassword(passwordDto: UpdatePasswordDTO): Promise<void> {
+    try {
+      await updatePassword(passwordDto);
+    } catch (error) {
+      console.error('Error changing password:', error);
+    }
+  },
+};
+
+export default userService;

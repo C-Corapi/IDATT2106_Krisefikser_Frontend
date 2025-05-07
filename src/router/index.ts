@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { isTokenValid } from '@/api/authentication'
 import HomeView from '../views/information/HomeView.vue'
+import { isAuthenticated, isTokenValid } from '@/services/jwtService';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -148,8 +148,8 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   console.log('Navigating to:', to.fullPath);
-  const isAuthenticated = isTokenValid();
-  if (to.matched.some(record => record.meta.requiresAuth) && !isAuthenticated) {
+  if (to.matched.some(record => record.meta.requiresAuth) && !isAuthenticated.value) {
+    console.log('User is not authenticated, redirecting to login');
     next({ name: 'login' })
   } else {
     next()

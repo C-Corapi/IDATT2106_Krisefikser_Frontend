@@ -52,7 +52,7 @@ const handleFormSubmit = () => {
             :placeholder="inputPlaceholder"
             :required="true"
 
-            :is-valid="inputValidation !== undefined ? inputValidation(inputValue) : undefined"
+            :is-valid="inputValue && inputValidation ? inputValidation(inputValue) : undefined"
             @update:model-value="(value) => (inputValue = value)"
           />
           <div class="modal-footer">

@@ -2,9 +2,10 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import type { UserDTO } from '@/types/dto/UserDTO';
 import type { MemberDto } from '@/types/dto/MemberDto';
-import { getUserId } from '@/api/authentication';
 import UsersList from './UsersList.vue';
 import { removeHouseholdMember, removeHouseholdUser } from '@/api/household';
+import { getUserId } from '@/services/jwtService';
+
 
 const props = defineProps({
   title: {
@@ -47,8 +48,9 @@ const isOwner = (userId: Number) => {
 };
 
 const isCurrentUser = (userId: Number) => {
-  console.log('Current user ID:', getUserId());
-  return userId === getUserId();
+  const jwtId = getUserId();
+  console.log('Current user ID:', jwtId);
+  return userId === jwtId;
 };
 
 const handleRemoveUser = async (index: number) => {

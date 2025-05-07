@@ -4,9 +4,11 @@ import { publishMessage, wsClientSubscriptions } from '@/api/client/wsClient'
 import type { UserMarkerDto } from '@/types/dto/UserMarkerDto'
 import type { UpdateLocationDto } from '@/types/dto/UpdateLocationDto.ts'
 import type { Marker } from '@/types/Marker.ts'
-import { getEmail, getHouseholdId, isAuthenticated } from '@/api/authentication.ts'
+import { useUserStore } from '@/stores/userStore'
+import { isTokenValid } from '@/services/jwtService'
 
 export const locations = ref<Marker[]>([])
+const userStore = useUserStore()
 
 export async function fetchLocations() {
   try {
@@ -25,7 +27,7 @@ export async function fetchLocations() {
 }
 
 export function subscribeToLocations() {
-  const householdId = getHouseholdId()
+  const householdId = userStore.householdId;
   wsClientSubscriptions.subscribeToTopic(`/topic/locations/${householdId}`, (message) => {
     console.log(message)
     const newmarker: UpdateLocationDto = JSON.parse(message.body)
@@ -40,12 +42,12 @@ export function subscribeToLocations() {
 }
 
 export function unsubscribeFromLocations() {
-  const householdId = getHouseholdId()
+  const householdId = userStore.householdId;
   wsClientSubscriptions.unsubscribeFromTopic(`/topic/locations/${householdId}`)
 }
 
 function publishMyLocation(marker: UpdateLocationDto) {
-  const householdId = getHouseholdId()
+  const householdId = userStore.householdId;
   console.log('Sending marker:', marker)
   publishMessage(`/app/locations/${householdId}`, JSON.stringify(marker))
 }
@@ -69,8 +71,8 @@ navigator.geolocation.watchPosition((position) => {
   lastLat = latitude;
   lastLng = longitude;
 
-  const email = getEmail();
-  if (isAuthenticated && email) {
+  const email = userStore.email;
+  if (isTokenValid() && email) {
     const marker: UpdateLocationDto = {
       email: email,
       latitude,

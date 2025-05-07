@@ -1,9 +1,9 @@
 import { setLocationSharing } from '@/api/user.ts'
-import { isAuthenticated } from '@/api/authentication.ts'
+import { getJwt } from '@/services/jwtService';
 
 navigator.permissions.query({ name: 'geolocation' }).then((status) => {
   status.onchange = () => {
-    if (isAuthenticated) {
+    if (getJwt()) {
       setLocationSharing(status.state === 'granted');
     }
   };

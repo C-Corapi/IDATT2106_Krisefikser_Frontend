@@ -1,7 +1,11 @@
 <script setup lang="ts">
-import { logout } from '@/api/authentication.ts'
 import InformationCard from '@/components/common/InformationCard.vue'
+import authService from '@/services/authService';
 
+
+async function handleLogout(){
+  await authService.authLogout();
+}
 
 </script>
 
@@ -26,7 +30,7 @@ import InformationCard from '@/components/common/InformationCard.vue'
         link="/edit-profile"
       />
       <InformationCard
-        @click="logout()"
+        @click="handleLogout()"
         title="Logg ut"
         description="Logg ut av denne brukeren. Du vil bli sendt til hjem-siden"
         link="/login"
