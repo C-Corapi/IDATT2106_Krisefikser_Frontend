@@ -7,35 +7,25 @@ import IconEyeSlash from '@/components/icons/IconEyeSlash.vue';
 
 const emit = defineEmits(['update:type']);
 
-const props = defineProps({
-  type: {
-    type: String,
-    default: 'password',
-    required: true,
-  },
-});
 
-
-const isVisable = ref(false);
-const inputType = ref(props.type);
-const toggleVisability = () => {
-  isVisable.value = !isVisable.value;
+const isVisible = ref(false);
+const toggleVisibility = () => {
+  isVisible.value = !isVisible.value;
   // Emit an event to notify the parent component about the visibility change
-  inputType.value = isVisable.value ? 'text' : 'password';
-  emit('update:type', inputType.value);
+  emit('update:type', isVisible.value ? 'text' : 'password');
 };
 
 </script>
 
 <template>
-  <div class="toggle-visability">
-    <IconEye v-if="isVisable" @click="toggleVisability" />
-    <IconEyeSlash v-else @click="toggleVisability" />
+  <div id="visibility-toggle" class="visibility-toggle" @click="toggleVisibility">
+    <IconEye v-if="isVisible"/>
+    <IconEyeSlash v-else/>
   </div>
 </template>
 
 <style scoped>
-.toggle-visability {
+.visibility-toggle {
   position: absolute;
   right: 12px;
   top: 50%;
@@ -50,13 +40,13 @@ const toggleVisability = () => {
   align-items: center;
 }
 
-.toggle-visability svg {
+.visibility-toggle svg {
   width: 1.5rem; /* Ensure both icons have the same width */
   height: 1.5rem; /* Ensure both icons have the same height */
   display: block; /* Prevent inline spacing issues */
 }
 
-.toggle-visability:hover {
+.visibility-toggle:hover {
   color: #3490dc; /* Optional: Change color on hover */
 }
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import InformationCard from '@/components/layout/InformationCard.vue'
+  import InformationCard from '@/components/common/InformationCard.vue'
 
   defineProps<{
     sections: {
@@ -47,6 +47,7 @@
       </div>
       <InformationCard
         v-if="infoCard"
+        v-bind="infoCard"
         :title="infoCard.title"
         :description="infoCard.description"
         :link="infoCard.link"

@@ -1,4 +1,3 @@
-```vue
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 
@@ -96,4 +95,3 @@ const dismiss = (): void => {
   transform: translateZ(20px);
 }
 </style>
-```

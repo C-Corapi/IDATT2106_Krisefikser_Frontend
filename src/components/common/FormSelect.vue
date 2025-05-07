@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
-import InputVisibility  from '@/components/common/InputVisibility.vue';
+import { computed} from 'vue';
 import { Check, X } from 'lucide-vue-next';
 
 const props = defineProps({
@@ -71,12 +70,6 @@ const inputClasses = computed(() => {
   };
 });
 
-const charCount = computed(() => {
-  if (typeof props.modelValue === 'string') {
-    return props.modelValue.length;
-  }
-  return 0;
-});
 </script>
 
 <template>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import Pencil, { SquarePen } from 'lucide-vue-next';
+import { SquarePen } from 'lucide-vue-next';
 
 defineProps({
   title: {
@@ -29,18 +29,18 @@ const emit = defineEmits(['remove', 'edit']);
   <div class="entry-container">
     <div class="entry-text">
       <div class="entry-title-container">
-      <div class="entry-title">{{ title }}
-        <span v-if="titleInfo" class="entry-title-info">{{ titleInfo }}</span>
+      <div id="entry-title" class="entry-title">{{ title }}
+        <span v-if="titleInfo" id="entry-title-info" class="entry-title-info">{{ titleInfo }}</span>
       </div>
       <div class="buttons">
 
-      <SquarePen v-if="isEditable" style="color: black;" @click="emit('edit')" > Edit </SquarePen>
-      <button v-if="isEditable" class="remove-button" @click="emit('remove')" aria-label="Remove member">
+      <SquarePen id="edit-button" v-if="isEditable" @click="emit('edit')" > Edit </SquarePen>
+      <button id="remove-button" v-if="isEditable" class="remove-button" @click="emit('remove')" aria-label="Remove member">
           ✕
       </button>
     </div>
       </div>
-      <div class="entry-subtitle">{{ subTitle }}</div>
+      <div id="entry-subtitle" class="entry-subtitle">{{ subTitle }}</div>
     </div>
     </div>
 

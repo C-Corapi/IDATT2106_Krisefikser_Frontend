@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import InformationSection from '@/components/layout/InformationSection.vue'
+import InformationSection from '@/components/common/InformationSection.vue'
 
 const emit = defineEmits(['close']);
 
@@ -52,16 +52,3 @@ const sections = [
     </div>
   </div>
 </template>
-
-<style scoped>
-.modal-overlay {
-  z-index: 9999;
-  max-height: 100vh;
-  overflow-y: auto;
-}
-.modal-content {
-  z-index: 10000;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-</style>

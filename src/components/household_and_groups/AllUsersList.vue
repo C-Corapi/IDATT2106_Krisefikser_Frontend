@@ -94,24 +94,8 @@ const handleRemoveMember = async (index: number) => {
 
 <template>
 <div class="list-container">
-
   <h4 class="list-title">{{ title }}</h4>
-  <UsersList list-title="Brukere" :users="users" :isEditable="isEditable" :ownerId="ownerId" :handleRemove="handleRemoveUser"/>
-  <UsersList list-title="Members" :users="members" :is-members="isMembers" :isEditable="isEditable" :handleRemove="handleRemoveMember"/>
+  <UsersList id="user-list" list-title="Brukere" :users="users" :isEditable="isEditable" :ownerId="ownerId" :handleRemove="handleRemoveUser"/>
+  <UsersList id="member-list" list-title="Members" :users="members" :is-members="isMembers" :isEditable="isEditable" :handleRemove="handleRemoveMember"/>
 </div>
 </template>
-
-<style scoped>
-.remove-button {
-  width: auto;
-  height: auto;
-  margin: 0 0 0 1rem;
-  background: none;
-  border: none;
-  color: var(--color-danger);
-  font-size: 1.2rem;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-</style>

@@ -93,13 +93,6 @@ const inputClasses = computed(() => {
   };
 });
 
-const charCount = computed(() => {
-  if (typeof props.modelValue === 'string') {
-    return props.modelValue.length;
-  }
-  return 0;
-});
-
 const inputStyle = computed(() => {
   if (props.type === 'number' && props.unit) {
     const basePadding = 1.5; // rem for spinner
@@ -136,7 +129,6 @@ const inputStyle = computed(() => {
       />
       <InputVisibility
         v-if="type === 'password'"
-        :type="inputType"
         @update:type="updateType"
       />
       <div v-if="type === 'number' && unit" class="unit-display">
@@ -275,13 +267,6 @@ const inputStyle = computed(() => {
 
 .invalid-icon {
   color: #e3342f;
-}
-
-.character-count {
-  text-align: right;
-  margin-top: 4px;
-  color: #606f7b;
-  font-size: 0.85rem;
 }
 
 .help-text {
