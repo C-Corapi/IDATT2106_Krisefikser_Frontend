@@ -24,7 +24,7 @@ const props = defineProps<{
 const emit = defineEmits(['update:selectedItem', 'edit', 'close']);
 
 const handleItemSelect = (item: Marker | Event) => {
-  console.log('Item selected:', item); // This is to log the selected item for debugging
+  console.log('TheMap selectedItem:', item); // This is to log the selected item for debugging
   emit('update:selectedItem', item); // Emit the event
 };
 
@@ -103,6 +103,13 @@ onMounted(async () => {
   for (const event of props.events) {
     if (!eventIcons.value[event.eventCategory]) {
       eventIcons.value[event.eventCategory] = await createMapIcon('event', event.eventCategory);
+    }
+  }
+  // Log the time for events with the category "BRANN"
+  for (const event of props.events) {
+    if (event.eventCategory === 'BRANN') {
+      console.log(`FIRST LOAD Start Time for BRANN: ${event.startTime}`);
+      console.log(`FIRST LOAD End Time for BRANN: ${event.endTime}`);
     }
   }
 });

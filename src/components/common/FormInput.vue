@@ -5,7 +5,7 @@ import { Check, X } from 'lucide-vue-next';
 
 const props = defineProps({
   modelValue: {
-    type: [String, Number],
+    type: [String, Number, Date],
     default: '',
     },
   label: {

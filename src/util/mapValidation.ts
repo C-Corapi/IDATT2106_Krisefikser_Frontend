@@ -56,23 +56,37 @@ export const validateRadius = (radius: number | null | undefined): ValidationRes
 };
 
 // Validator for start time (must be a valid Date)
-export const validateStartTime = (startTime: Date | null | undefined): ValidationResult => {
-  if (!(startTime instanceof Date) || isNaN(startTime.getTime())) {
+export const validateStartTime = (startTime: string | Date | null | undefined): ValidationResult => {
+  const date = typeof startTime === 'string' ? new Date(startTime) : startTime;
+
+  if (!(date instanceof Date) || isNaN(date.getTime())) {
+    console.log('validator:', startTime);
     return { isValid: false, errorMessage: 'Starttid må være en gyldig dato.' };
   }
+
   return { isValid: true, errorMessage: '' };
 };
 
 // Validator for end time (must be a valid Date and after startTime)
 export const validateEndTime = (
-  endTime: Date | null | undefined,
-  startTime: Date | null | undefined
+  endTime: string | Date | null | undefined,
+  startTime: string | Date | null | undefined
 ): ValidationResult => {
-  if (!(endTime instanceof Date) || isNaN(endTime.getTime())) {
+  const parsedEnd = typeof endTime === 'string' ? new Date(endTime) : endTime;
+  const parsedStart = typeof startTime === 'string' ? new Date(startTime) : startTime;
+
+  if (!(parsedEnd instanceof Date) || isNaN(parsedEnd.getTime())) {
     return { isValid: false, errorMessage: 'Sluttid må være en gyldig dato.' };
   }
-  if (startTime instanceof Date && !isNaN(startTime.getTime()) && endTime <= startTime) {
+
+  if (
+    parsedStart instanceof Date &&
+    !isNaN(parsedStart.getTime()) &&
+    parsedEnd <= parsedStart
+  ) {
     return { isValid: false, errorMessage: 'Sluttid må være etter starttid.' };
   }
+
   return { isValid: true, errorMessage: '' };
 };
+
