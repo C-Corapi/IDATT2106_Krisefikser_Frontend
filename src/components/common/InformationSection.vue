@@ -46,6 +46,7 @@
         </ul>
       </div>
       <InformationCard
+        id="info-card"
         v-if="infoCard"
         v-bind="infoCard"
         :title="infoCard.title"
@@ -72,35 +73,51 @@
   flex-direction: row;
   align-items: flex-start;
   justify-content: flex-start;
-  text-align: left;
   gap: 4rem;
+  margin: 1rem;
 }
+.info-column,
+.list-column {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.title,
+.description,
+.bullet-list,
+.info-section {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+#info-card {
+  display: flex;
+  margin-top: 1rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 .info-column {
   display: flex;
   flex: 1 1 65%;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  text-align: left;
-  margin: 1rem;
+  gap: 1rem;
 }
+
 .list-column {
   display: flex;
   flex: 1 1 35%;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  text-align: left;
-  margin: 1rem;
+  gap: 1rem;
 }
 .info-section {
-  margin: 1rem;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  text-align: left;
+  gap: 0.5rem;
 }
+
+
 .bullet-list {
   list-style-type: disc;
   padding-left: 1.5rem;
@@ -110,5 +127,32 @@
 .bullet-list li {
   margin-bottom: 0.5rem;
   line-height: 1.4;
+}
+@media (max-width: 1024px) {
+  .information-container {
+    gap: 2rem;
+  }
+  .title {
+    font-size: 1.75rem;
+  }
+}
+@media (max-width: 480px) {
+  .title { font-size: 1.25rem; }
+  .subtitle { font-size: 1rem; }
+  .bullet-list li { font-size: 0.9rem; }
+}
+
+@media (max-width: 768px) {
+  .information-container {
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: center;
+  }
+  .info-column,
+  .list-column {
+    width: 100%;
+  }
+  .title { font-size: 1.5rem; }
+  .subtitle { font-size: 1.1rem; }
 }
 </style>
