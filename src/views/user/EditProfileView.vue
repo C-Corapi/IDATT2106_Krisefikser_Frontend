@@ -66,7 +66,10 @@ const confirmDelete = async () => {
 
 watch(firstName, (value) => isFirstNameValid.value = validateName(value));
 watch(lastName, (value) => isLastNameValid.value = validateName(value));
-watch(email, (value) => isEmailValid.value = validateEmail(value));
+watch(email, (value) => {
+  email.value = value.trim().toLowerCase();
+  isEmailValid.value = validateEmail(value)
+});
 
 onMounted(async () => {
   try {

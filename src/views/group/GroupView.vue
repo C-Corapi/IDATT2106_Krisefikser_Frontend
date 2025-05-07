@@ -2,11 +2,12 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router';
 import type { GroupDto } from '@/types/dto/GroupDto';
-import { fetchGroup, getAllHouseholdsInGroup } from '@/api/emergencyGroup'
+import { fetchGroup, getAllHouseholdsInGroup, leaveGroup } from '@/api/emergencyGroup'
 import HouseholdInGroup from '@/components/household_and_groups/HouseholdInGroup.vue'
 import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts';
 import InviteCodeCard from '@/components/household_and_groups/InviteCodeCard.vue'
 import { getUserId } from '@/api/authentication.ts'
+import { useRouter } from 'vue-router'
 
 const route = useRoute()
 
@@ -17,13 +18,37 @@ const error     = ref<string | null>(null);
 const households = ref<HouseholdDto[]>([])
 const ownerIds = ref<number[]>([])
 const inviteCode = ref<string>('')
+const router = useRouter()
 
 const currentUser = ref<number>()
 
 
 const isOwner = ref(false)
 
+const routeToGroupStorage = () => {
+  router.push({
+    path: "/group/" + groupId + "/storage",
+  })
+  console.log('Navigating to group storage view')
+}
 
+const routeBackToHousehold = () => {
+  router.push({
+    path: '/household',
+  })
+  console.log('Navigating back to household view')
+}
+
+const leaveEmergencyGroup = () => {
+  leaveGroup(groupId)
+    .then(() => {
+      console.log('Successfully left the group')
+      router.push('/household')
+    })
+    .catch((error) => {
+      console.error('Error leaving the group:', error)
+    })
+}
 
 onMounted(async() => {
   isLoading.value = true
@@ -52,7 +77,7 @@ onMounted(async() => {
 <template>
   <div class="intro">
     <h1>Beredskapsgruppe</h1>
-    <h3>{{ group?.name }}</h3>
+    <h3 class="list-title">{{ group?.name }}</h3>
   </div>
   <div class="grid-container">
     <household-in-group
@@ -63,13 +88,17 @@ onMounted(async() => {
     <p v-else>Ingen husstander i denne gruppen.</p>
   </div>
   <div class="grid-container">
-    <button class="button">
-      <router-link :to="{ name: 'household' }">Tilbake til husstand</router-link>
+    <button class="button" @click="routeBackToHousehold">
+      Tilbake til husstand
     </button>
-    <button class="button">
-      <RouterLink :to="{ name: 'group-storage', params: { groupId: groupId} }">
+    <button class="button" @click="routeToGroupStorage">
         Gå til gruppens beredskapslager
-      </RouterLink>
+    </button>
+    <button
+      v-if="isOwner"
+      class="button"
+      @click="leaveEmergencyGroup">
+     Forlat beredskapsgruppen
     </button>
   </div>
   <div class="grid-container">

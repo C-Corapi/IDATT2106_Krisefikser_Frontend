@@ -197,12 +197,12 @@ function handleEditClick(item: Marker | Event) {
   backdrop-filter: blur(2px);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   overflow-y: auto;
+  overflow-x: hidden;
+  word-break: break-word;
 }
 
 .content {
   position: relative;
-  min-width: 300px;
-  max-width: 400px;
   max-height: 90%;
   overflow-y: auto;
   padding: 1rem;
@@ -262,6 +262,7 @@ function handleEditClick(item: Marker | Event) {
 .group-coordinates {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 1rem;
 }
@@ -292,12 +293,13 @@ function handleEditClick(item: Marker | Event) {
 .crisis-level-list {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
   gap: 0.5rem;
 }
 
 .crisis-level {
   width: 100px;
-  width: 100%;
   padding: 0.25rem 0.5rem;
   font-weight: bold;
   color: var(--color-header-text);

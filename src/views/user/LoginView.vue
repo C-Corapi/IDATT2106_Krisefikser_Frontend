@@ -54,6 +54,7 @@ watch(password, (newValue) => {
 });
 
 watch(email, (newValue) => {
+  email.value = newValue.trim().toLowerCase()
   isEmailValid.value = validateEmail(newValue);
 });
 
