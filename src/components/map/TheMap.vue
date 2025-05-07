@@ -31,11 +31,13 @@ const handleItemSelect = (item: Marker | Event) => {
 // Reactive variables
 const isMounted = ref(false);
 const userCoordinates = ref<[number, number] | null>(null);
-const centerCoordinates = ref<[number, number]>([63.43, 10.39]); // DEFAULT CENTER (TRONDHEIM: 63.43, 10.39) // TEST CENTER (60.6, 7)
-const initialZoom = 11.5; // DEFAULT ZOOM LEVEL (11.5) TEST ZOOM LEVEL (6)
-
-// Types for Leaflet Icon
-type LeafletAnyIcon = L.Icon | L.DivIcon;
+const centerCoordinates = ref<[number, number]>([63.42, 10.4]); // DEFAULT CENTER (TRONDHEIM: 63.42, 10.4)
+const initialZoom = 13; // DEFAULT ZOOM LEVEL (3)
+const minZoom = 5;
+const norwayBounds: L.LatLngBoundsExpression = [
+  [57, 2], // (lat, lon) Southwest corner
+  [71.5, 34], // (lat, lon) Northeast corner
+];
 
 // Function to create map icons dynamically based on type (marker or event)
 const createMapIcon = async (
@@ -149,7 +151,6 @@ watch(() => props.selectedItem, (newVal) =>{
 });
 </script>
 
-
 <template>
   <div class="map-container">
     <LMap
@@ -157,6 +158,10 @@ watch(() => props.selectedItem, (newVal) =>{
       v-if="isMounted"
       :zoom="props.zoom || initialZoom"
       :center="userCoordinates || props.center || centerCoordinates"
+      :max-bounds="norwayBounds"
+      :fit-bounds="norwayBounds"
+      :max-bounds-viscosity="1.0"
+      :min-zoom="minZoom"
     >
       <LTileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
