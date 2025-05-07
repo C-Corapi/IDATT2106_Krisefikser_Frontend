@@ -13,6 +13,22 @@ import { createMarker, updateMarker, deleteMarker } from '@/api/mapMarker';
 import { createEvent, updateEvent, deleteEvent } from '@/api/mapEvent';
 import { validateText, validateLatitude, validateLongitude, validateRadius, validateStartTime, validateEndTime } from '@/util/mapValidation';
 
+function formatDateInput(date: Date | string | null): string {
+  if (!date) return '';
+  const d = typeof date === 'string' ? new Date(date) : date;
+  if (isNaN(d.getTime())) return ''; // Handle invalid dates
+
+  // Get local time components in the desired timezone (CEST in this case)
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+  const day = String(d.getDate()).padStart(2, '0');
+  const hours = String(d.getHours()).padStart(2, '0');
+  const minutes = String(d.getMinutes()).padStart(2, '0');
+
+  // Return in YYYY-MM-DDTHH:mm format
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
+
 // Mock API and validation functions
 vi.mock('@/api/mapMarker', () => ({
   createMarker: vi.fn().mockResolvedValue({}),
@@ -157,8 +173,8 @@ describe('MapAdminItem.vue', () => {
     newEvent.longitude = 10.7522;
     newEvent.radius = 500;
     newEvent.crisisLevel = 'LOW';
-    newEvent.startTime = new Date('2025-05-07T10:00:00');
-    newEvent.endTime = new Date('2025-05-07T12:00:00');
+    newEvent.startTime = new Date(Date.now() - 3600000); // 1 hour ago
+    newEvent.endTime = new Date(Date.now() + 3600000); // 1 hour later
 
     wrapper = mount(MapAdminItem, {
       props: {
@@ -176,6 +192,12 @@ describe('MapAdminItem.vue', () => {
     await wrapper.find('input#event-longitude').setValue(10.7522);
     await wrapper.find('input#event-radius').setValue(500);
     await wrapper.find('.crisis-level').trigger('click'); // Select crisis level
+
+    // Set start and end time inputs
+    const startTimeStr = formatDateInput(newEvent.startTime); // Use formatDateInput to get correct format
+    const endTimeStr = formatDateInput(newEvent.endTime);
+    await wrapper.find('input#event-start-time').setValue(startTimeStr);
+    await wrapper.find('input#event-end-time').setValue(endTimeStr);
 
     await wrapper.find('.admin-btn.save').trigger('click');
     expect(createEvent).toHaveBeenCalled();
