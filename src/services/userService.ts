@@ -8,7 +8,6 @@ import { createWsClient } from '@/api/client/wsClient';
 import { isAuthenticated } from './jwtService';
 import { setUserDecisionForLocationSharing } from '@/api/geolocation';
 
-const userStore = useUserStore();
 
 const userService = {
   async fetchCurrentUser(): Promise<void> {
@@ -19,6 +18,7 @@ const userService = {
         return;
       }
       authService.addWsSubscriptions();
+      const userStore = useUserStore();
       userStore.setUser(userData);
       console.log('User data fetched and set in store:', userStore.getUser());
     } catch (error) {

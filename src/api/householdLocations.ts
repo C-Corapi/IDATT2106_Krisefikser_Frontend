@@ -8,7 +8,6 @@ import { useUserStore } from '@/stores/userStore'
 import { isAuthenticated } from '@/services/jwtService'
 
 export const locations = ref<Marker[]>([])
-const userStore = useUserStore()
 
 export async function fetchLocations() {
   try {
@@ -30,6 +29,8 @@ export async function fetchLocations() {
 }
 
 export function subscribeToLocations() {
+  const userStore = useUserStore()
+
   const householdId = userStore.householdId;
   wsClientSubscriptions.subscribeToTopic(`/topic/locations/${householdId}`, (message) => {
     console.log(message)
@@ -45,6 +46,7 @@ export function subscribeToLocations() {
 }
 
 export function unsubscribeFromLocations() {
+  const userStore = useUserStore()
   const householdId = userStore.householdId;
   if (!householdId) {
     console.error('Household ID is not available. Cannot unsubscribe from locations.')
@@ -54,39 +56,11 @@ export function unsubscribeFromLocations() {
   wsClientSubscriptions.unsubscribeFromTopic(`/topic/locations/${householdId}`)
 }
 
-function publishMyLocation(marker: UpdateLocationDto) {
+export function publishMyLocation(marker: UpdateLocationDto) {
+  const userStore = useUserStore()
+
   const householdId = userStore.householdId;
   console.log('Sending marker:', marker)
   publishMessage(`/app/locations/${householdId}`, JSON.stringify(marker))
 }
 
-let lastLat: number | null = null;
-let lastLng: number | null = null;
-
-const threshold = 0.00001;
-if (typeof navigator !== 'undefined' && navigator.geolocation?.watchPosition) {
-  navigator.geolocation.watchPosition((position) => {
-    const { latitude, longitude } = position.coords;
-    if (
-      lastLat !== null &&
-      lastLng !== null &&
-      Math.abs(latitude - lastLat) < threshold &&
-      Math.abs(longitude - lastLng) < threshold
-    ) {
-      // Ignore updates with minimal change
-      return;
-    }
-    lastLat = latitude;
-    lastLng = longitude;
-
-    const email = userStore.email;
-    if (isAuthenticated.value && email) {
-      const location: UpdateLocationDto = {
-        email: email,
-        latitude,
-        longitude,
-      };
-      publishMyLocation(location);
-    }
-  })
-}

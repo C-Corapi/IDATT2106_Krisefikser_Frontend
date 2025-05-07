@@ -9,7 +9,6 @@ import { useUserStore } from "@/stores/userStore";
 import userService from "@/services/userService";
 
 const BASE_URL = '/household';
-const userStore = useUserStore();
 
 
 export async function createHousehold(householdDto: HouseholdDto): Promise<string> {
@@ -73,6 +72,7 @@ export async function leaveHousehold(): Promise<string> {
   try {
     const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/leave`);
     unsubscribeFromLocations();
+    const userStore = useUserStore();
     userStore.getUser().householdId = -1;
     console.log('Updated user household ID:', userStore.householdId);
     userService.updateUserDetails(userStore.getUser());
@@ -173,6 +173,7 @@ export async function hasHousehold(): Promise<boolean> {
 export async function isHouseholdOwner(): Promise<boolean> {
   try {
     const response: AxiosResponse<HouseholdDto> = await getCurrentUserHousehold();
+    const userStore = useUserStore();
     if(response.data.adminId === userStore.id) {
       console.log('User is the owner of the household');
       return true; // Return true if the user is the owner

@@ -10,6 +10,19 @@ import * as apiHousehold from '../household';
 
 const BASE_URL = '/household';
 
+// Mock the Pinia store
+vi.mock('@/stores/userStore', () => {
+  return {
+    useUserStore: vi.fn(() => ({
+      getUser: vi.fn(() => ({
+        householdId: 1,
+      })),
+      setUser: vi.fn(),
+      id: 1,
+    })),
+  };
+});
+
 vi.mock('../client/apiClient', () => ({
   apiClient: {
     ...vi.importActual('../client/apiClient'),

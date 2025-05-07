@@ -9,6 +9,10 @@ import MapItemDetail from './MapItemDetail.vue';
 import type { Marker } from '@/types/Marker';
 import type { Event } from '@/types/Event.ts';
 import { CRISIS_LEVELS } from '../../util/useMapIcons.ts';
+import { useUserStore } from '@/stores/userStore.ts';
+import { isAuthenticated } from '@/services/jwtService.ts';
+import type { UpdateLocationDto } from '@/types/dto/UpdateLocationDto.ts';
+import { publishMyLocation } from '@/api/householdLocations.ts';
 
 // Props
 const props = defineProps<{
@@ -19,6 +23,8 @@ const props = defineProps<{
   center?: [number, number] | null;
   isAdmin: boolean;
 }>();
+
+
 
 // Emit selectedItem to the parent (MapView)
 const emit = defineEmits(['update:selectedItem', 'edit', 'close']);
@@ -87,6 +93,38 @@ const leafletMap = ref<any>(null);
 const closeOverlay = () => {
   emit('close');
 };
+
+let lastLat: number | null = null;
+let lastLng: number | null = null;
+
+const threshold = 0.00001;
+if (typeof navigator !== 'undefined' && navigator.geolocation?.watchPosition) {
+  navigator.geolocation.watchPosition((position) => {
+    const { latitude, longitude } = position.coords;
+    if (
+      lastLat !== null &&
+      lastLng !== null &&
+      Math.abs(latitude - lastLat) < threshold &&
+      Math.abs(longitude - lastLng) < threshold
+    ) {
+      // Ignore updates with minimal change
+      return;
+    }
+    lastLat = latitude;
+    lastLng = longitude;
+    const userStore = useUserStore();
+
+    const email = userStore.email;
+    if (isAuthenticated.value && email) {
+      const location: UpdateLocationDto = {
+        email: email,
+        latitude,
+        longitude,
+      };
+      publishMyLocation(location);
+    }
+  })
+}
 
 // Mount event and marker icons
 onMounted(async () => {
