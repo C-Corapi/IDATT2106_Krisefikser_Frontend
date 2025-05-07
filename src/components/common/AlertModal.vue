@@ -83,7 +83,7 @@ const handleFormSubmit = () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 10; /* Ensure this is higher than other elements */
+  z-index: 100000; /* Ensure this is higher than other elements */
 
 }
 
