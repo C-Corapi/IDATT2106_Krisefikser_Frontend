@@ -28,7 +28,7 @@ const props = defineProps({
         :key="group.id ?? index"
         class="card-container"
       >
-        <router-link class="card-title"
+        <router-link class="card-info"
                      :to="{ name: 'group', params: { groupId: group.id } }">
           {{ group.name }}
         </router-link>
@@ -40,7 +40,7 @@ const props = defineProps({
 <style scoped>
 .card-container {
   display: flex;
-  width: 15rem;
+  width: 20rem;
   min-height: 5rem;
   flex-direction: column;
   align-items: center;
@@ -50,10 +50,13 @@ const props = defineProps({
   border-radius: 12px;
   border: 2px solid var(--color-border);
   background-color: var(--color-heading);
-  color: var(--color-header-text);
   transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.1s ease;
   cursor: pointer;
   box-shadow: 0 2px 4px var(--color-background-soft);
+}
+
+h4 {
+  font-size: 1.5rem;
 }
 
 .card-container:active {
@@ -61,7 +64,7 @@ const props = defineProps({
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
 }
 
-.card-title {
+.card-info {
   font-weight: bold;
   font-size: 1rem;
   color: var(--color-header-text);
