@@ -4,7 +4,7 @@ import type { Marker } from '@/types/Marker';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 import type { MarkerCategory } from '@/types/Marker';
 import type { Event } from '@/types/Event';
-import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
+import { CRISIS_LEVEL_LIST } from '@/util/useMapIcons';
 import { X, Pencil } from 'lucide-vue-next';
 import VueDatePicker from '@vuepic/vue-datepicker';
 import { nb } from 'date-fns/locale';

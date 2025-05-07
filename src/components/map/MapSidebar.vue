@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 import { ref, defineProps } from 'vue';
-import { EMOJI_MAP } from '@/components/map/useMapIcons';
+import { EMOJI_MAP } from '@/util/useMapIcons';
 
 const props = defineProps<{
   menuSelection: { markers: boolean; events: boolean };
