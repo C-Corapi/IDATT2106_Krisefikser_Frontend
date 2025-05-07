@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';
 import type { NewItem } from '@/types/dto/NewItem.ts';
 import type { Item } from '@/types/Item.ts';
@@ -32,6 +32,22 @@ const emit = defineEmits<{
   (e: 'delete', item: ItemThumbnail): void;
 }>();
 
+const amountText = 'Mengde';
+const expirationDateText = 'Utløpsdato';
+
+const expirationDatePlaceholder = 'Velg utløpsdato';
+const amountPlaceholder = 'Skriv inn mengde';
+
+const isAmountValid = computed(() => {
+  return newItemAmount.value > 0;
+});
+const isExpirationDateValid = computed(() => {
+  return newItemDate.value.length > 0;
+});
+const isEditAmountValid = computed(() => {
+  return editedAmount.value > 0;
+})
+
 const items = ref<Item[]>([]);
 const editItemId = ref<number | null>(null);
 const editedAmount = ref<number>(0);
@@ -44,6 +60,9 @@ const onClose = () => {
 
 const loadModalData = async () => {
   items.value = await getAllItemsOfType(props.itemThumbnail.name, props.groupId);
+  if (items.value.length <= 0) {
+    onClose();
+  }
 };
 
 const openEditItem = (item: Item) => {
@@ -54,6 +73,13 @@ const openEditItem = (item: Item) => {
 const handleCancelEditItem = () => {
   editItemId.value = null;
   editedAmount.value = 0;
+}
+
+const handleSubmit = async () => {
+  if (!isAmountValid.value && !isExpirationDateValid.value) {
+    return;
+  }
+  await handleAddItem();
 }
 
 const handleAddItem = async () => {
@@ -74,7 +100,7 @@ const handleDeleteItem = async (item: Item) => {
 };
 
 const handleEditItem = async () => {
-  if (editItemId.value) {
+  if (editItemId.value && isEditAmountValid.value) {
     await updateItem(editItemId.value, editedAmount.value, props.groupId);
     handleCancelEditItem();
     await updateItems();
@@ -108,11 +134,13 @@ watch(() => props.itemThumbnail,
             <FormInput
               id="item-amount"
               :model-value="editedAmount"
-              label="Mengde"
+              :label="amountText"
               type="number"
               min="0"
               size="small"
               :unit="itemThumbnail.unit"
+              :placeholder="amountPlaceholder"
+              :is-valid="isEditAmountValid"
               @update:model-value="(value) => (editedAmount = value)"
             />
           </template>
@@ -124,7 +152,7 @@ watch(() => props.itemThumbnail,
           <div v-if="item.expirationDate">
             Utløpsdato: {{ `${item.expirationDate.getUTCDate()}/${item.expirationDate.getUTCMonth()+1}/${item.expirationDate.getUTCFullYear()}` }}
           </div>
-          <div v-if="item.donorId">
+          <div v-if="item.donorId && item.donorId != Number(getHouseholdId())">
             Donert av: {{ item.donorId }}
           </div>
           <div v-if="isOwner && (item.donorId == Number(getHouseholdId()) || !item.donorId)" class="storage-item-actions">
@@ -138,23 +166,27 @@ watch(() => props.itemThumbnail,
             <button class="small-modal-button" @click="handleDeleteItem(item)">Slett</button>
           </div>
         </div>
-        <form @submit.prevent="handleAddItem" v-if="isOwner" class="add-item-form">
+        <form @submit.prevent="handleSubmit" v-if="isOwner" class="add-item-form">
           <FormInput
             id="item-amount"
             :model-value="newItemAmount"
-            label="Mengde"
+            :label="amountText"
             :required="true"
             type="number"
             min="0"
             :unit="itemThumbnail.unit"
+            :placeholder="amountPlaceholder"
+            :is-valid="isAmountValid"
             @update:model-value="(value) => (newItemAmount = value)"
           />
           <FormInput
             id="item-expiration-date"
             :model-value="newItemDate"
-            label="Utløpsdato"
+            :label="expirationDateText"
             type="date"
-            :required="false"
+            :required="true"
+            :placeholder="expirationDatePlaceholder"
+            :is-valid="isExpirationDateValid"
             @update:model-value="(value) => (newItemDate = value)"
           />
           <button class="modal-button" type="submit">Legg til ny</button>
