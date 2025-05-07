@@ -164,7 +164,7 @@ const setUserAsOwner = async (userId: number) => {
       :titleInfo="isUserDTO(user) ? titleInfo(user) : ''"
       :subTitle="isUserDTO(user) ? user.email : user.memberType"
       :isEditable="user.id !== undefined && (isEditable && (isUserDTO(user) && (!isCurrentUser(user.id) && !isOwner(user.id))||!isUserDTO(user)))"
-      @remove="handleRemove(index)"
+      @remove="props.handleRemove(index)"
       @edit="isUserDTO(user) ? openUserEdit(user) : openMemberEdit(user)"
     />
     </li>
