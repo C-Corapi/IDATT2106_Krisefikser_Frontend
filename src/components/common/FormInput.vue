@@ -155,6 +155,10 @@ const inputStyle = computed(() => {
 
 <style scoped>
 
+.input-container.small .validation-icon {
+  display: none;
+}
+
 .unit-display {
   position: absolute;
   right: 12px;
