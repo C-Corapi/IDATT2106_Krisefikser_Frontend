@@ -69,6 +69,10 @@ const props = defineProps({
   size: {
     type: String,
     default: 'medium',
+  },
+  autocomplete: {
+    type: String,
+    default: undefined,
   }
 });
 
@@ -105,6 +109,26 @@ const inputStyle = computed(() => {
   return {};
 });
 
+const assignAutocomplete = computed(() => {
+  const inputId = props.id?.toLowerCase();
+
+  if (!inputId) return undefined;
+
+  if (inputId.includes('email') || inputId.includes('epost')) return 'email';
+
+  if (inputId.includes('first_name') || inputId.includes('fornavn')) return 'given-name';
+  if (inputId.includes('last_name') || inputId.includes('etternavn')) return 'family-name';
+
+  if (inputId.includes('address') || inputId.includes('adresse')) return 'street-address';
+
+  if (inputId.includes('old-password') || inputId.includes('current')) return 'current-password';
+  if (inputId.includes('new-password')) return 'new-password';
+  if (inputId.includes('repeat') || inputId.includes('confirm')) return 'new-password';
+  if (inputId.includes('password')) return 'current-password';
+
+  return undefined;
+});
+
 </script>
 
 <template>
@@ -125,6 +149,7 @@ const inputStyle = computed(() => {
         :step="step"
         :class="isValid !== null ? inputClasses : null"
         :style="inputStyle"
+        :autocomplete="assignAutocomplete"
         @input="updateValue"
       />
       <InputVisibility
