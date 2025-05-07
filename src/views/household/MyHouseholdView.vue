@@ -1,12 +1,9 @@
 <script setup lang="ts">
   import { onMounted, ref, computed } from 'vue'
-  import UserModal from '../../components/household_and_groups/UserModal.vue'
   import type { UserDTO } from '@/types/dto/UserDTO.ts';
   import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers, leaveHousehold } from '@/api/household';
-  import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts';
   import { getUserId } from '@/api/authentication.ts';
   import type { MemberDto } from '@/types/dto/MemberDto.ts';
-  import { getLocationByCoordinates } from '@/api/nominatimLocation';
   import AllUsersList from '@/components/household_and_groups/AllUsersList.vue';
   import StorageList from '@/components/storage/StorageList.vue';
   import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';

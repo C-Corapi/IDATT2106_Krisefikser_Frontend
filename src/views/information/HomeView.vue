@@ -24,13 +24,6 @@ import InformationCard from '@/components/common/InformationCard.vue'
         link="/after"
       />
     </div>
-    <div class="cards-wrapper">
-      <InformationCard
-        title="Ta en beredskapsquiz"
-        description="Test kunnskapen din!"
-        link="/quiz"
-      />
-    </div>
 </template>
 
 <style scoped>

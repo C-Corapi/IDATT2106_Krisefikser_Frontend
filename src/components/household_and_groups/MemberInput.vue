@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, onMounted } from 'vue';
+import { computed, ref, onMounted, watch } from 'vue'
 import FormInput from '@/components/common/FormInput.vue';
 import FormSelect from '@/components/common/FormSelect.vue';
 import type { MemberDto } from '@/types/dto/MemberDto.ts';
@@ -47,13 +47,27 @@ const handleSaveMember = () => {
   emit('saveMember', newMember);
 };
 
-onMounted(() => {
-  if (props.member) {
-    firstName.value = props.member.firstName;
-    lastName.value = props.member.lastName;
-    memberType.value = props.member.memberType;
+function resetForm(m: MemberDto | null) {
+  if (m) {
+    firstName.value = m.firstName;
+    lastName.value  = m.lastName;
+    memberType.value = m.memberType;
+  } else {
+    firstName.value = '';
+    lastName.value  = '';
+    memberType.value = 'ADULT';
   }
+}
+
+onMounted(() => {
+  resetForm(props.member);
 });
+
+watch(
+  () => props.member,
+  newMember => resetForm(newMember),
+  { immediate: false }
+);
 
 </script>
 
