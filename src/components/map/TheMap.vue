@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, h, watch, type Ref } from 'vue';
+import { ref, onMounted, computed, h, watch, type Ref, nextTick } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import L from 'leaflet';
 import { LMap, LTileLayer, LMarker, LCircle} from '@vue-leaflet/vue-leaflet';
@@ -28,16 +28,24 @@ const handleItemSelect = (item: Marker | Event) => {
   emit('update:selectedItem', item); // Emit the event
 };
 
-// Reactive variables
 const isMounted = ref(false);
+
+// MAP OPTIONS
 const userCoordinates = ref<[number, number] | null>(null);
 const centerCoordinates = ref<[number, number]>([63.42, 10.4]); // DEFAULT CENTER (TRONDHEIM: 63.42, 10.4)
 const initialZoom = 13; // DEFAULT ZOOM LEVEL (3)
-const minZoom = 5;
-const norwayBounds: L.LatLngBoundsExpression = [
-  [57, 2], // (lat, lon) Southwest corner
-  [71.5, 34], // (lat, lon) Northeast corner
-];
+const mapOptions = ref({
+  maxBounds: [
+    [57, 2], // Southwest corner of Norway
+    [71.5, 34] // Northeast corner of Norway
+  ] as L.LatLngBoundsExpression,
+  maxBoundsViscosity: 2.0, // Viscosity for max bounds
+  minZoom: 5, // Minimum zoom level
+  wheelDebounceTime: 200,
+  wheelPxPerZoomLevel: 2000, // Pixels per zoom level
+  fadeAnimation: true,
+  zoomAnimationThreshold: 200000000,
+});
 
 // Function to create map icons dynamically based on type (marker or event)
 const createMapIcon = async (
@@ -158,10 +166,7 @@ watch(() => props.selectedItem, (newVal) =>{
       v-if="isMounted"
       :zoom="props.zoom || initialZoom"
       :center="userCoordinates || props.center || centerCoordinates"
-      :max-bounds="norwayBounds"
-      :fit-bounds="norwayBounds"
-      :max-bounds-viscosity="1.0"
-      :min-zoom="minZoom"
+      :options="mapOptions"
     >
       <LTileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
