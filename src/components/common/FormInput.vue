@@ -280,6 +280,7 @@ const assignAutocomplete = computed(() => {
 
 .requirements li.invalid {
   color: red;
+  font-weight: bold;
 }
 
 .required {
