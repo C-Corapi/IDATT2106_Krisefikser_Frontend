@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from 'vue';
-import { Pencil, X, Trash2, Check, RotateCcw as Restore } from 'lucide-vue-next';
-import VueDatePicker from '@vuepic/vue-datepicker';
+import { Trash2, Check, RotateCcw as Restore } from 'lucide-vue-next';
 import '@vuepic/vue-datepicker/dist/main.css';
-import { nb } from 'date-fns/locale';
 
 import type { Marker, MarkerCategory } from '@/types/Marker';
 import { MARKER_CATEGORIES, createBlankMarker } from '@/types/Marker';
@@ -12,7 +10,7 @@ import { createMarker, updateMarker, deleteMarker } from '@/api/mapMarker';
 import type { Event } from '@/types/Event';
 import { createBlankEvent, EVENT_CATEGORIES } from '@/types/Event';
 import { createEvent, updateEvent, deleteEvent } from '@/api/mapEvent';
-import { CRISIS_LEVEL_LIST } from '@/components/map/useMapIcons';
+import { CRISIS_LEVEL_LIST } from '@/util/useMapIcons';
 
 import {
   validateText,
@@ -40,21 +38,22 @@ const props = defineProps<{
 const emit = defineEmits<{
   (e: 'close'): void;
   (e: 'update', item: Marker | Event): void;
-  (e: 'create', item: Marker | Event): void;
+
 }>();
 
 // =============================
 // STATE / REFS
 // =============================
 const backup = ref<Marker | Event | null>(null);
-const startDate = ref<Date | null>(null);
-const endDate = ref<Date | null>(null);
+const startTime = ref<Date>();
+const endTime = ref<Date>();
 const localItem = ref<Marker | Event | null>(null);
 const createMode = ref(false);
 const editMode = ref(props.isEditing);
 const errorMessage = ref('');
 const isSubmitting = ref(false);
 const showFeedbackModal = ref(false);
+const showAlertModal = ref(false);
 
 // Validation states
 const isNameValid = ref(true); // For Marker only
@@ -118,6 +117,19 @@ const canSave = computed(() => {
   return isNameValid.value && isDescriptionValid.value && isLatValid.value && isLonValid.value;
 });
 
+const openAlertModal = () => {
+  showAlertModal.value = true;
+}
+
+const closeAlertModal = () => {
+  showAlertModal.value = false;
+}
+
+const confirmDelete = async () => {
+  showAlertModal.value = false;
+  await handleDelete();
+};
+
 // =============================
 // WATCHERS
 // =============================
@@ -133,13 +145,6 @@ watch(
   (val) => {
     localItem.value = val ? JSON.parse(JSON.stringify(val)) : null;
     backup.value = val ? JSON.parse(JSON.stringify(val)) : null;
-    if (val && isEventType(val)) {
-      startDate.value = new Date(val.startTime);
-      endDate.value = new Date(val.endTime);
-    } else {
-      startDate.value = null;
-      endDate.value = null;
-    }
     editMode.value = false;
     validateAll();
   },
@@ -153,14 +158,10 @@ watch(
       localItem.value = JSON.parse(JSON.stringify(createBlankMarker()));
       createMode.value = true;
       editMode.value = true; // Enable editing for new marker
-      startDate.value = null;
-      endDate.value = null;
     } else if (createEvent) {
       localItem.value = JSON.parse(JSON.stringify(createBlankEvent()));
       createMode.value = true;
       editMode.value = true; // Enable editing for new event
-      startDate.value = new Date();
-      endDate.value = new Date();
     }
     validateAll();
   },
@@ -170,8 +171,8 @@ watch(
 watch(
   () => [
     localItem.value,
-    startDate.value,
-    endDate.value,
+    startTime.value,
+    endTime.value,
   ],
   () => {
     validateAll();
@@ -182,6 +183,21 @@ watch(
 // =============================
 // METHODS
 // =============================
+function formatDateInput(date: Date | string | null): string {
+  if (!date) return '';
+  const d = typeof date === 'string' ? new Date(date) : date;
+  if (isNaN(d.getTime())) return ''; // Handle invalid dates
+
+  // Get local time components in the desired timezone (CEST in this case)
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0'); // Months are 0-based
+  const day = String(d.getDate()).padStart(2, '0');
+  const hours = String(d.getHours()).padStart(2, '0');
+  const minutes = String(d.getMinutes()).padStart(2, '0');
+
+  // Return in YYYY-MM-DDTHH:mm format
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+}
 function isMarkerType(item: Marker | Event | null): item is Marker {
   return item !== null && 'category' in item;
 }
@@ -252,8 +268,8 @@ function validateAll() {
   } else if (isEvent.value) {
     const event = localItem.value as Event;
     const radiusResult = validateRadius(event.radius);
-    const startTimeResult = validateStartTime(startDate.value);
-    const endTimeResult = validateEndTime(endDate.value, startDate.value);
+    const startTimeResult = validateStartTime(startTime.value);
+    const endTimeResult = validateEndTime(endTime.value, startTime.value);
 
     isRadiusValid.value = radiusResult.isValid;
     isStartTimeValid.value = startTimeResult.isValid;
@@ -296,21 +312,20 @@ async function handleSave() {
   try {
     if (isEvent.value) {
       const event = localItem.value as Event;
-      if (!startDate.value || !endDate.value) {
+      if (!startTime.value || !endTime.value) {
         errorMessage.value = 'Tid må være angitt';
         feedbackType.value = 'error';
         showFeedbackModal.value = true;
         return;
       }
-      event.startTime = startDate.value;
-      event.endTime = endDate.value;
+      event.startTime = startTime.value;
+      event.endTime = endTime.value;
 
       if (createMode.value) {
         await createEvent(event);
         successMessage.value = 'Lagret';
       } else {
         await updateEvent(event);
-        emit('update', event);
         successMessage.value = 'Oppdatering vellykket';
       }
     } else if (isMarker.value) {
@@ -351,8 +366,8 @@ function handleRestore() {
   console.log('Restoring from backup:', backup.value);
   localItem.value = JSON.parse(JSON.stringify(backup.value));
   if (isEventType(backup.value)) {
-    startDate.value = new Date(backup.value.startTime);
-    endDate.value = new Date(backup.value.endTime);
+    startTime.value = new Date(backup.value.startTime);
+    endTime.value = new Date(backup.value.endTime);
   }
   errorMessage.value = '';
   successMessage.value = 'Gjennopprettet';
@@ -393,6 +408,12 @@ function handleDelete() {
     console.error('Delete failed:', error);
   }
 }
+
+if (isEvent.value && localItem.value) {
+  console.log('Event Start Time:', (localItem.value as Event).startTime);
+  console.log('Event End Time:', (localItem.value as Event).endTime);
+}
+
 </script>
 
 <template>
@@ -414,7 +435,7 @@ function handleDelete() {
             <Restore :size="20" />
           </button>
         </div>
-        <button class="admin-btn delete" @click="handleDelete">
+        <button class="admin-btn delete" @click="openAlertModal">
           <Trash2 :size="20" />
         </button>
       </div>
@@ -449,6 +470,7 @@ function handleDelete() {
           v-model="(localItem as Marker).category"
           :options="markerCategoryOptions"
           :disabled="isRestrictedMarker"
+          :is-valid="true"
           class="form-input"
         />
       </div>
@@ -484,6 +506,7 @@ function handleDelete() {
         <FormSelect
           id="event-title"
           v-model="(localItem as Event).eventCategory"
+          :is-valid="true"
           :options="eventCategoryOptions"
         />
       </div>
@@ -511,6 +534,7 @@ function handleDelete() {
         <div class="group-title">Beskrivelse</div>
         <FormInput
           id="event-description"
+          :is-valid="isDescriptionValid"
           v-model="(localItem as Event).description"
         />
       </div>
@@ -518,22 +542,26 @@ function handleDelete() {
       <!-- EVENT TIME -->
       <div class="group">
         <div class="group-title">Tid</div>
-          <FormInput
-            id="event-start-time"
-            label="Start tid"
-            type="datetime-local"
-            model-value="startDate"
-            :is-valid="isStartTimeValid"
-            @update:model-value="(event) => startDate = event"
-          />
-          <FormInput
-            id="event-end-time"
-            label="Slutt tid"
-            type="datetime-local"
-            model-value="endDate"
-            :is-valid="isEndTimeValid"
-            @update:model-value="(event) => endDate = event"
-          />
+        <FormInput
+          id="event-start-time"
+          label="Start tid"
+          type="datetime-local"
+          :model-value="formatDateInput((localItem as Event).startTime)"
+          :is-valid="isStartTimeValid"
+          @update:model-value="(event) => {
+            startTime = event;
+          }"
+        />
+        <FormInput
+          id="event-end-time"
+          label="Slutt tid"
+          type="datetime-local"
+          :model-value="formatDateInput((localItem as Event).endTime)"
+          :is-valid="isEndTimeValid"
+          @update:model-value="(event) => {
+            endTime = event;
+          }"
+        />
       </div>
 
       <!-- EVENT RADIUS -->
@@ -542,6 +570,7 @@ function handleDelete() {
         <FormInput
           id="event-radius"
           type="number"
+          :unit="'METER'"
           v-model="(localItem as Event).radius"
           :is-valid="isRadiusValid"
         />
@@ -569,6 +598,16 @@ function handleDelete() {
       </div>
     </div>
   </div>
+  <AlertModal
+    v-if="showAlertModal"
+    title="Bekreft sletting"
+    description="Er du sikker på at du vil slette? Denne handlingen kan ikke angres."
+    :confirmText="'Slett'"
+    :closeText="'Avbryt'"
+    :visible="showAlertModal"
+    @close="closeAlertModal"
+    @confirm="confirmDelete"
+  />
 </template>
 
 <style scoped>

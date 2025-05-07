@@ -86,6 +86,11 @@ const openUserEdit = (user: UserDTO) => {
   showModal.value = true;
 };
 
+const openNewMember = () => {
+  selectedMember.value = undefined;
+  displayAddMember.value = true;
+};
+
 const closeModal = () => {
   showModal.value = false;
   selectedUser.value = undefined;
@@ -148,7 +153,7 @@ const setUserAsOwner = async (userId: number) => {
 </script>
 <template>
   <ul class="entry-list" :id="id">
-  <h2 v-if="users.length > 0 && !isEditable" class="underline">{{ listTitle }}</h2>
+  <h2 v-if="users.length > 0" class="list-subtitle">{{ listTitle }}</h2>
   <li
       v-for="(user, index) in users"
       class="entry"
@@ -159,15 +164,19 @@ const setUserAsOwner = async (userId: number) => {
       :title="isUserDTO(user) ? title(user) : memberTitle(user)"
       :titleInfo="isUserDTO(user) ? titleInfo(user) : ''"
       :subTitle="isUserDTO(user) ? user.email : user.memberType"
-      :isEditable="user.id !== undefined && (isEditable && !isCurrentUser(user.id) && !isOwner(user.id))"
-      @remove="handleRemove(index)"
+      :isEditable="user.id !== undefined && (isEditable && (isUserDTO(user) && (!isCurrentUser(user.id) && !isOwner(user.id))||!isUserDTO(user)))"
+      @remove="props.handleRemove(index)"
       @edit="isUserDTO(user) ? openUserEdit(user) : openMemberEdit(user)"
     />
     </li>
   </ul>
   <div v-if="isEditable && isMembers" class="container">
-    <MemberInput v-if="displayAddMember" :member="selectedMember" @saveMember="handleSavedMember" @close="closeMemberInput"/>
-    <button v-if="!displayAddMember" @click="() => displayAddMember = true" type="button">
+    <MemberInput
+      v-if="displayAddMember"
+      :member="selectedMember"
+      @saveMember="handleSavedMember"
+      @close="closeMemberInput"/>
+    <button v-else @click="openNewMember" type="button">
       Legg til medlem +
     </button>
   </div>

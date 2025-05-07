@@ -90,6 +90,12 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/groups-overview',
+      name: 'groups-overview',
+      component: () => import('@/views/group/AllGroupsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/before',
       name: 'before',
 

@@ -5,7 +5,7 @@ import { Check, X } from 'lucide-vue-next';
 
 const props = defineProps({
   modelValue: {
-    type: [String, Number],
+    type: [String, Number, Date],
     default: '',
     },
   label: {
@@ -69,6 +69,10 @@ const props = defineProps({
   size: {
     type: String,
     default: 'medium',
+  },
+  autocomplete: {
+    type: String,
+    default: undefined,
   }
 });
 
@@ -93,6 +97,38 @@ const inputClasses = computed(() => {
   };
 });
 
+const inputStyle = computed(() => {
+  if (props.type === 'number' && props.unit) {
+    const basePadding = 1.5; // rem for spinner
+    const charWidth = 0.6; // estimated rem per character
+    const unitPadding = props.unit.length * charWidth;
+    return {
+      paddingRight: `${basePadding + unitPadding}rem`,
+    };
+  }
+  return {};
+});
+
+const assignAutocomplete = computed(() => {
+  const inputId = props.id?.toLowerCase();
+
+  if (!inputId) return undefined;
+
+  if (inputId.includes('email') || inputId.includes('epost')) return 'email';
+
+  if (inputId.includes('first_name') || inputId.includes('fornavn')) return 'given-name';
+  if (inputId.includes('last_name') || inputId.includes('etternavn')) return 'family-name';
+
+  if (inputId.includes('address') || inputId.includes('adresse')) return 'street-address';
+
+  if (inputId.includes('old-password') || inputId.includes('current')) return 'current-password';
+  if (inputId.includes('new-password')) return 'new-password';
+  if (inputId.includes('repeat') || inputId.includes('confirm')) return 'new-password';
+  if (inputId.includes('password')) return 'current-password';
+
+  return undefined;
+});
+
 </script>
 
 <template>
@@ -112,20 +148,41 @@ const inputClasses = computed(() => {
         :min="min"
         :step="step"
         :class="isValid !== null ? inputClasses : null"
+        :style="inputStyle"
+        :autocomplete="assignAutocomplete"
+        :aria-describedby="[
+          placeholder ? `${id}-placeholder-desc` : null,
+          requirements.length > 0 ? `${id}-requirements` : null
+          ].filter(Boolean).join(' ')"
         @input="updateValue"
       />
       <InputVisibility
         v-if="type === 'password'"
         @update:type="updateType"
       />
+      <span
+        v-if="placeholder"
+        :id="`${id}-placeholder-desc`"
+        class="visually-hidden"
+      >
+        {{ placeholder }}
+      </span>
+
+      <div v-if="type === 'number' && unit" class="unit-display">
+        {{ unit }}
+      </div>
     </div>
     <div v-if="isValid !== null" class="validation-icon">
       <span v-if="isValid" class="valid-icon"><Check/></span>
       <span v-else class="invalid-icon"><X/></span>
     </div>
     <small v-if="helpText" class="help-text">{{ helpText }}</small>
-    <!-- Display password requirements -->
-    <ul class="requirements">
+
+    <ul
+      v-if="requirements.length > 0"
+      class="requirements"
+      :id="`${id}-requirements`"
+    >
       <li
         v-for="(requirement, index) in requirements"
         :key="index"
@@ -138,6 +195,20 @@ const inputClasses = computed(() => {
 </template>
 
 <style scoped>
+
+.input-container.small .validation-icon {
+  display: none;
+}
+
+.unit-display {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  color: #606f7b;
+  pointer-events: none;
+}
 
 .input-container {
   margin-top: 1.2rem;
@@ -209,6 +280,7 @@ const inputClasses = computed(() => {
 
 .requirements li.invalid {
   color: red;
+  font-weight: bold;
 }
 
 .required {
@@ -247,5 +319,18 @@ const inputClasses = computed(() => {
   color: #606f7b;
   margin-top: 4px;
   font-size: 0.85rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+  border: 0;
+  padding: 0;
+  margin: -1px;
 }
 </style>

@@ -64,3 +64,15 @@ export async function fetchGroup(id: number): Promise<GroupDto> {
   }
 }
 
+export async function leaveGroup(groupId: number): Promise<string> {
+  try {
+    console.log('Leaving group with ID:', groupId);
+    const response: AxiosResponse<string> = await apiClient.patch(`${BASE_URL}/leave/${groupId}`);
+    console.log('Response from leaveGroup:', response.data);
+    return response.data;
+  } catch (error) {
+    console.error('Error leaving group:', error);
+    throw new Error('Error leaving group');
+  }
+}
+

@@ -18,7 +18,6 @@ const userService = {
         console.error('No user data found');
         return;
       }
-
       authService.addWsSubscriptions();
       userStore.setUser(userData);
       console.log('User data fetched and set in store:', userStore.getUser());

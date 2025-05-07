@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { defineProps, defineEmits } from 'vue';
-import { iconComponents as mapIcons } from './useMapIcons.ts';
+import { iconComponents as mapIcons } from '../../util/useMapIcons.ts';
 import { Pencil } from 'lucide-vue-next';
 import type { Event } from '@/types/Event.ts';
 import type { Marker } from '@/types/Marker';

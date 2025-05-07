@@ -130,6 +130,9 @@ watch(address, async (newValue) => {
   }
 };
 
+  const routeExitEdit = () => {
+    router.push({ path: '/household' });
+  };
 
 
 onMounted(() => {
@@ -221,6 +224,7 @@ onMounted(() => {
 
         <AllUsersList title="Brukere" :users="users" :ownerId="ownerId" :isEditable="true"/>
       </div>
+    <button class="button" @click="routeExitEdit">Avslutt redigering</button>
 
 
     </div>

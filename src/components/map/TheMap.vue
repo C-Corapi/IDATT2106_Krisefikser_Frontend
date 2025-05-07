@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, h, watch, type Ref } from 'vue';
+import { ref, onMounted, h, watch } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import L from 'leaflet';
 import { LMap, LTileLayer, LMarker, LCircle} from '@vue-leaflet/vue-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { iconComponents as mapIcons } from './useMapIcons.ts';
+import { iconComponents as mapIcons } from '../../util/useMapIcons.ts';
 import MapItemDetail from './MapItemDetail.vue';
 import type { Marker } from '@/types/Marker';
 import type { Event } from '@/types/Event.ts';
-import { CRISIS_LEVELS } from './useMapIcons.ts';
+import { CRISIS_LEVELS } from '../../util/useMapIcons.ts';
 
 // Props
 const props = defineProps<{
@@ -24,18 +24,28 @@ const props = defineProps<{
 const emit = defineEmits(['update:selectedItem', 'edit', 'close']);
 
 const handleItemSelect = (item: Marker | Event) => {
-  console.log('Item selected:', item); // This is to log the selected item for debugging
+  console.log('TheMap selectedItem:', item); // This is to log the selected item for debugging
   emit('update:selectedItem', item); // Emit the event
 };
 
-// Reactive variables
 const isMounted = ref(false);
-const userCoordinates = ref<[number, number] | null>(null);
-const centerCoordinates = ref<[number, number]>([63.43, 10.39]); // DEFAULT CENTER (TRONDHEIM: 63.43, 10.39) // TEST CENTER (60.6, 7)
-const initialZoom = 11.5; // DEFAULT ZOOM LEVEL (11.5) TEST ZOOM LEVEL (6)
 
-// Types for Leaflet Icon
-type LeafletAnyIcon = L.Icon | L.DivIcon;
+// MAP OPTIONS
+const userCoordinates = ref<[number, number] | null>(null);
+const centerCoordinates = ref<[number, number]>([63.42, 10.4]); // DEFAULT CENTER (TRONDHEIM: 63.42, 10.4)
+const initialZoom = 13; // DEFAULT ZOOM LEVEL (3)
+const mapOptions = ref({
+  maxBounds: [
+    [57, 2], // Southwest corner of Norway
+    [71.5, 34] // Northeast corner of Norway
+  ] as L.LatLngBoundsExpression,
+  maxBoundsViscosity: 2.0, // Viscosity for max bounds
+  minZoom: 5, // Minimum zoom level
+  wheelDebounceTime: 200,
+  wheelPxPerZoomLevel: 2000, // Pixels per zoom level
+  fadeAnimation: true,
+  zoomAnimationThreshold: 200000000,
+});
 
 // Function to create map icons dynamically based on type (marker or event)
 const createMapIcon = async (
@@ -95,6 +105,13 @@ onMounted(async () => {
       eventIcons.value[event.eventCategory] = await createMapIcon('event', event.eventCategory);
     }
   }
+  // Log the time for events with the category "BRANN"
+  for (const event of props.events) {
+    if (event.eventCategory === 'BRANN') {
+      console.log(`FIRST LOAD Start Time for BRANN: ${event.startTime}`);
+      console.log(`FIRST LOAD End Time for BRANN: ${event.endTime}`);
+    }
+  }
 });
 
 // Watch for changes in props.events to handle new events dynamically
@@ -149,7 +166,6 @@ watch(() => props.selectedItem, (newVal) =>{
 });
 </script>
 
-
 <template>
   <div class="map-container">
     <LMap
@@ -157,6 +173,7 @@ watch(() => props.selectedItem, (newVal) =>{
       v-if="isMounted"
       :zoom="props.zoom || initialZoom"
       :center="userCoordinates || props.center || centerCoordinates"
+      :options="mapOptions"
     >
       <LTileLayer
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -218,11 +235,11 @@ watch(() => props.selectedItem, (newVal) =>{
 
 <style scoped>
 .map-container {
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
-  min-width: 100%;
-  aspect-ratio: 16 / 9;
+  position: absolute;  /* ← absolutely fill the parent .map-area */
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   overflow: hidden;
 }
 </style>

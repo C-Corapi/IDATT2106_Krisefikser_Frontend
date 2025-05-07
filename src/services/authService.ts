@@ -9,6 +9,7 @@ import {
 import { isAuthenticated, removeJwt, removeRefreshToken, setJwt } from './jwtService';
 import { createWsClient } from '@/api/client/wsClient';
 import { setUserDecisionForLocationSharing } from '@/api/geolocation';
+import userService from './userService';
 
 
 const authService = {
@@ -17,6 +18,7 @@ const authService = {
       const response = await login(email, password);
       if (response.status === 200) {
         setJwt(response.data.accessToken ?? null);
+        await userService.fetchCurrentUser();
         await createWsClient().then(() => {
           if (isAuthenticated.value) {
             setUserDecisionForLocationSharing()
@@ -40,6 +42,7 @@ const authService = {
       const response = await verifyAdminCode(email, code);
       if (response.status === 200) {
         setJwt(response.data.accessToken ?? null);
+        await userService.fetchCurrentUser();
         await createWsClient().then(() => {
           if (isAuthenticated.value) {
             setUserDecisionForLocationSharing()

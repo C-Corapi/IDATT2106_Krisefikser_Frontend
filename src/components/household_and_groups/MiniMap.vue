@@ -4,7 +4,7 @@ import { renderToString } from 'vue/server-renderer';
 import L from 'leaflet';
 import { LMap, LTileLayer, LMarker } from '@vue-leaflet/vue-leaflet';
 import 'leaflet/dist/leaflet.css';
-import { iconComponents as mapIcons } from '../map/useMapIcons.ts';
+import { iconComponents as mapIcons } from '../../util/useMapIcons.ts';
 import type { MarkerDto } from '@/types/dto/MarkerDto.ts';
 import type { Event } from '@/types/Event.ts';
 

@@ -2,9 +2,9 @@
 import { ref, onMounted, computed, watch, nextTick } from 'vue';
 import TheMap from '@/components/map/TheMap.vue';
 import Sidebar from '@/components/map/MapSidebar.vue';
-import AdminSidebar from '@/components/map/MapSidebarAdmin.vue';
+import AdminSidebar from '@/components/map/MapAdminSidebar.vue';
 import AdminHeader from '@/components/map/MapAdminHeader.vue';
-import AdminItem from '@/components/map/MapItemAdmin.vue';
+import AdminItem from '@/components/map/MapAdminItem.vue';
 
 import { hasHousehold } from '@/api/household';
 import { locations } from '@/api/householdLocations';
@@ -21,7 +21,7 @@ import type { EventCategories } from '@/types/Event';
 import { events, getAllEvents, subscribeToEvents } from '@/api/mapEvent';
 import { EVENT_CATEGORIES } from '@/types/Event';
 import { MARKER_CATEGORIES } from '@/types/Marker';
-import { isAdmin, isTokenValid } from '@/services/jwtService';
+import { isAdmin, isAuthenticated, isTokenValid } from '@/services/jwtService';
 
 const markers = ref<Marker[]>([]);
 const loading = ref(false);
@@ -30,6 +30,7 @@ const selectedItem = ref<Marker | Event | null>(null);
 const adminSelectedItem = ref<Marker | Event | null>(null);
 const mapCenterCoordinates = ref<[number, number] | null>(null);
 const notLoggedInMarker = ref<Marker | null>(null);
+const showSidebar = ref(true);
 
 // Item selection from TheMap component
 const handleSelectedItemUpdate = (item: Marker | Event) => {
@@ -41,13 +42,16 @@ const handleSelectedItemUpdate = (item: Marker | Event) => {
 // =============================
 
 const getUserLocation = async () => {
+  console.log('Fetching user location...');
   const coordinates = await getCurrentCoordinates();
   if (coordinates) {
+
     const [latitude, longitude] = coordinates;
     const marker = createPublicPositionMarker();
     marker.latitude = latitude;
     marker.longitude = longitude;
     markers.value.push(marker);
+    console.log('User location:', coordinates);
 
     // Set the map center to the user's location
     mapCenterCoordinates.value = [latitude, longitude];
@@ -149,12 +153,11 @@ onMounted(async () => {
     let fetchedMeetingPoint: Marker | null = null;
 
     // If the user is authenticated, fetch household-specific and meeting point markers
-    if (isTokenValid()) {
+    console.log('isAuthenticated:', isAuthenticated.value);
+    if (isAuthenticated.value) {
       fetchedHousehold = await getMarkerByHousehold(); // Fetch user's household marker
       fetchedMeetingPoint = await getMeetingPointMarkerByHousehold(); // Fetch meeting point marker
-    }
-
-    if (!isTokenValid()) {
+    } else {
       getUserLocation(); // Get user's location if not authenticated
     }
 
@@ -176,8 +179,17 @@ onMounted(async () => {
 </script>
 
 <template>
+  <div class="intro">
+    <h1>Kart</h1>
+  </div>
+   <div class="mobile-toggle">
+     <button @click="showSidebar = !showSidebar">
+       {{ showSidebar ? 'Skjul filtre' : 'Vis filtre' }}
+     </button>
+   </div>
   <div class="upper-page">
     <Sidebar
+      v-show="showSidebar"
       :menuSelection="menuSelection"
       :markerCategoryFilters="markerCategoryFilters"
       :eventCategoryFilters="eventCategoryFilters"
@@ -227,19 +239,19 @@ onMounted(async () => {
 
 <style scoped>
 .upper-page {
-  display: grid;
-  grid-template-columns: auto 1fr;
+  display: flex;
   height: 70vh;
-  justify-content: left;
-  align-items: left;
+  width: 100%;
+  align-items: flex-start; /* Align items to the top */
   padding-top: 1rem;
-  gap: 2rem;
+  padding-right: 6rem;
+  gap: 4rem;
+
 }
 
 .map-area {
   width: 100%;
   height: 100%;
-  padding-left: 1rem;
   border-radius: 10px;
   overflow: hidden;
   position: relative;
@@ -259,12 +271,32 @@ onMounted(async () => {
   width: 100%;
   height: 100%; /* Admin item takes the full height of the viewport */
   padding-top: 1rem;
-  gap: 2rem;
+  gap: 3rem;
 }
 
 .loading,
 .error {
   font-size: 1.2rem;
   padding: 1rem;
+}
+
+.mobile-toggle{
+  display: none;
+}
+@media (max-width: 768px) {
+  .upper-page {
+    flex-direction: column;
+    gap: 1rem;
+    padding-inline: 6rem;
+  }
+  .map-area {
+    width: 100% !important;
+    height: calc(70vh - 3rem); /* subtract height of toggle + gap as needed */
+  }
+  /* Show the toggle button */
+  .mobile-toggle {
+    display: block;
+    margin: 0.5rem 1rem;
+  }
 }
 </style>

@@ -6,6 +6,7 @@ import type { UserDTO } from "@/types/dto/UserDTO";
 import { getCurrentUser } from "./user";
 import { unsubscribeFromLocations } from '@/api/householdLocations'
 import { useUserStore } from "@/stores/userStore";
+import userService from "@/services/userService";
 
 const BASE_URL = '/household';
 const userStore = useUserStore();
@@ -68,13 +69,13 @@ export async function deleteHousehold(householdId: number): Promise<string> {
   }
 }
 
-
-
 export async function leaveHousehold(): Promise<string> {
   try {
     const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/leave`);
     unsubscribeFromLocations();
-
+    userStore.getUser().householdId = -1;
+    console.log('Updated user household ID:', userStore.householdId);
+    userService.updateUserDetails(userStore.getUser());
     return response.data;
   } catch (error) {
     console.error('Error leaving household:', error);

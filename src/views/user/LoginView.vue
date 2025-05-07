@@ -19,7 +19,7 @@ const errorMessage = ref('');
 const failedAttempts = ref(0);
 const lockUntil = ref<Date | null>(null);
 const remainingTime = ref('');
-let interval: number | undefined;
+let interval: ReturnType<typeof setInterval> | undefined;
 
 // Modal visibility state
 const showModal = ref(false);

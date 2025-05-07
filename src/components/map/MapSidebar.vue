@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 import { ref, defineProps } from 'vue';
-import { EMOJI_MAP } from '@/components/map/useMapIcons';
+import { EMOJI_MAP } from '@/util/useMapIcons';
 
 const props = defineProps<{
   menuSelection: { markers: boolean; events: boolean };
@@ -87,18 +87,23 @@ const getEmoji = (category: string): string => {
 
 <style scoped>
 .sidebar {
-  min-width: 200px;
+  flex: 0 1 250px;
+  min-width: 150px;
   max-width: 400px;
   width: auto;
   max-height: 80vh;
+
   height: 100%;
   overflow-y: auto;
+  overflow-x: hidden;
+
   display: flex;
   flex-direction: column;
-  flex-shrink: 0;
+  flex: 0 1 350px;
   border-right: 1px solid #ccc;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
+  padding: 1rem;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .sidebar-nav {
@@ -201,4 +206,21 @@ h2 {
 .toggle-input:checked + .toggle-slider::before {
   transform: translateX(20px);
 }
+@media (min-width: 769px) {
+  /* Force the sidebar back on */
+  .sidebar {
+    display: block !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    order: -1;
+    width: 100% !important;
+    max-width: none !important;
+    border-right: none;
+    border-bottom: 1px solid #ccc;
+  }
+}
+
 </style>

@@ -1,13 +1,17 @@
 import { setLocationSharing } from '@/api/user.ts'
 import { getJwt } from '@/services/jwtService';
 
-navigator.permissions.query({ name: 'geolocation' }).then((status) => {
-  status.onchange = () => {
-    if (getJwt()) {
-      setLocationSharing(status.state === 'granted');
-    }
-  };
-});
+
+if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
+  navigator.permissions.query({ name: 'geolocation' }).then((status) => {
+    status.onchange = () => {
+      if (getJwt()) {
+        setLocationSharing(status.state === 'granted');
+      }
+    };
+  });
+}
+
 
 export function setUserDecisionForLocationSharing() {
   navigator.geolocation.getCurrentPosition(
