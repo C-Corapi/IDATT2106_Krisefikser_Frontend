@@ -31,6 +31,7 @@ const selectedItem = ref<Marker | Event | null>(null);
 const adminSelectedItem = ref<Marker | Event | null>(null);
 const mapCenterCoordinates = ref<[number, number] | null>(null);
 const notLoggedInMarker = ref<Marker | null>(null);
+const showSidebar = ref(true);
 
 // Item selection from TheMap component
 const handleSelectedItemUpdate = (item: Marker | Event) => {
@@ -181,8 +182,14 @@ onMounted(async () => {
   <div class="intro">
     <h1>Kart</h1>
   </div>
+   <div class="mobile-toggle">
+     <button @click="showSidebar = !showSidebar">
+       {{ showSidebar ? 'Skjul filtre' : 'Vis filtre' }}
+     </button>
+   </div>
   <div class="upper-page">
     <Sidebar
+      v-show="showSidebar"
       :menuSelection="menuSelection"
       :markerCategoryFilters="markerCategoryFilters"
       :eventCategoryFilters="eventCategoryFilters"
@@ -235,7 +242,6 @@ onMounted(async () => {
   display: flex;
   height: 70vh;
   width: 100%;
-  justify-content: flex-start; /* Align items to the left */
   align-items: flex-start; /* Align items to the top */
   padding-top: 1rem;
   padding-right: 6rem;
@@ -272,5 +278,25 @@ onMounted(async () => {
 .error {
   font-size: 1.2rem;
   padding: 1rem;
+}
+
+.mobile-toggle{
+  display: none;
+}
+@media (max-width: 768px) {
+  .upper-page {
+    flex-direction: column;
+    gap: 1rem;
+    padding-inline: 6rem;
+  }
+  .map-area {
+    width: 100% !important;
+    height: calc(70vh - 3rem); /* subtract height of toggle + gap as needed */
+  }
+  /* Show the toggle button */
+  .mobile-toggle {
+    display: block;
+    margin: 0.5rem 1rem;
+  }
 }
 </style>
