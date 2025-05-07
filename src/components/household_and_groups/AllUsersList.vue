@@ -95,7 +95,7 @@ const handleRemoveMember = async (index: number) => {
 <template>
 <div class="list-container">
   <h4 class="list-title">{{ title }}</h4>
-  <UsersList id="user-list" list-title="Brukere" :users="users" :isEditable="isEditable" :ownerId="ownerId" :handleRemove="handleRemoveUser"/>
-  <UsersList id="member-list" list-title="Medlemmer" :users="members" :is-members="isMembers" :isEditable="isEditable" :handleRemove="handleRemoveMember"/>
+  <UsersList id="user-list" list-title="Resistrerte brukere" :users="users" :isEditable="isEditable" :ownerId="ownerId" :handleRemove="handleRemoveUser"/>
+  <UsersList id="member-list" list-title="Ikke-registrerte medlemmer" :users="members" :is-members="isMembers" :isEditable="isEditable" :handleRemove="handleRemoveMember"/>
 </div>
 </template>
