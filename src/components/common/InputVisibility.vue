@@ -27,7 +27,7 @@ const toggleVisibility = () => {
 <style scoped>
 .visibility-toggle {
   position: absolute;
-  right: 12px;
+  right: 0.75rem;
   top: 50%;
   transform: translateY(-50%); /* Vertically center the icon */
   cursor: pointer;
