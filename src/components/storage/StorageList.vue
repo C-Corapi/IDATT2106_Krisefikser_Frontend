@@ -107,8 +107,8 @@ const routeToStorage = () => {
 }
 
 .item {
-  font-size: 1rem;
-  padding: 0.5rem;
+  font-size: clamp(0.8rem, 2.5vw, 1rem);
+  padding: clamp(0.25rem, 1vw, 0.5rem);
   border-bottom: 1px solid var(--color-border, #ccc);
   color: var(--color-heading, #333);
   position: relative;

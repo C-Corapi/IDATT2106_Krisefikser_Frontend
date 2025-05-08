@@ -300,7 +300,7 @@ main {
   .upper-page {
     flex-direction: column;
     gap: 1rem;
-    padding-inline: 6rem;
+    padding-inline: 2rem;
   }
   .map-area {
     width: 100% !important;
@@ -308,7 +308,8 @@ main {
   }
   /* Show the toggle button */
   .mobile-toggle {
-    display: block;
+    display: flex;
+    justify-content: center;
     margin: 0.5rem 1rem;
   }
 }

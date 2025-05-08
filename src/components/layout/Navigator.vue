@@ -88,13 +88,13 @@ function toggleMenu() {
 
 header {
   width: 100%;
-  min-height: 50px;
+  min-height: 3.125rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0;
   margin-top: 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  border-bottom: 0.0625rem solid rgba(0, 0, 0, 0.1);
   position: sticky;
   top: 0;
   left: 0;
@@ -108,15 +108,15 @@ header {
   display: none;
   flex-direction: column;
   justify-content: space-between;
-  width: 24px;
-  height: 20px;
+  width: 2rem;
+  height: 1.25rem;
   background: none;
   border: none;
   cursor: pointer;
 }
 .hamburger .bar {
   display: block;
-  height: 2px;
+  height: 0.125rem;
   width: 100%;
   background-color: var(--color-header-text);
 }
@@ -155,7 +155,7 @@ header {
   left: 50%;
   transform: translateX(-50%);
   width: 0;
-  height: 2px;
+  height: 0.125rem;
   background-color: gray;
   transition: width 0.2s ease;
   pointer-events: none;
@@ -194,11 +194,11 @@ header {
     right: 0;
     background: var(--color-heading);
     flex-direction: column;
-    width: 200px;
+    width: 12.5rem;
     height: auto;
     min-height: 0;
     display: none;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    box-shadow: 0 0.125rem 0.5rem rgba(0,0,0,0.2);
 
   }
 
