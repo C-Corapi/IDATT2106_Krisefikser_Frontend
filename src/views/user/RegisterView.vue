@@ -39,16 +39,21 @@
 
   const router = useRouter();
 
+
+
   const errorMessage = ref('');
-  const firstName = ref('');
-  const lastName = ref('');
-  const email = ref('');
-  const password = ref('');
+
+  const registerRequest = ref<RegisterRequest>({
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: ''
+  });
+
   const repeatPassword = ref('');
   const privacyAgreement = ref(false);
   const isSubmitting = ref(false);
   const isRequestSent = ref(false);
-  const registerRequest = ref<RegisterRequest | null>(null);
 
 
   // Modal visibility state
@@ -59,12 +64,6 @@
   const verificationModalConfirmText = ref('Bekreft epost');
   const verificationModalCloseText = ref('Lukk');
 
-  const isFirstNameValid = ref<boolean | undefined>(undefined);
-  const isLastNameValid = ref<boolean | undefined>(undefined);
-  const isPasswordValid = ref<boolean | undefined>(undefined);
-  const isEmailValid = ref<boolean | undefined>(undefined);
-  const isRepeatPasswordValid = ref<boolean | undefined>(undefined);
-  const isPrivacyAgreementValid = ref<boolean | undefined>(undefined);
   const showPrivacyModal = ref(false);
   const showVerificationModal = ref(false);
 
@@ -75,34 +74,6 @@
     console.log('Navigating to login page...');
   };
 
-  const validatePrivacyAgreement = (value: boolean): boolean => value;
-
-  // Watchers for dynamic validation
-watch(firstName, (newValue) => {
-  isFirstNameValid.value = validateName(newValue);
-});
-
-watch(lastName, (newValue) => {
-  isLastNameValid.value = validateName(newValue);
-});
-
-watch(email, (newValue) => {
-  email.value = newValue.trim().toLowerCase()
-  isEmailValid.value = validateEmail(newValue);
-});
-
-// Watcher for password input
-watch(password, (newValue) => {
-  isPasswordValid.value = validatePassword(newValue).every((req) => req.isValid);
-});
-
-watch(repeatPassword, (newValue) => {
-  isRepeatPasswordValid.value = validateRepeatPassword(password.value, newValue);
-});
-
-watch(privacyAgreement, (value) => {
-    isPrivacyAgreementValid.value = validatePrivacyAgreement(value);
-  });
 
   const handleConfirm = async (inputValue: string) => {
       console.log('Admin verification code:', inputValue);
@@ -129,7 +100,7 @@ watch(privacyAgreement, (value) => {
     }
     try {
       isSubmitting.value = true;
-      const response = await verifyCode(email.value, code);
+      const response = await verifyCode(registerRequest.value.email, code);
       if (response && registerRequest.value) {
         errorMessage.value = '';
         await register(registerRequest.value);
@@ -144,35 +115,35 @@ watch(privacyAgreement, (value) => {
   };
 
   const handleRegister = async () => {
-  try {
-    console.log('Validation states:', {
-        isFirstNameValid: isFirstNameValid.value,
-        isLastNameValid: isLastNameValid.value,
-        isEmailValid: isEmailValid.value,
-        isPasswordValid: isPasswordValid.value,
-        isRepeatPasswordValid: isRepeatPasswordValid.value,
-        isPrivacyAgreementValid: isPrivacyAgreementValid.value,
-      });
+    if(registerRequest.value) {
+      try {
 
-    if (!isFirstNameValid.value || !isLastNameValid.value || !isEmailValid.value || !isPasswordValid.value || !isRepeatPasswordValid.value) {
-      errorMessage.value = 'Vennligst fyll inn de nødvendige feltene.';
-       isPrivacyAgreementValid.value = false;
-      return;
+        const validationStates = {
+            isFirstNameValid: validateName(registerRequest.value.firstName),
+            isLastNameValid: validateName(registerRequest.value.lastName),
+            isEmailValid: validateEmail(registerRequest.value.email),
+            isPasswordValid: validatePassword(registerRequest.value.password),
+            isRepeatPasswordValid: validateRepeatPassword(
+              registerRequest.value.password,
+              repeatPassword.value
+            ),
+          }
+        console.log('Validation states:', );
+
+        if (!validationStates.isFirstNameValid || !validationStates.isLastNameValid || !validationStates.isEmailValid || !validationStates.isPasswordValid || !validationStates.isRepeatPasswordValid) {
+          errorMessage.value = 'Vennligst fyll inn de nødvendige feltene.';
+          privacyAgreement.value = false;
+          return;
+        }
+        await sendEmailVerification(registerRequest.value.email);
+        openVerificationModal();
+
+      } catch (error) {
+        console.error('Error during registration:', error);
+        errorMessage.value = 'Registrering feilet. Vennligst prøv igjen.';
+      }
     }
-    registerRequest.value = {
-      firstName: firstName.value,
-      lastName: lastName.value,
-      email: email.value,
-      password: password.value,
-    };
-    await sendEmailVerification(email.value);
-    openVerificationModal();
-
-  } catch (error) {
-    console.error('Error during registration:', error);
-    errorMessage.value = 'Registrering feilet. Vennligst prøv igjen.';
-  }
-};
+  };
 
 
 </script>
@@ -193,43 +164,45 @@ watch(privacyAgreement, (value) => {
             <FormInput
             id="first_name"
             :label="firstNameText"
-            :model-value="firstName"
+            :model-value="registerRequest.firstName"
             :placeholder="firstNamePlaceholder"
             :required="true"
-            :is-valid="isFirstNameValid"
-            @update:model-value="(value) => (firstName = value)"
+            :is-valid="validateName(registerRequest.firstName)"
+            @update:model-value="(value) => registerRequest.firstName = value"
           />
 
           <FormInput
             id="last_name"
             :label="lastNameText"
-            :model-value="lastName"
+            :model-value="registerRequest.lastName"
             :placeholder="lastNamePlaceholder"
             :required="true"
-            :is-valid="isLastNameValid"
-            @update:model-value="(value) => (lastName = value)"
+            :is-valid="validateName(registerRequest.lastName)"
+            @update:model-value="(value) => registerRequest.lastName = value"
           />
 
           <FormInput
             id="email"
             :label="emailText"
-            :model-value="email"
+            :model-value="registerRequest.email"
             :placeholder="emailPlaceholder"
             :required="true"
-            :is-valid="isEmailValid"
-            @update:model-value="(value) => (email = value)"
+            :is-valid="validateEmail(registerRequest.email)"
+            @update:model-value="(value) => registerRequest.email = value"
           />
 
           <FormInput
             id="password"
             :label="passwordText"
-            :model-value="password"
+            :model-value="registerRequest.password"
             :placeholder="passwordPlaceholder"
             :required="true"
-            :is-valid="isPasswordValid"
-            :requirements="validatePassword(password)"
+            :is-valid="registerRequest ? validatePassword(registerRequest.password).every(
+              (valid) => valid.isValid
+            ) : undefined"
+            :requirements="validatePassword(registerRequest.password)"
             type="password"
-            @update:model-value="(value) => (password = value)"
+            @update:model-value="(value) => registerRequest.password = value"
           />
 
           <FormInput
@@ -238,7 +211,10 @@ watch(privacyAgreement, (value) => {
             :model-value="repeatPassword"
             :placeholder="repeatPasswordPlaceholder"
             :required="true"
-            :is-valid="isRepeatPasswordValid"
+            :is-valid="validateRepeatPassword(
+              registerRequest.password,
+              repeatPassword
+            )"
             type="password"
             @update:model-value="(value) => (repeatPassword = value)"
           />
@@ -249,7 +225,7 @@ watch(privacyAgreement, (value) => {
           Godkjenn personvernerklæring
           </label>
           </div>
-          <p v-if="isPrivacyAgreementValid === false" class="privacy-error">
+          <p v-if="privacyAgreement === false" class="privacy-error">
           Du må godkjenne personvernerklæringen for å registere en bruker.
           </p>
           </div>

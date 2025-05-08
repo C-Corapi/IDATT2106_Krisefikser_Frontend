@@ -9,6 +9,13 @@ import MapItemDetail from './MapItemDetail.vue';
 import type { Marker } from '@/types/Marker';
 import type { Event } from '@/types/Event.ts';
 import { CRISIS_LEVELS } from '../../util/useMapIcons.ts';
+import { useUserStore } from '@/stores/userStore.ts';
+import { isAuthenticated } from '@/services/jwtService.ts';
+import type { UpdateLocationDto } from '@/types/dto/UpdateLocationDto.ts';
+import { publishMyLocation } from '@/api/householdLocations.ts';
+import { createWsClient } from '@/api/client/wsClient.ts';
+import { setUserDecisionForLocationSharing } from '@/api/geolocation.ts';
+import userService from '@/services/userService.ts';
 
 // Props
 const props = defineProps<{
@@ -19,6 +26,8 @@ const props = defineProps<{
   center?: [number, number] | null;
   isAdmin: boolean;
 }>();
+
+
 
 // Emit selectedItem to the parent (MapView)
 const emit = defineEmits(['update:selectedItem', 'edit', 'close']);
@@ -88,9 +97,11 @@ const closeOverlay = () => {
   emit('close');
 };
 
+
 // Mount event and marker icons
 onMounted(async () => {
   isMounted.value = true;
+
 
   // Load marker icons
   for (const marker of props.markers) {

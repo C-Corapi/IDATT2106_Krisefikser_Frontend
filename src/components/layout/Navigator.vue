@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import { isAuthenticated } from '@/api/authentication.ts'
 import IconMap from '../icons/navigator/IconMap.vue'
 import IconHouse from '../icons/navigator/IconHouse.vue'
 import IconUser from '../icons/navigator/IconUser.vue'
 import IconHouses from '../icons/navigator/IconHouses.vue'
-import { ref, watch } from 'vue'
+import { ref, watch, computed} from 'vue'
+import { isAuthenticated } from '@/services/jwtService'
 
 
 const home = 'Hjem'
@@ -24,7 +24,7 @@ watch(
       console.log('Token is invalid')
     }
   },
-  { immediate: true }
+  { deep: true }
 )
 
 const showMenu = ref(false)

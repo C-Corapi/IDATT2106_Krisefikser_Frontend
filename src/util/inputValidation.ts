@@ -59,7 +59,10 @@ export const validateAddress = async (
  * @param email - The email string to validate
  * @returns
  */
-export const validateEmail = (email: string): boolean => {
+export const validateEmail = (email: string): boolean | undefined => {
+  if (!email) {
+    return undefined; // Return undefined if email is empty
+  }
   // Basic regex pattern for email validation
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length >= 6 && email.length <= 40;
 }
@@ -82,7 +85,10 @@ export const validateCodeFormat = (code: string): boolean => {
  * @param name - The name string to validate
  * @returns
  */
-export const validateName = (name: string): boolean => {
+export const validateName = (name: string): boolean | undefined => {
+  if (!name) {
+    return undefined; // Return false if name is empty
+  }
   // Basic regex pattern for email validation
   return /^[a-zæøåA-ZÆØÅ]+(?: [a-zæøåA-ZÆØÅ]+)*$/.test(name.trim());
 }
@@ -104,10 +110,22 @@ const passwordRequirements = [
  * @returns An array of objects containing the requirement text and its validity
  */
 export const validatePassword = (password: string) => {
+
   return passwordRequirements.map(requirement => ({
     text: requirement.text,
     isValid: requirement.validate(password)
   }));
 };
 
-export const validateRepeatPassword = (password: string, repeatPassword: string): boolean => password === repeatPassword;
+export const validatePasswordFormat = (password: string): boolean => {
+  // Basic regex pattern for password validation
+  return /^[a-zA-Z0-9@#$!%^&*\-_]{8,50}$/.test(password);
+}
+
+
+export const validateRepeatPassword = (password: string, repeatPassword: string): boolean | undefined => {
+  if (!repeatPassword) {
+    return undefined; // Return false if either password is empty
+  }
+  return password === repeatPassword;
+}

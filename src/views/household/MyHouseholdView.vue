@@ -2,7 +2,7 @@
   import { onMounted, ref, computed } from 'vue'
   import type { UserDTO } from '@/types/dto/UserDTO.ts';
   import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers, leaveHousehold } from '@/api/household';
-  import { getUserId } from '@/api/authentication.ts';
+  import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts';
   import type { MemberDto } from '@/types/dto/MemberDto.ts';
   import AllUsersList from '@/components/household_and_groups/AllUsersList.vue';
   import StorageList from '@/components/storage/StorageList.vue';
@@ -17,6 +17,7 @@
   import GroupCard from '@/components/household_and_groups/GroupCard.vue'
   import type { GroupDto } from '@/types/dto/GroupDto.ts'
   import { getCurrentGroups } from '@/api/emergencyGroup'
+  import { getUserId } from '@/services/jwtService';
 
 
   const householdId = ref();
@@ -107,13 +108,13 @@
 
           meetingPoint.value = household.meetingPoint;
           console.log('household meeting point: ', household.meetingPoint);
+          isLoading.value = false;
 
 
           storageItems.value = await getAllItems();
           members.value = await getHouseholdMembers(household.id);
           users.value = await getHouseholdUsers(household.id);
           groups.value = await getCurrentGroups();
-          isLoading.value = false;
 
         }
       })
