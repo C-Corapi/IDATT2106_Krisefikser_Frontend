@@ -39,6 +39,8 @@
 
   const router = useRouter();
 
+
+
   const errorMessage = ref('');
   const firstName = ref('');
   const lastName = ref('');
@@ -193,11 +195,15 @@ watch(privacyAgreement, (value) => {
             <FormInput
             id="first_name"
             :label="firstNameText"
-            :model-value="firstName"
+            :model-value="registerRequest?.firstName"
             :placeholder="firstNamePlaceholder"
             :required="true"
             :is-valid="isFirstNameValid"
-            @update:model-value="(value) => (firstName = value)"
+            @update:model-value="(value) => {
+              if (registerRequest) {
+                registerRequest.firstName = value;
+              }
+            }"
           />
 
           <FormInput

@@ -1,4 +1,4 @@
-import { login, verifyAdminCode } from '@/api/authentication';
+import { login, register, verifyAdminCode } from '@/api/authentication';
 import type { Ref } from 'vue';
 import { requestResetPasswordLink } from '@/api/email';
 import {
@@ -10,6 +10,7 @@ import { isAuthenticated, removeJwt, removeRefreshToken, setJwt } from './jwtSer
 import { createWsClient } from '@/api/client/wsClient';
 import { setUserDecisionForLocationSharing } from '@/api/geolocation';
 import userService from './userService';
+import type { RegisterRequest } from '@/types/dto/RegisterRequest';
 
 
 const authService = {
@@ -19,11 +20,6 @@ const authService = {
       if (response.status === 200) {
         setJwt(response.data.accessToken ?? null);
         await userService.fetchCurrentUser();
-        await createWsClient().then(() => {
-          if (isAuthenticated.value) {
-            setUserDecisionForLocationSharing()
-          }
-        })
       }
     } catch (error: any) {
       console.error('Error in login', error);
@@ -36,6 +32,19 @@ const authService = {
     }
   },
 
+  async authRegister(registerRequest: RegisterRequest): Promise<void> {
+    try {
+      const response = await register(registerRequest);
+      if (response.status === 200) {
+        setJwt(response.data.accessToken ?? null);
+        await userService.fetchCurrentUser();
+      };
+    } catch (error: any) {
+      console.error('Error in register', error);
+      throw error;
+    }
+  },
+
   async authAdminVerify(email: string, code: string): Promise<void> {
     console.log('Verifying admin code:', code);
     try {
@@ -43,11 +52,6 @@ const authService = {
       if (response.status === 200) {
         setJwt(response.data.accessToken ?? null);
         await userService.fetchCurrentUser();
-        await createWsClient().then(() => {
-          if (isAuthenticated.value) {
-            setUserDecisionForLocationSharing()
-          }
-        })
       }
     } catch (error: any) {
       console.error('Login failed:', error);
