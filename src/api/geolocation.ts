@@ -34,48 +34,52 @@ export function setUserDecisionForLocationSharing() {
 }
 
 export const getCurrentCoordinates = async (): Promise<[number, number] | null> => {
-  return new Promise((resolve) => {
-    console.log('Attempting to fetch user location');
+  console.log('Attempting to fetch user location');
 
-    const options = {
-      enableHighAccuracy: true,
-      timeout: 10000,
-      maximumAge: 0,
-    };
+  const options: PositionOptions = {
+    enableHighAccuracy: true,
+    timeout: 10000,
+    maximumAge: 0,
+  };
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude } = position.coords;
-        console.log('Location fetched:', { latitude, longitude });
-        resolve([latitude, longitude]);
-      },
-      async (error) => {
-        console.error('Geolocation error:', error.message, { code: error.code });
+  const getPosition = (opts: PositionOptions): Promise<[number, number]> => {
+    return new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          console.log('Location fetched:', { latitude, longitude });
+          resolve([latitude, longitude]);
+        },
+        reject,
+        opts
+      );
+    });
+  };
 
-        if (error.code === error.TIMEOUT) {
-          console.warn('Retrying with extended timeout...');
-          navigator.geolocation.getCurrentPosition(
-            (position) => {
-              const { latitude, longitude } = position.coords;
-              console.log('Retry successful:', { latitude, longitude });
-              resolve([latitude, longitude]);
-            },
-            async (retryError) => {
-              console.error('Retry geolocation failed:', retryError.message);
-              const fallback = await getFallbackLocationFromIP();
-              resolve(fallback);
-            },
-            { ...options, timeout: 30000 }
-          );
-        } else {
-          const fallback = await getFallbackLocationFromIP();
-          resolve(fallback);
-        }
-      },
-      options
-    );
-  });
+  try {
+    return await getPosition(options);
+  } catch (error: any) {
+    console.error('Geolocation error:', error.message, { code: error.code });
+
+    if (error.code === error.PERMISSION_DENIED) {
+      console.warn('User denied location access — skipping fallback.');
+      return null;
+    }
+
+    if (error.code === error.TIMEOUT) {
+      console.warn('Retrying with extended timeout...');
+      try {
+        return await getPosition({ ...options, timeout: 30000 });
+      } catch (retryError: any) {
+        console.error('Retry failed:', retryError.message);
+      }
+    }
+
+    console.log('Attempting fallback via IP location...');
+    return await getFallbackLocationFromIP();
+  }
 };
+
 
 export const getFallbackLocationFromIP = async (): Promise<[number, number] | null> => {
   try {
