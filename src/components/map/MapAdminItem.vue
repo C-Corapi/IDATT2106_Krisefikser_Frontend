@@ -46,8 +46,6 @@ const emit = defineEmits<{
 // STATE / REFS
 // =============================
 const backup = ref<Marker | Event | null>(null);
-const startTime = ref<Date>();
-const endTime = ref<Date>();
 const localItem = ref<Marker | Event | null>(null);
 const createMode = ref(false);
 const editMode = ref(props.isEditing);
@@ -178,8 +176,6 @@ watch(
 watch(
   () => [
     localItem.value,
-    startTime.value,
-    endTime.value,
   ],
   () => {
     validateAll();
@@ -275,8 +271,8 @@ function validateAll() {
   } else if (isEvent.value) {
     const event = localItem.value as Event;
     const radiusResult = validateRadius(event.radius);
-    const startTimeResult = validateStartTime(startTime.value);
-    const endTimeResult = validateEndTime(endTime.value, startTime.value);
+    const startTimeResult = validateStartTime(event.startTime);
+    const endTimeResult = validateEndTime(event.endTime, event.startTime);
 
     isRadiusValid.value = radiusResult.isValid;
     isStartTimeValid.value = startTimeResult.isValid;
@@ -319,21 +315,13 @@ async function handleSave() {
   try {
     if (isEvent.value) {
       const event = localItem.value as Event;
-      if (!startTime.value || !endTime.value) {
-        errorMessage.value = 'Tid må være angitt';
-        feedbackType.value = 'error';
-        showFeedbackModal.value = true;
-        return;
-      }
-      event.startTime = startTime.value;
-      event.endTime = endTime.value;
-
       if (createMode.value) {
         await createEvent(event);
         successMessage.value = 'Lagret';
       } else {
         await updateEvent(event);
         successMessage.value = 'Oppdatering vellykket';
+        emit('update', event);
       }
     } else if (isMarker.value) {
       if (createMode.value) {
@@ -342,6 +330,7 @@ async function handleSave() {
       } else {
         await updateMarker(localItem.value as Marker);
         successMessage.value = 'Oppdatert, refresh nettside for å se';
+        emit('update', localItem.value);
       }
     }
 
@@ -372,10 +361,6 @@ function handleRestore() {
   }
   console.log('Restoring from backup:', backup.value);
   localItem.value = JSON.parse(JSON.stringify(backup.value));
-  if (isEventType(backup.value)) {
-    startTime.value = new Date(backup.value.startTime);
-    endTime.value = new Date(backup.value.endTime);
-  }
   errorMessage.value = '';
   successMessage.value = 'Gjennopprettet';
   feedbackType.value = 'success';
@@ -414,11 +399,6 @@ function handleDelete() {
     showFeedbackModal.value = true;
     console.error('Delete failed:', error);
   }
-}
-
-if (isEvent.value && localItem.value) {
-  console.log('Event Start Time:', (localItem.value as Event).startTime);
-  console.log('Event End Time:', (localItem.value as Event).endTime);
 }
 
 </script>
@@ -556,7 +536,7 @@ if (isEvent.value && localItem.value) {
           :model-value="formatDateInput((localItem as Event).startTime)"
           :is-valid="isStartTimeValid"
           @update:model-value="(event) => {
-            startTime = event;
+            (localItem as Event).startTime = event;
           }"
         />
         <FormInput
@@ -566,7 +546,7 @@ if (isEvent.value && localItem.value) {
           :model-value="formatDateInput((localItem as Event).endTime)"
           :is-valid="isEndTimeValid"
           @update:model-value="(event) => {
-            endTime = event;
+            (localItem as Event).endTime = event;
           }"
         />
       </div>
