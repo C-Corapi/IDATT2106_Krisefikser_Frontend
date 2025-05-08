@@ -1,30 +1,38 @@
-image: node:latest # Use a docker image from https://hub.docker.com with latest Node.js already installed
+image: cimg/openjdk:21.0-node
 
 cache:
+  key: ${CI_COMMIT_REF_SLUG}
   paths:
+    - backend/.m2/repository
     - node_modules/
+    - ~/.cache/Cypress
 
 stages:
   - build
+  - lint
+  - typecheck
   - test
+  - e2e
   - deploy
 
-install:
-  stage: build 
-  script:
-    - npm install
-  artifacts: 
-    paths:
-      - node_modules
-
-prettier:
-  stage: test
+.install_dependencies: &install_dependencies
   script:
     - npm ci
+
+build:
+  stage: build
+  <<: *install_dependencies
+  artifacts:
+    paths:
+      - node_modules/
+
+prettier:
+  stage: lint
+  script:
     - npm run format
 
 typescript:
-  stage: test
+  stage: typecheck
   script:
     - npm run type-check
 
@@ -36,6 +44,32 @@ test:
     when: always
     paths:
       - coverage/
+
+e2e:
+  stage: e2e
+  when: manual
+  before_script:
+    - sudo apt-get update -qq && sudo apt-get install -y -qq libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libgconf-2-4 libnss3 libxss1 libasound2 libxtst6 xauth xvfb
+    - npx cypress install
+  script:
+    - git clone --branch dev https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.stud.idi.ntnu.no/idatt2106_2025_08/backend.git
+    - cd backend
+    - mvn clean compile
+    - SPRING_PROFILES_ACTIVE=e2e mvn spring-boot:run -Dspring-boot.run.arguments="--spring.config.location=classpath:/,src/test/resources/ --logging.level.root=ERROR --logging.level.org.springframework=ERROR" &
+    - BACKEND_PID=$!
+    - sleep 15
+    - cd ..
+    - npm run build --silent
+    - nohup npm run dev --silent > /dev/null 2>&1 &
+    - FRONTEND_PID=$!
+    - sleep 10
+    - npx cypress run --config baseUrl=http://localhost:5173
+    - kill $BACKEND_PID $FRONTEND_PID || true
+  artifacts:
+    when: always
+    paths:
+      - cypress/videos/
+      - cypress/screenshots/
 
 pages:
   stage: deploy
