@@ -8,7 +8,7 @@ import { iconComponents as mapIcons } from '../../util/useMapIcons.ts';
 import MapItemDetail from './MapItemDetail.vue';
 import type { Marker } from '@/types/Marker';
 import type { Event } from '@/types/Event.ts';
-import { CRISIS_LEVELS } from '../../util/useMapIcons.ts';
+import { CRISIS_COLORS } from '../../util/useMapIcons.ts';
 import { useUserStore } from '@/stores/userStore.ts';
 import { isAuthenticated } from '@/services/jwtService.ts';
 import type { UpdateLocationDto } from '@/types/dto/UpdateLocationDto.ts';
@@ -217,8 +217,8 @@ watch(() => props.selectedItem, (newVal) =>{
         :key="'circle-' + event.description"
         :lat-lng="[event.latitude, event.longitude]"
         :radius="event.radius"
-        :color="CRISIS_LEVELS[event.crisisLevel]"
-        :fill-color="CRISIS_LEVELS[event.crisisLevel]"
+        :color="CRISIS_COLORS[event.crisisLevel]"
+        :fill-color="CRISIS_COLORS[event.crisisLevel]"
         :fill-opacity="0.4"
         :weight="4"
         :dash-array="'20'"

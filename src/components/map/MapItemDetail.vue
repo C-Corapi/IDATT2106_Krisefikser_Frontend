@@ -4,11 +4,13 @@ import type { Marker } from '@/types/Marker';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 import type { MarkerCategory } from '@/types/Marker';
 import type { Event } from '@/types/Event';
-import { CRISIS_LEVEL_LIST } from '@/util/useMapIcons';
 import { X, Pencil } from 'lucide-vue-next';
 import VueDatePicker from '@vuepic/vue-datepicker';
 import { nb } from 'date-fns/locale';
 import '@vuepic/vue-datepicker/dist/main.css';
+import { CRISIS_COLOR_LIST } from '@/util/useMapIcons';
+import { CRISIS_LEVELS } from '@/types/Event';
+
 
 const props = defineProps<{
   selectedItem: Marker | Event | null;
@@ -19,6 +21,13 @@ const emit = defineEmits<{
   (e: 'close'): void;
   (e: 'edit', item: Marker | Event): void;
 }>();
+
+// Map color to level
+const crisisLevelDisplay = Object.entries(CRISIS_LEVELS).map(([level]) => ({
+  level,
+  display: CRISIS_LEVELS[level as keyof typeof CRISIS_LEVELS],
+  color: CRISIS_COLOR_LIST.find((item) => item.level === level)?.color || 'grey',
+}));
 
 // Type guard to check if selectedItem is a Marker
 function isMarker(item: Marker | Event | null): item is Marker {
@@ -132,19 +141,19 @@ function handleEditClick(item: Marker | Event) {
 
           <!-- EVENT CRISIS LEVEL -->
           <div class="crisis-levels">
-            <div class="group-title">Krisenivå</div>
-            <div class="crisis-level-list">
-              <div
-                v-for="{ level, color } in CRISIS_LEVEL_LIST"
-                :key="level"
-                class="crisis-level"
-                :style="{ backgroundColor: color }"
-                :class="{ 'active-crisis-level': isActive(level, selectedItem) }"
-              >
-                {{ level }}
-              </div>
-            </div>
-          </div>
+    <div class="group-title">Krisenivå</div>
+    <div class="crisis-level-list">
+      <div
+        v-for="{ level, display, color } in crisisLevelDisplay"
+        :key="level"
+        class="crisis-level"
+        :style="{ backgroundColor: color }"
+        :class="{ 'active-crisis-level': isActive(level as keyof typeof CRISIS_LEVELS, selectedItem) }"
+      >
+        {{ display }}
+      </div>
+    </div>
+  </div>
 
           <!-- EVENT DESCRIPTION -->
           <div class="group">
@@ -292,9 +301,7 @@ function handleEditClick(item: Marker | Event) {
 .crisis-level-list {
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.5rem;
 }
 
 .crisis-level {

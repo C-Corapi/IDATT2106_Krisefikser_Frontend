@@ -10,7 +10,8 @@ import { createMarker, updateMarker, deleteMarker } from '@/api/mapMarker';
 import type { Event } from '@/types/Event';
 import { createBlankEvent, EVENT_CATEGORIES } from '@/types/Event';
 import { createEvent, updateEvent, deleteEvent } from '@/api/mapEvent';
-import { CRISIS_LEVEL_LIST } from '@/util/useMapIcons';
+import { CRISIS_COLOR_LIST } from '@/util/useMapIcons';
+import { CRISIS_LEVELS } from '@/types/Event';
 
 import {
   validateText,
@@ -106,6 +107,13 @@ const isRestrictedMarker = computed(() => {
 const eventCategoryOptions = Object.entries(EVENT_CATEGORIES).map(([value, label]) => ({
   value: value as Event['eventCategory'],
   text: label,
+}));
+
+// Create a list of crisis levels with their Norwegian names and colors
+const crisisLevelDisplay = Object.entries(CRISIS_LEVELS).map(([level]) => ({
+  level,
+  display: CRISIS_LEVELS[level as keyof typeof CRISIS_LEVELS],
+  color: CRISIS_COLOR_LIST.find((item) => item.level === level)?.color || 'grey',
 }));
 
 const canSave = computed(() => {
@@ -209,7 +217,7 @@ function isEventType(item: Marker | Event | null): item is Event {
   return item !== null && 'crisisLevel' in item;
 }
 
-function isActiveLevel(level: string): boolean {
+function isActiveLevel(level: keyof typeof CRISIS_LEVELS): boolean {
   if (localItem.value && isEvent.value) {
     const item = localItem.value as Event;
     return item.crisisLevel === level;
@@ -217,7 +225,7 @@ function isActiveLevel(level: string): boolean {
   return false;
 }
 
-function toggleCrisisLevel(level: string) {
+function toggleCrisisLevel(level: keyof typeof CRISIS_LEVELS) {
   if (localItem.value && isEvent.value) {
     const event = localItem.value as Event;
     event.crisisLevel = level as 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -503,15 +511,15 @@ function handleDelete() {
         <div class="group-title">Krisenivå</div>
         <div class="crisis-level-list">
           <div
-            v-for="{ level, color } in CRISIS_LEVEL_LIST"
-            :key="level"
-            class="crisis-level"
-            :class="{ 'active-crisis-level': isActiveLevel(level) }"
-            :style="{ backgroundColor: color }"
-            @click="toggleCrisisLevel(level)"
-            :aria-label="`Select ${level} crisis level`"
+        v-for="{ level, display, color } in crisisLevelDisplay"
+        :key="level"
+        class="crisis-level"
+        :class="{ 'active-crisis-level': isActiveLevel(level as keyof typeof CRISIS_LEVELS) }"
+        :style="{ backgroundColor: color }"
+        @click="toggleCrisisLevel(level as keyof typeof CRISIS_LEVELS)"
+        :aria-label="`Select ${display} crisis level`"
           >
-            {{ level }}
+        {{ display }}
           </div>
         </div>
       </div>
