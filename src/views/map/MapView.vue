@@ -16,26 +16,39 @@ import { createPublicPositionMarker } from '@/types/Marker';
 
 import type { Event } from '@/types/Event';
 import type { EventCategories } from '@/types/Event';
-import { events, getAllEvents, subscribeToEvents } from '@/api/mapEvent';
+import { events } from '@/api/mapEvent';
 import { EVENT_CATEGORIES } from '@/types/Event';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 import { isAdmin, isAuthenticated, isTokenValid } from '@/services/jwtService';
 import userService from '@/services/userService';
 import locationService from '@/services/locationService.ts'
+import MapItemDetail from '@/components/map/MapItemDetail.vue';
 
-const markers = ref<Marker[]>([]);
 const loading = ref(false);
 const error = ref<string | null>(null);
 const selectedItem = ref<Marker | Event | null>(null);
-const adminSelectedItem = ref<Marker | Event | null>(null);
 const mapCenterCoordinates = ref<[number, number] | null>(null);
 const notLoggedInMarker = ref<Marker | null>(null);
 const showSidebar = ref(true);
 
+const markers = ref<Marker[]>([]); // Ensure this is used or remove if unnecessary
+const refEvents = events;
+
+watch(
+  () => events.value,
+  (newEvents) => {
+    refEvents.value = newEvents;
+  },
+  { immediate: true }
+);
+
 
 // Item selection from TheMap component
 const handleSelectedItemUpdate = (item: Marker | Event) => {
+  selectedItem.value = null;
   selectedItem.value = item; // Update selected item
+  console.log('isEditing', isEditing.value);
+  console.log('handleSelectedItemUpdate:', item);
 };
 
 // =============================
@@ -92,7 +105,7 @@ const filteredMarkers = computed(() =>
 
 // MAP filter events based on selected event types (using eventTypeFilters)
 const filteredEvents = computed(() =>
-  events.value.filter(event => eventCategoryFilters.value[event.eventCategory])
+  refEvents.value.filter(event => eventCategoryFilters.value[event.eventCategory])
 );
 
 // =============================
@@ -103,21 +116,21 @@ const createMarker = ref(false); // Flag to show marker creation modal
 const createEvent = ref(false); // Flag to show event creation modal
 const isEditing = ref(false); // Flag to indicate if the item is being edited
 
-const handleEdit = (item: Marker | Event) => {
-  console.log('MAPVIEW EDIT:', item);
-  adminSelectedItem.value = item; // Set the selected item for editing
+function handleEditClick() {
+  isEditing.value = true; // Set editing state to true
+}
+
+function handleEditFromSidebar(item: Marker | Event) {
+  selectedItem.value = item;
   isEditing.value = true;
-  createMarker.value = false;
-  createEvent.value = false;
-};
+  console.log('Edit item from sidebar:', item);
+}
 
 // Event handlers for adding new items
 function handleAddMarker() {
-  console.log("Add MARKER button clicked");
   selectedItem.value = null;
   createEvent.value = false;
 
-  // Toggle to false before true to retrigger watcher
   createMarker.value = false;
   nextTick(() => {
     createMarker.value = true;
@@ -125,7 +138,6 @@ function handleAddMarker() {
 }
 
 function handleAddEvent() {
-  console.log("Add EVENT button clicked");
   selectedItem.value = null;
   createMarker.value = false;
 
@@ -137,7 +149,6 @@ function handleAddEvent() {
 
 function handleClose() {
   selectedItem.value = null; // Close the selected item
-  adminSelectedItem.value = null; // Close the admin selected item
   isEditing.value = false; // Reset editing state
 }
 
@@ -176,6 +187,7 @@ onMounted(async () => {
     loading.value = false; // Set loading state to false after fetch is complete
   }
 });
+
 </script>
 
 <template>
@@ -207,12 +219,19 @@ onMounted(async () => {
           :markers="filteredMarkers"
           :events="filteredEvents"
           :is-admin="isAdmin || false"
-          :selected-item="selectedItem"
           :center="mapCenterCoordinates"
+          @edit="handleEditClick()"
           @update:selectedItem="handleSelectedItemUpdate"
-          @edit="handleEdit"
-          @close="handleClose"
+          @close="handleClose()"
         />
+        <div v-if="selectedItem != null" class="item-detail">
+          <MapItemDetail
+            :selectedItem="selectedItem"
+            :isAdmin="isAdmin || false"
+            @close="handleClose()"
+            @edit="handleEditClick()"
+          />
+          </div>
       </div>
     </div>
   </main>
@@ -227,17 +246,17 @@ onMounted(async () => {
     <div class="admin-page">
       <AdminSidebar
         :markers="markers"
-        :events="events"
-        @edit="handleEdit"
+        :events="refEvents"
+        @edit="handleEditFromSidebar"
       />
       <section class="admin-area" aria-label="Admin detailed item view">
       <AdminItem
-        :selectedItem="adminSelectedItem"
+        :selectedItem="selectedItem"
         :isEditing="isEditing"
         :createMarker="createMarker"
         :createEvent="createEvent"
-        @update="(updatedItem) => selectedItem = updatedItem"
         @close="(handleClose)"
+        @update:selectedItem="handleSelectedItemUpdate"
       />
       </section>
     </div>

@@ -1,24 +1,38 @@
 <script setup lang="ts">
-import { defineProps, defineEmits } from 'vue';
+import { defineProps, defineEmits, ref, watch } from 'vue';
 import type { Marker } from '@/types/Marker';
-import { MARKER_CATEGORIES } from '@/types/Marker';
-import type { MarkerCategory } from '@/types/Marker';
 import type { Event } from '@/types/Event';
-import { CRISIS_LEVEL_LIST } from '@/util/useMapIcons';
 import { X, Pencil } from 'lucide-vue-next';
-import VueDatePicker from '@vuepic/vue-datepicker';
-import { nb } from 'date-fns/locale';
-import '@vuepic/vue-datepicker/dist/main.css';
+import { CRISIS_COLOR_LIST } from '@/util/useMapIcons';
+import { CRISIS_LEVELS } from '@/types/Event';
+
 
 const props = defineProps<{
   selectedItem: Marker | Event | null;
   isAdmin: boolean;
 }>();
 
+const selectedItem = ref<Marker | Event | null>(props.selectedItem);
+
+watch(
+  () => props.selectedItem,
+  (newValue) => {
+    selectedItem.value = newValue;
+  },
+  { immediate: true }
+);
+
 const emit = defineEmits<{
   (e: 'close'): void;
-  (e: 'edit', item: Marker | Event): void;
+  (e: 'edit'): void;
 }>();
+
+// Map color to level
+const crisisLevelDisplay = Object.entries(CRISIS_LEVELS).map(([level]) => ({
+  level,
+  display: CRISIS_LEVELS[level as keyof typeof CRISIS_LEVELS],
+  color: CRISIS_COLOR_LIST.find((item) => item.level === level)?.color || 'grey',
+}));
 
 // Type guard to check if selectedItem is a Marker
 function isMarker(item: Marker | Event | null): item is Marker {
@@ -56,14 +70,6 @@ function formatDateTime(value: string | number | Date): string {
 
   return `${dateString}, klokken ${time}`;
 }
-
-function handleEditClick(item: Marker | Event) {
-  if (isMarker(item)) {
-    emit('edit', item);
-  } else if (isEvent(item)) {
-    emit('edit', item);
-  }
-}
 </script>
 
 <template>
@@ -76,13 +82,13 @@ function handleEditClick(item: Marker | Event) {
       <button
         v-if="isAdmin"
         class="admin-btn edit"
-        @click="() => selectedItem && handleEditClick(selectedItem)"
+        @click="() => selectedItem && emit('edit')"
         >
         <Pencil :size="20"/>
       </button>
 
       <!-- MARKER -->
-      <template v-if="isMarker(selectedItem)">
+      <template v-if="isMarker( selectedItem)">
 
         <!-- MARKER TITLE -->
         <h2 class="content-title">{{ selectedItem.name }}</h2>
@@ -133,16 +139,16 @@ function handleEditClick(item: Marker | Event) {
           <!-- EVENT CRISIS LEVEL -->
           <div class="crisis-levels">
             <div class="group-title">Krisenivå</div>
-            <div class="crisis-level-list">
-              <div
-                v-for="{ level, color } in CRISIS_LEVEL_LIST"
-                :key="level"
-                class="crisis-level"
-                :style="{ backgroundColor: color }"
-                :class="{ 'active-crisis-level': isActive(level, selectedItem) }"
-              >
-                {{ level }}
-              </div>
+              <div class="crisis-level-list">
+                <div
+                  v-for="{ level, display, color } in crisisLevelDisplay"
+                  :key="level"
+                  class="crisis-level"
+                  :style="{ backgroundColor: color }"
+                  :class="{ 'active-crisis-level': isActive(level as keyof typeof CRISIS_LEVELS, selectedItem) }"
+                >
+                  {{ display }}
+                </div>
             </div>
           </div>
 
@@ -197,9 +203,11 @@ function handleEditClick(item: Marker | Event) {
   overflow-y: auto;
   overflow-x: hidden;
   word-break: break-word;
+
 }
 
 .content {
+  width: fit-content;
   position: relative;
   max-height: 90%;
   overflow-y: auto;
@@ -285,20 +293,19 @@ function handleEditClick(item: Marker | Event) {
 
 .crisis-levels {
   margin-top: 1rem;
-  width: 100%;
 }
 
 .crisis-level-list {
   display: flex;
   flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem;
+  justify-content: space-between; /* Ensures equal space between buttons */
+  gap: 10px; /* This defines the gap between the buttons */
+  width: 100%; /* Ensures the parent container takes the full width */
 }
 
 .crisis-level {
-  width: 100px;
-  padding: 0.25rem 0.5rem;
+  flex-grow: 1; /* Makes each crisis level button take up equal width */
+  padding: 0.25rem 0.5rem; /* Keeps the padding intact */
   font-weight: bold;
   color: var(--color-header-text);
   font-size: 15px;
@@ -306,6 +313,8 @@ function handleEditClick(item: Marker | Event) {
   text-align: center;
   transition: border 0.3s ease;
   border: 2px solid transparent;
+  text-align: center;
+  transition: box-shadow 0.3s ease, border 0.3s ease;
 }
 
 .active-crisis-level {
