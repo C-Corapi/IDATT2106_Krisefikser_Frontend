@@ -197,9 +197,11 @@ function handleEditClick(item: Marker | Event) {
   overflow-y: auto;
   overflow-x: hidden;
   word-break: break-word;
+
 }
 
 .content {
+  width: fit-content;
   position: relative;
   max-height: 90%;
   overflow-y: auto;
@@ -285,7 +287,6 @@ function handleEditClick(item: Marker | Event) {
 
 .crisis-levels {
   margin-top: 1rem;
-  width: 100%;
 }
 
 .crisis-level-list {
@@ -297,7 +298,7 @@ function handleEditClick(item: Marker | Event) {
 }
 
 .crisis-level {
-  width: 100px;
+  width: fit-content;
   padding: 0.25rem 0.5rem;
   font-weight: bold;
   color: var(--color-header-text);
