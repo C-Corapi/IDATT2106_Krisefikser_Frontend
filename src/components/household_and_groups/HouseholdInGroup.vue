@@ -60,7 +60,9 @@ async function loadAllAddresses() {
 
 <template>
   <ul class="entry-list">
-    <h2 v-if="households.length > 0 && !isEditable" class="entry-title">{{ listTitle }}</h2>
+    <li>
+      <h2 v-if="households.length > 0 && !isEditable" class="entry-title">{{ listTitle }}</h2>
+    </li>
     <li v-for="(household, index) in households" :key="household.id ?? index" class="entry">
       <EntryContainer
         :title="household.name"
