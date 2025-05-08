@@ -381,10 +381,10 @@ function handleDelete() {
   try {
     if (isEvent.value) {
       deleteEvent(localItem.value as Event);
+      emit('close');
     } else if (isMarker.value) {
       if (localItem.value.id !== undefined) {
         deleteMarker(localItem.value.id);
-        console.log('Deleting marker with ID:', localItem.value.id);
         emit('close');
       } else {
         console.warn('Cannot delete marker: ID is undefined');

@@ -232,6 +232,7 @@ onMounted(async () => {
         :createMarker="createMarker"
         :createEvent="createEvent"
         @update="(updatedItem) => selectedItem = updatedItem"
+        @close="(handleClose)"
       />
     </div>
   </div>

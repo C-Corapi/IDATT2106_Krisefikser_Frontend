@@ -21,7 +21,11 @@ const props = defineProps<{
 }>();
 
 // Emit selectedItem to the parent (MapView)
-const emit = defineEmits(['update:selectedItem', 'edit', 'close']);
+const emit = defineEmits<{
+  (e: 'update:selectedItem', item: Marker | Event): void;
+  (e: 'edit', item: Marker | Event): void;
+  (e: 'close'): void;
+}>();
 
 const handleItemSelect = (item: Marker | Event) => {
   console.log('TheMap selectedItem:', item); // This is to log the selected item for debugging
@@ -82,11 +86,6 @@ const eventIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
 
 // OVERLAY HANDLING
 const leafletMap = ref<any>(null);
-
-// Close overlay
-const closeOverlay = () => {
-  emit('close');
-};
 
 // Mount event and marker icons
 onMounted(async () => {
@@ -226,7 +225,7 @@ watch(() => props.selectedItem, (newVal) =>{
       <MapItemDetail
         :selected-item="selectedItem"
         :is-admin="props.isAdmin"
-        @close="closeOverlay"
+        @close="emit('close')"
         @edit="(item) => emit('edit', item)"
       />
     </LMap>
