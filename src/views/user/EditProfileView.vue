@@ -67,24 +67,25 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="edit-profile-container">
-    <h1>Rediger profil</h1>
-    <p class="description">Endre informasjonen din nedenfor og trykk "Lagre endringer".</p>
+  <main>
+    <div class="edit-profile-container">
+      <h1>Rediger profil</h1>
+      <p class="description">Endre informasjonen din nedenfor og trykk "Lagre endringer".</p>
 
-    <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
-    <div v-if="successMessage" class="success-message">{{ successMessage }}</div>
+      <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
+      <div v-if="successMessage" class="success-message">{{ successMessage }}</div>
 
-    <form @submit.prevent="handleUpdate">
-      <div class="form-columns">
-        <div class="column">
-          <FormInput
-            id="first_name"
-            :label="'Fornavn'"
-            :model-value="userDetails?.firstName ?? ''"
-            :placeholder="'Skriv inn fornavnet ditt'"
-            :required="true"
-            :is-valid="userDetails?.firstName ? validateName(userDetails?.firstName) : false"
-            @update:model-value="(value) => {
+      <form @submit.prevent="handleUpdate">
+        <div class="form-columns">
+          <div class="column">
+            <FormInput
+              id="first_name"
+              :label="'Fornavn'"
+              :model-value="userDetails?.firstName ?? ''"
+              :placeholder="'Skriv inn fornavnet ditt'"
+              :required="true"
+              :is-valid="userDetails?.firstName ? validateName(userDetails?.firstName) : false"
+              @update:model-value="(value) => {
                 console.log('Updating first name:', value);
                 if (userDetails) {
                   userDetails.firstName = value;
@@ -92,72 +93,73 @@ onMounted(() => {
                 console.log('Updated first name:', userDetails?.firstName);
 
             }"
-          />
+            />
 
-          <FormInput
-            id="last_name"
-            :label="'Etternavn'"
-            :model-value="userDetails?.lastName ?? ''"
-            :placeholder="'Skriv inn etternavnet ditt'"
-            :required="true"
-            :is-valid="userDetails?.lastName ? validateName(userDetails?.lastName) : false"
-            @update:model-value="(value) =>{
+            <FormInput
+              id="last_name"
+              :label="'Etternavn'"
+              :model-value="userDetails?.lastName ?? ''"
+              :placeholder="'Skriv inn etternavnet ditt'"
+              :required="true"
+              :is-valid="userDetails?.lastName ? validateName(userDetails?.lastName) : false"
+              @update:model-value="(value) =>{
                 console.log('Updating last name:', value);
                 if (userDetails) {
                   userDetails.lastName = value;
                 }
                 console.log('Updated last name:', userDetails?.lastName);
             }"
-          />
+            />
 
-          <FormInput
-            id="email"
-            :label="'E-post'"
-            :model-value="userDetails?.email ?? ''"
-            :placeholder="'Skriv inn e-posten din'"
-            :required="true"
-            :is-valid="userDetails?.email ? validateEmail(userDetails?.email) : false"
-            @update:model-value="(value) => {
+            <FormInput
+              id="email"
+              :label="'E-post'"
+              :model-value="userDetails?.email ?? ''"
+              :placeholder="'Skriv inn e-posten din'"
+              :required="true"
+              :is-valid="userDetails?.email ? validateEmail(userDetails?.email) : false"
+              @update:model-value="(value) => {
                 console.log('Updating email:', value);
                 if (userDetails) {
                   userDetails.email = value;
                 }
                 console.log('Updated email:', userDetails?.email);
             }"
-          />
+            />
+          </div>
         </div>
-      </div>
 
-      <div class="button-group">
-        <button type="submit" class="save-button">
-          <SaveIcon class="save-icon" /> Lagre endringer
-        </button>
-        <button type="button" class="change-password-button" @click="openChangePasswordModal">
-          <KeyIcon class="key-icon" /> Endre passord
-        </button>
-        <button type="button" class="delete-button" @click="openAlertModal">
-          <AlertIcon class="alert-icon" /> Slett konto
-        </button>
-      </div>
+        <div class="button-group">
+          <button type="submit" class="save-button">
+            <SaveIcon class="save-icon" /> Lagre endringer
+          </button>
+          <button type="button" class="change-password-button" @click="openChangePasswordModal">
+            <KeyIcon class="key-icon" /> Endre passord
+          </button>
+          <button type="button" class="delete-button" @click="openAlertModal">
+            <AlertIcon class="alert-icon" /> Slett konto
+          </button>
+        </div>
 
-      <ChangePasswordModal
-        :show="showChangePasswordModal"
-        @close="closeChangePasswordModal"
-        @confirm="handleUpdatePassword"
-      />
+        <ChangePasswordModal
+          :show="showChangePasswordModal"
+          @close="closeChangePasswordModal"
+          @confirm="handleUpdatePassword"
+        />
 
-      <AlertModal
-        v-if="showAlertModal"
-        title="Bekreft sletting"
-        description="Er du sikker på at du vil slette kontoen din? Denne handlingen kan ikke angres."
-        :confirmText="'Slett'"
-        :closeText="'Avbryt'"
-        :visible="showAlertModal"
-        @close="closeAlertModal"
-        @confirm="confirmDelete"
-      />
-    </form>
-  </div>
+        <AlertModal
+          v-if="showAlertModal"
+          title="Bekreft sletting"
+          description="Er du sikker på at du vil slette kontoen din? Denne handlingen kan ikke angres."
+          :confirmText="'Slett'"
+          :closeText="'Avbryt'"
+          :visible="showAlertModal"
+          @close="closeAlertModal"
+          @confirm="confirmDelete"
+        />
+      </form>
+    </div>
+  </main>
 </template>
 
 <style scoped>
@@ -197,8 +199,8 @@ onMounted(() => {
 button {
   display: flex;
   align-items: center;
-  justify-content: center; /* Optional, to center contents */
-  gap: 0.5rem; /* Adds space between icon and text */
+  justify-content: center;
+  gap: 0.5rem;
 }
 
 .save-icon,
