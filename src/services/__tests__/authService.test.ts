@@ -11,6 +11,7 @@ vi.mock('@/api/email');
 vi.mock('@/api/householdLocations');
 vi.mock('@/services/jwtService');
 vi.mock('@/services/userService');
+vi.mock('@/services/locationService');
 
 describe('authService', () => {
   beforeEach(() => {

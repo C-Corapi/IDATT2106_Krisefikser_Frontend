@@ -1,40 +1,23 @@
-import { describe, vi, expect, test, beforeEach } from 'vitest';
-import { setUserDecisionForLocationSharing,
-   getCurrentCoordinates, getFallbackLocationFromIP } from '../geolocation';
-import { setLocationSharing } from '../user';
+import { vi, test, beforeEach, describe, expect } from 'vitest'
+import { setLocationSharing } from '../../api/user'
+import locationService from '../locationService'
 
-vi.mock('../user', () => ({
+vi.mock('@/api/user', () => ({
   setLocationSharing: vi.fn(),
 }));
 
-vi.mock('../authentication', () => ({
-  isAuthenticated: true,
-}));
-
-const mockGetCurrentPosition = vi.fn();
-
 Object.defineProperty(global.navigator, 'geolocation', {
   value: {
-    getCurrentPosition: mockGetCurrentPosition,
+    getCurrentPosition: vi.fn(),
   },
   writable: true,
 });
 
-Object.defineProperty(global.navigator, 'permissions', {
-  value: {
-    query: vi.fn(),
-  },
-  writable: false,
-});
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  vi.spyOn(global.navigator.geolocation, 'getCurrentPosition').mockImplementation(
-    (success: any, error: any) => {}
-  );
-});
-
-describe('Geolocation', () => {
+describe('locationService', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
   test('setUserDecisionForLocationSharing should call setLocationSharing with true when user allows location access', async () => {
     const mockPosition = {
       coords: {
@@ -47,10 +30,9 @@ describe('Geolocation', () => {
       (success: any) => success(mockPosition)
     );
 
-    await setUserDecisionForLocationSharing();
+    await locationService.setUserDecisionForLocationSharing();
     expect(setLocationSharing).toHaveBeenCalledWith(true);
   });
-
   test('getCurrentCoordinates should return coordinates when geolocation is successful', async () => {
     const mockPosition = {
       coords: {
@@ -64,10 +46,9 @@ describe('Geolocation', () => {
       (success: any) => success(mockPosition)
     );
 
-    const coordinates = await getCurrentCoordinates();
+    const coordinates = await locationService.getCurrentCoordinates();
     expect(coordinates).toEqual([10, 20]);
   });
-
   test('getCurrentCoordinates should fallback to IP geolocation on error', async () => {
     const mockError = { code: 1, message: 'Permission denied' };
 
@@ -82,10 +63,9 @@ describe('Geolocation', () => {
       json: () => Promise.resolve({ latitude: 30, longitude: 40 }),
     } as any);
 
-    const coordinates = await getCurrentCoordinates();
+    const coordinates = await locationService.getCurrentCoordinates();
     expect(coordinates).toEqual(fallbackCoordinates);
   });
-
   test('getFallbackLocationFromIP should return coordinates from IP API', async () => {
     const mockIPApiResponse = { latitude: 10, longitude: 20 };
 
@@ -93,15 +73,14 @@ describe('Geolocation', () => {
       json: () => Promise.resolve(mockIPApiResponse),
     } as any);
 
-    const coordinates = await getFallbackLocationFromIP();
+    const coordinates = await locationService.getFallbackLocationFromIP();
     expect(coordinates).toEqual([10, 20]);
   });
-
   test('getFallbackLocationFromIP should return null when IP geolocation fails', async () => {
     vi.spyOn(global, 'fetch').mockRejectedValueOnce(new Error('Failed to fetch IP location'));
 
-    const coordinates = await getFallbackLocationFromIP();
+    const coordinates = await locationService.getFallbackLocationFromIP();
     expect(coordinates).toBeNull();
   });
-
 });
+
