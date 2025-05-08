@@ -24,6 +24,7 @@ import AlertModal from '@/components/common/AlertModal.vue';
 import FormInput from '@/components/common/FormInput.vue';
 import FormSelect from '@/components/common/FormSelect.vue';
 import FeedbackModal from '@/components/common/FeedbackModal.vue';
+import InfoModal from '@/components/common/InfoModal.vue';
 
 // =============================
 // PROPS / EMITS
@@ -54,6 +55,12 @@ const errorMessage = ref('');
 const isSubmitting = ref(false);
 const showFeedbackModal = ref(false);
 const showAlertModal = ref(false);
+const positionInfo = ref('Koordinatene må være i Norge \n'+
+  'Latitude: 57.0 - 71.5 \n' +
+  'Longitude: 2.0 - 34.0 \n\n' +
+  'F.eks har Gløs koordinatene: \n' +
+  'Latitude: 63.42 \n' +
+  'Longitude: 10.4 \n');
 
 // Validation states
 const isNameValid = ref(true); // For Marker only
@@ -578,7 +585,11 @@ if (isEvent.value && localItem.value) {
 
       <!-- EVENT POSITION -->
       <div class="group">
-        <div class="group-title">Posisjon</div>
+        <div class="group-title">Posisjon
+          <InfoModal
+          :text="positionInfo"
+          />
+        </div>
           <div class="group coordinates">
           <FormInput
             id="event-latitude"
