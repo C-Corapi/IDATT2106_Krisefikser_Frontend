@@ -1,41 +1,23 @@
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { ref, onMounted } from 'vue';
 import FormInput from '@/components/common/FormInput.vue';
 import ChangePasswordModal from '@/components/user/ChangePasswordModal.vue'
 import AlertModal from '@/components/common/AlertModal.vue'
-import { getCurrentUser, updateUser, updatePassword, deleteUser } from '@/api/user.ts';
 import type { UserDTO } from '@/types/dto/UserDTO.ts'
 import { validateEmail, validateName } from '@/util/inputValidation.ts';
-import { logout } from '@/api/authentication.ts'
+import type { UpdatePasswordDTO } from '@/types/dto/UpdatePasswordDTO';
+import { useUserStore } from '@/stores/userStore';
+import userService from '@/services/userService';
 
-const title = 'Rediger profil';
-const description = 'Endre informasjonen din nedenfor og trykk "Lagre endringer".';
+const userStore = useUserStore();
 
-const firstNameText = 'Fornavn';
-const firstNamePlaceholder = 'Skriv inn fornavnet ditt';
-const lastNameText = 'Etternavn';
-const lastNamePlaceholder = 'Skriv inn etternavnet ditt';
-const emailText = 'E-post';
-const emailPlaceholder = 'Skriv inn e-posten din';
-
-const changePasswordButton = 'Endre passord';
-const saveButton = 'Lagre endringer';
-const deleteButton = 'Slett konto';
-
-const router = useRouter();
+const userDetails = ref<UserDTO>();
 
 const errorMessage = ref('');
 const successMessage = ref('');
-const firstName = ref('');
-const lastName = ref('');
-const email = ref('');
+
 const showChangePasswordModal = ref(false);
 const showAlertModal = ref(false);
-
-const isFirstNameValid = ref<boolean | undefined>(undefined);
-const isLastNameValid = ref<boolean | undefined>(undefined);
-const isEmailValid = ref<boolean | undefined>(undefined);
 
 
 const openChangePasswordModal = () => {
@@ -44,11 +26,6 @@ const openChangePasswordModal = () => {
 
 const closeChangePasswordModal = () => {
   showChangePasswordModal.value = false;
-};
-
-const confirmChangePassword = async (payload: { oldPassword: string; newPassword: string }) => {
-  showChangePasswordModal.value = false;
-  await handleChangePassword(payload);
 };
 
 const openAlertModal = () => {
@@ -64,83 +41,32 @@ const confirmDelete = async () => {
   await handleDeleteUser();
 };
 
-watch(firstName, (value) => isFirstNameValid.value = validateName(value));
-watch(lastName, (value) => isLastNameValid.value = validateName(value));
-watch(email, (value) => {
-  email.value = value.trim().toLowerCase();
-  isEmailValid.value = validateEmail(value)
-});
-
-onMounted(async () => {
-  try {
-    const user = await getCurrentUser();
-    firstName.value = user.firstName;
-    lastName.value = user.lastName;
-    email.value = user.email;
-  } catch (error) {
-    console.error('Error fetching user data:', error);
-    errorMessage.value = 'Kunne ikke hente brukerdata.';
-  }
-});
-
 const handleUpdate = async () => {
-  if (!isFirstNameValid.value || !isLastNameValid.value || !isEmailValid.value) {
-    errorMessage.value = 'Vennligst fyll ut alle feltene korrekt.';
-    successMessage.value = '';
-    return;
-  }
-
-  try {
-    const userDto: UserDTO = {
-      firstName: firstName.value,
-      lastName: lastName.value,
-      email: email.value,
-      latitude: 0,
-      longitude: 0,
-      role: 'USER',
-      householdId: 0,
-    };
-
-    await updateUser(userDto);
-    successMessage.value = 'Profilen ble oppdatert!';
-    errorMessage.value = '';
-  } catch (error) {
-    console.error('Error updating user:', error);
-    errorMessage.value = 'Kunne ikke oppdatere profilen.';
-    successMessage.value = '';
+  if (userDetails.value) {
+    await userService.updateUserDetails(userDetails.value);
+  } else {
+    console.error('User details are undefined.');
   }
 };
 
-const handleChangePassword = async (payload: { oldPassword: string; newPassword: string }) => {
-  try {
-   await updatePassword(payload);
-
-    successMessage.value = 'Passordet ble oppdatert!';
-    errorMessage.value = '';
-  } catch (error) {
-    console.error('Error changing password:', error);
-    errorMessage.value = 'Kunne ikke endre passord.';
-    successMessage.value = '';
-  }
+const handleUpdatePassword = async (payload: UpdatePasswordDTO) => {
+  showChangePasswordModal.value = false;
+  await userService.userUpdatePassword(payload);
 };
 
 const handleDeleteUser = async () => {
-  try {
-    await deleteUser();
-    sessionStorage.clear();
-    await logout()
-    await router.push('/');
-  } catch (error) {
-    console.error('Error deleting user:', error);
-    errorMessage.value = 'Kunne ikke slette brukeren.';
-  }
+  await userService.deleteUser();
 };
+
+onMounted(() => {
+  userDetails.value = userStore.getUser();
+});
 </script>
 
 <template>
   <div class="edit-profile-container">
-    <h1>{{ title }}</h1>
-    <p class="description">{{ description }}</p>
+    <h1>Rediger profil</h1>
+    <p class="description">Endre informasjonen din nedenfor og trykk "Lagre endringer".</p>
 
     <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
     <div v-if="successMessage" class="success-message">{{ successMessage }}</div>
@@ -150,46 +76,65 @@ const handleDeleteUser = async () => {
         <div class="column">
           <FormInput
             id="first_name"
-            :label="firstNameText"
-            :model-value="firstName"
-            :placeholder="firstNamePlaceholder"
+            :label="'Fornavn'"
+            :model-value="userDetails?.firstName ?? ''"
+            :placeholder="'Skriv inn fornavnet ditt'"
             :required="true"
-            :is-valid="isFirstNameValid"
-            @update:model-value="(value) => (firstName = value)"
+            :is-valid="userDetails?.firstName ? validateName(userDetails?.firstName) : false"
+            @update:model-value="(value) => {
+                console.log('Updating first name:', value);
+                if (userDetails) {
+                  userDetails.firstName = value;
+                }
+                console.log('Updated first name:', userDetails?.firstName);
+
+            }"
           />
 
           <FormInput
             id="last_name"
-            :label="lastNameText"
-            :model-value="lastName"
-            :placeholder="lastNamePlaceholder"
+            :label="'Etternavn'"
+            :model-value="userDetails?.lastName ?? ''"
+            :placeholder="'Skriv inn etternavnet ditt'"
             :required="true"
-            :is-valid="isLastNameValid"
-            @update:model-value="(value) => (lastName = value)"
+            :is-valid="userDetails?.lastName ? validateName(userDetails?.lastName) : false"
+            @update:model-value="(value) =>{
+                console.log('Updating last name:', value);
+                if (userDetails) {
+                  userDetails.lastName = value;
+                }
+                console.log('Updated last name:', userDetails?.lastName);
+            }"
           />
 
           <FormInput
             id="email"
-            :label="emailText"
-            :model-value="email"
-            :placeholder="emailPlaceholder"
+            :label="'E-post'"
+            :model-value="userDetails?.email ?? ''"
+            :placeholder="'Skriv inn e-posten din'"
             :required="true"
-            :is-valid="isEmailValid"
-            @update:model-value="(value) => (email = value)"
+            :is-valid="userDetails?.email ? validateEmail(userDetails?.email) : false"
+            @update:model-value="(value) => {
+                console.log('Updating email:', value);
+                if (userDetails) {
+                  userDetails.email = value;
+                }
+                console.log('Updated email:', userDetails?.email);
+            }"
           />
         </div>
       </div>
 
       <div class="button-group">
-        <button type="button" class="change-password-button" @click="openChangePasswordModal">{{ changePasswordButton }}</button>
-        <button type="submit" class="save-button">{{ saveButton }}</button>
-        <button type="button" class="delete-button" @click="openAlertModal">{{ deleteButton }}</button>
+        <button type="button" class="change-password-button" @click="openChangePasswordModal">Endre passord</button>
+        <button type="submit" class="save-button">Lagre endringer</button>
+        <button type="button" class="delete-button" @click="openAlertModal">Slett konto</button>
       </div>
 
       <ChangePasswordModal
         :show="showChangePasswordModal"
         @close="closeChangePasswordModal"
-        @confirm="confirmChangePassword"
+        @confirm="handleUpdatePassword"
       />
 
       <AlertModal

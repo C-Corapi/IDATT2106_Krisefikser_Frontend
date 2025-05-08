@@ -8,7 +8,7 @@ const props = withDefaults(defineProps<{
   confirmText?: string;
   inputLabel?: string;
   inputPlaceholder?: string;
-  inputValidation?: (value: string) => boolean;
+  inputValidation?: (value: string) => boolean | undefined;
   isSubmitting?: boolean;
   isRequestSent?: boolean;
   closeText?: string;
@@ -52,7 +52,7 @@ const handleFormSubmit = () => {
             :placeholder="inputPlaceholder"
             :required="true"
 
-            :is-valid="inputValidation !== undefined ? inputValidation(inputValue) : undefined"
+            :is-valid="inputValue && inputValidation ? inputValidation(inputValue) : undefined"
             @update:model-value="(value) => (inputValue = value)"
           />
           <div class="modal-footer">

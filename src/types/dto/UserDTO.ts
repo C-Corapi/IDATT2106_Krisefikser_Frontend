@@ -6,6 +6,6 @@ export interface UserDTO {
   latitude: number;
   longitude: number;
   role: string;
-  householdId: number;
+  householdId?: number;
   locationSharingEnabled?: boolean;
 }
