@@ -1,10 +1,8 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import * as apiAuthentication from '../authentication';
-import * as apiGeolocation from '../geolocation';
-import * as apiUser from '../user';
-import * as wsClient from '../client/wsClient';
 import { authClient } from '../client/authClient';
 
+vi.mock('../../services/locationService');
 
 vi.mock('../client/authClient', () => ({
   authClient: {
@@ -54,9 +52,6 @@ describe('Authentication', () => {
       }
     });
 
-    vi.spyOn(apiAuthentication, 'initUser').mockImplementation(() => {});
-    vi.spyOn(apiGeolocation, 'setUserDecisionForLocationSharing').mockImplementation(() => {});
-
     await apiAuthentication.login(username, password);
 
     expect(authClient.post).toHaveBeenCalledWith('/login', {
@@ -77,9 +72,6 @@ describe('Authentication', () => {
       }
     });
 
-    vi.spyOn(apiAuthentication, 'initUser').mockImplementation(() => {});
-    vi.spyOn(apiGeolocation, 'setUserDecisionForLocationSharing').mockImplementation(() => {});
-
     await apiAuthentication.verifyAdminCode(username, code)
 
     expect(authClient.post).toHaveBeenCalledWith(`/admin/verify/${username}/${code}`);
@@ -96,9 +88,6 @@ describe('Authentication', () => {
         accessToken: 'mock-token'
       }
     });
-
-    vi.spyOn(apiAuthentication, 'initUser').mockImplementation(() => {});
-    vi.spyOn(apiGeolocation, 'setUserDecisionForLocationSharing').mockImplementation(() => {});
 
     await apiAuthentication.verifyCode(username, code)
 

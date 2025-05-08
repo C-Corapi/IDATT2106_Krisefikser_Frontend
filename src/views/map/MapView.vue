@@ -6,9 +6,7 @@ import AdminSidebar from '@/components/map/MapAdminSidebar.vue';
 import AdminHeader from '@/components/map/MapAdminHeader.vue';
 import AdminItem from '@/components/map/MapAdminItem.vue';
 
-import { hasHousehold } from '@/api/household';
 import { locations } from '@/api/householdLocations';
-import { getCurrentCoordinates } from '@/api/geolocation';
 
 import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '@/api/mapMarker';
 import type { MarkerCategory } from '@/types/Marker';
@@ -23,6 +21,7 @@ import { EVENT_CATEGORIES } from '@/types/Event';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 import { isAdmin, isAuthenticated, isTokenValid } from '@/services/jwtService';
 import userService from '@/services/userService';
+import locationService from '@/services/locationService.ts'
 
 const markers = ref<Marker[]>([]);
 const loading = ref(false);
@@ -45,7 +44,7 @@ const handleSelectedItemUpdate = (item: Marker | Event) => {
 
 const getUserLocation = async () => {
   console.log('Fetching user location...');
-  const coordinates = await getCurrentCoordinates();
+  const coordinates = await locationService.getCurrentCoordinates();
   if (coordinates) {
     const [latitude, longitude] = coordinates;
     const marker = createPublicPositionMarker();

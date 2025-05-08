@@ -1,12 +1,11 @@
 import { login, register, verifyAdminCode } from '@/api/authentication';
 import type { Ref } from 'vue';
 import { requestResetPasswordLink } from '@/api/email';
-import {
-  unsubscribeFromLocations
-} from '@/api/householdLocations'
+import { unsubscribeFromLocations } from '@/api/householdLocations'
 import { removeJwt, removeRefreshToken, setJwt } from './jwtService';
 import userService from './userService';
 import type { RegisterRequest } from '@/types/dto/RegisterRequest';
+import locationService from '@/services/locationService.ts'
 
 
 const authService = {
@@ -15,6 +14,7 @@ const authService = {
       const response = await login(email, password);
       if (response.status === 200) {
         setJwt(response.data.accessToken ?? null);
+        await locationService.setUserDecisionForLocationSharing();
         await userService.fetchCurrentUser();
       }
     } catch (error: any) {
@@ -33,6 +33,7 @@ const authService = {
       const response = await register(registerRequest);
       if (response.status === 200) {
         setJwt(response.data.accessToken ?? null);
+        await locationService.setUserDecisionForLocationSharing();
         await userService.fetchCurrentUser();
       };
     } catch (error: any) {
