@@ -7,6 +7,7 @@
   import PrivacyAgreementModal from '@/components/user/PrivacyAgreementModal.vue';
   import { verifyCode } from '@/api/authentication.ts';
   import { sendEmailVerification} from '@/api/email'
+  import type { AxiosError } from 'axios';
   import AlertModal from '@/components/common/AlertModal.vue';
   import {
     validateCodeFormat,
@@ -14,6 +15,7 @@
     validatePassword,
     validateName,
     validateRepeatPassword } from '@/util/inputValidation.ts';
+import authService from '@/services/authService';
 
   const title = 'Opprett bruker';
   const description = 'Vennligst oppgi nødvendig informasjon for å registrere deg.';
@@ -75,11 +77,6 @@
   };
 
 
-  const handleConfirm = async (inputValue: string) => {
-      console.log('Admin verification code:', inputValue);
-      await handleUserVerification(inputValue);
-  };
-
   const openVerificationModal = () => {
     verificationModalTitle.value = 'Verifiser e-post';
     verificationModalDescription.value = 'Skriv inn koden du har mottatt på e-post for å verifisere deg.';
@@ -103,13 +100,13 @@
       const response = await verifyCode(registerRequest.value.email, code);
       if (response && registerRequest.value) {
         errorMessage.value = '';
-        await register(registerRequest.value);
+        await authService.authRegister(registerRequest.value);
         router.push('/profile');
       } else {
         errorMessage.value = 'Ugyldig kode.';
       }
-    } catch (error) {
-      errorMessage.value = 'Verifisering feilet.';
+    } catch (error: any) {
+      errorMessage.value = error.message || 'Verifisering feilet.';
       console.error('Registration failed:', error);
     }
   };
@@ -250,7 +247,7 @@
       :closeText="verificationModalCloseText"
       :visible="showVerificationModal"
       @close="showVerificationModal = false"
-      @confirm="handleConfirm"
+      @confirm="handleUserVerification"
     />
     </div>
 </template>

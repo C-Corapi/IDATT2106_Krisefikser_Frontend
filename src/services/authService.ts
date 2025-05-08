@@ -2,13 +2,9 @@ import { login, register, verifyAdminCode } from '@/api/authentication';
 import type { Ref } from 'vue';
 import { requestResetPasswordLink } from '@/api/email';
 import {
-  fetchLocations,
-  subscribeToLocations,
   unsubscribeFromLocations
 } from '@/api/householdLocations'
-import { isAuthenticated, removeJwt, removeRefreshToken, setJwt } from './jwtService';
-import { createWsClient } from '@/api/client/wsClient';
-import { setUserDecisionForLocationSharing } from '@/api/geolocation';
+import { removeJwt, removeRefreshToken, setJwt } from './jwtService';
 import userService from './userService';
 import type { RegisterRequest } from '@/types/dto/RegisterRequest';
 
