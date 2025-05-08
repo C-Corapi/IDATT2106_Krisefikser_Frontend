@@ -415,7 +415,7 @@ function handleDelete() {
     <div class="group admin">
       <div class="admin-btn-group">
         <div class="admin-btn-left">
-          <button class="admin-btn save" @click="handleSave" aria-label="'Lagre Endringer'">
+          <button class="admin-btn save" @click="handleSave" aria-label="'Lagre endringer'">
             <Check :size="20" />
           </button>
           <button class="admin-btn restore" @click="handleRestore" aria-label="'Angre på endringer'">
