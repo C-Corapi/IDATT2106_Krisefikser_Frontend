@@ -3,6 +3,10 @@ import { apiClient } from '../client/apiClient';
 import * as apiHouseholdLocations from '../householdLocations';
 import * as wsClient from '../client/wsClient';
 import * as auth from '../authentication';
+import { useUserStore } from '@/stores/userStore';
+import { createPinia, setActivePinia } from 'pinia';
+
+
 
 vi.mock('../client/wsClient', async () => {
   const actual = await vi.importActual<typeof import('../client/wsClient')>('../client/wsClient');
@@ -14,6 +18,9 @@ vi.mock('../client/wsClient', async () => {
     },
   };
 });
+
+
+
 
 vi.mock('../client/apiClient', () => ({
   apiClient: {
@@ -50,6 +57,7 @@ describe('HouseholdLocations', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    setActivePinia(createPinia());
   });
 
   test('Fetch locations', async () => {
@@ -60,8 +68,9 @@ describe('HouseholdLocations', () => {
   });
 
   test('Subscribe to locations', async () => {
-    const id = '1';
-    vi.spyOn(auth, 'getHouseholdId').mockImplementation(() => id);
+    const id = 1;
+    const userStore = useUserStore();
+    userStore.householdId = id;
 
     const handlerSpy = vi.fn();
     const subscribeSpy = vi.spyOn(wsClient.wsClientSubscriptions, 'subscribeToTopic')
@@ -76,8 +85,9 @@ describe('HouseholdLocations', () => {
   });
 
   test('Unsubscribe from locations', async () => {
-    const id = '1';
-    vi.spyOn(auth, 'getHouseholdId').mockImplementation(() => id);
+    const id = 1;
+    const userStore = useUserStore();
+    userStore.householdId = id;
 
     const unsubscribeSpy = vi.spyOn(wsClient.wsClientSubscriptions, 'unsubscribeFromTopic');
 
@@ -87,13 +97,14 @@ describe('HouseholdLocations', () => {
   });
 
   test('Publish my location', async () => {
-    const id = '1';
+    const id = 1;
     const mockData = {
         email: 'example@test.no',
         latitude: 12,
         longitude: 5
     }
-    vi.spyOn(auth, 'getHouseholdId').mockImplementation(() => id);
+    const userStore = useUserStore();
+    userStore.householdId = id;
 
     const publishMessageSpy = vi.spyOn(wsClient, 'publishMessage');
 

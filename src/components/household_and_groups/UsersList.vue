@@ -1,14 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
-import HouseholdCard from '@/components/household_and_groups/HouseholdCard.vue';
+import { ref } from 'vue';
 import type { UserDTO } from '@/types/dto/UserDTO';
-import { getUserId } from '@/api/authentication';
 import type { MemberDto } from '@/types/dto/MemberDto';
 import ListEntry from './ListEntry.vue';
 import { addMember, setHouseholdOwner, updateMember } from '@/api/household';
 import MemberInput from './MemberInput.vue';
 import AlertModal from '../common/AlertModal.vue';
 import router from '@/router';
+import { getUserId } from '@/services/jwtService';
 
 const props = defineProps({
   id: {
@@ -52,7 +51,9 @@ const isOwner = (userId: Number) => {
 };
 
 const isCurrentUser = (userId: Number) => {
-  return userId === getUserId();
+  const jwtId = getUserId();
+  console.log('Current user ID:', jwtId);
+  return userId === jwtId;
 };
 
 function isUserDTO(user: UserDTO | MemberDto): user is UserDTO {

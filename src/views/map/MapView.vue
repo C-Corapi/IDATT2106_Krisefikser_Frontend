@@ -6,9 +6,7 @@ import AdminSidebar from '@/components/map/MapAdminSidebar.vue';
 import AdminHeader from '@/components/map/MapAdminHeader.vue';
 import AdminItem from '@/components/map/MapAdminItem.vue';
 
-import { isAuthenticated } from '@/api/authentication';
 import { hasHousehold } from '@/api/household';
-import { isAdmin } from '@/api/authentication';
 import { locations } from '@/api/householdLocations';
 import { getCurrentCoordinates } from '@/api/geolocation';
 
@@ -23,6 +21,8 @@ import type { EventCategories } from '@/types/Event';
 import { events, getAllEvents, subscribeToEvents } from '@/api/mapEvent';
 import { EVENT_CATEGORIES } from '@/types/Event';
 import { MARKER_CATEGORIES } from '@/types/Marker';
+import { isAdmin, isAuthenticated, isTokenValid } from '@/services/jwtService';
+import userService from '@/services/userService';
 
 const markers = ref<Marker[]>([]);
 const loading = ref(false);
@@ -43,13 +43,16 @@ const handleSelectedItemUpdate = (item: Marker | Event) => {
 // =============================
 
 const getUserLocation = async () => {
+  console.log('Fetching user location...');
   const coordinates = await getCurrentCoordinates();
   if (coordinates) {
+
     const [latitude, longitude] = coordinates;
     const marker = createPublicPositionMarker();
     marker.latitude = latitude;
     marker.longitude = longitude;
     markers.value.push(marker);
+    console.log('User location:', coordinates);
 
     // Set the map center to the user's location
     mapCenterCoordinates.value = [latitude, longitude];
@@ -97,7 +100,6 @@ const filteredEvents = computed(() =>
 // ADMIN
 // =============================
 
-const userIsAdmin = isAdmin.value ?? false;
 const createMarker = ref(false); // Flag to show marker creation modal
 const createEvent = ref(false); // Flag to show event creation modal
 const isEditing = ref(false); // Flag to indicate if the item is being edited
@@ -152,12 +154,11 @@ onMounted(async () => {
     let fetchedMeetingPoint: Marker | null = null;
 
     // If the user is authenticated, fetch household-specific and meeting point markers
-    if (isAuthenticated.value) {
+    console.log('isAuthenticated:', isAuthenticated.value);
+    if (isAuthenticated.value && userService.isUserInhousehold()) {
       fetchedHousehold = await getMarkerByHousehold(); // Fetch user's household marker
       fetchedMeetingPoint = await getMeetingPointMarkerByHousehold(); // Fetch meeting point marker
-    }
-
-    if (!isAuthenticated.value) {
+    } else {
       getUserLocation(); // Get user's location if not authenticated
     }
 
@@ -205,7 +206,7 @@ onMounted(async () => {
         v-else
         :markers="filteredMarkers"
         :events="filteredEvents"
-        :is-admin="userIsAdmin"
+        :is-admin="isAdmin || false"
         :selected-item="selectedItem"
         :center="mapCenterCoordinates"
         @update:selectedItem="handleSelectedItemUpdate"
