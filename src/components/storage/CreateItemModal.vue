@@ -133,7 +133,7 @@ watch(() => props.isOpen, (newVal) => {
   <div v-if="isOpen" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-header">
-        <button class="modal-button" @click="onClose">×</button>
+        <button class="modal-button" @click="onClose">Lukk</button>
       </div>
       <h2 class="modal-title">Legg til ny</h2>
       <form @submit.prevent="handleSubmit">
