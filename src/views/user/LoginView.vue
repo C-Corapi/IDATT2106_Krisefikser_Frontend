@@ -2,61 +2,34 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router';
 import FormInput from '@/components/common/FormInput.vue';
-import { login, verifyAdminCode } from '@/api/authentication.ts';
 import AlertModal from '@/components/common/AlertModal.vue';
-import { validateCodeFormat, validateEmail } from '@/util/inputValidation.ts';
+import { validateCodeFormat, validateEmail, validatePasswordFormat } from '@/util/inputValidation.ts';
 import { requestResetPasswordLink } from '@/api/email';
+import authService from '@/services/authService';
 
-//Labels
-const title = 'Logg inn';
-const description = 'Vennligst skriv inn påkrevde opplysninger for å logge inn.';
-const emailText = 'E-post';
-const emailPlaceholder = 'Skriv inn e-posten din';
-const passwordText = 'Passord';
-const passwordPlaceholder = 'Skriv inn passordet ditt';
-const forgotPassword = 'Glemt passord?';
-const loginButton = 'Logg inn';
-const newUser = 'Ny bruker?';
-const goToRegister = 'Registrer deg her';
 
 const router = useRouter();
 
 //Form and validation state
 const email = ref('');
 const password = ref('');
-const role = ref('');
-const isEmailValid = ref<boolean>();
-const isPasswordValid = ref<boolean>();
 const errorMessage = ref('');
-const isSubmitting = ref(false);
-const isRequestSent = ref(false);
 
 //Lockout state
 const failedAttempts = ref(0);
 const lockUntil = ref<Date | null>(null);
 const remainingTime = ref('');
-let interval: number | undefined;
+let interval: ReturnType<typeof setInterval> | undefined;
 
 // Modal visibility state
 const showModal = ref(false);
-const modalTitle = ref('Glemt passord?');
-const modalDescription = ref('Skriv inn e-posten din for å tilbakestille passordet ditt.');
-const modalInputLabel = ref('E-post');
-const modalInputPlaceholder = ref('Skriv inn e-posten din');
+const modalTitle = ref('');
+const modalDescription = ref('');
+const modalInputLabel = ref('');
+const modalInputPlaceholder = ref('');
 const isAdminModal = ref(false);
-const modalConfirmText = ref('Tilbakestill passord');
-const modalCloseText = ref('Lukk');
-
-const validatePassword = (password: string): boolean => /^[a-zA-Z0-9@#$!%^&*\-_]{8,40}$/.test(password);
-
-watch(password, (newValue) => {
-  isPasswordValid.value = validatePassword(newValue);
-});
-
-watch(email, (newValue) => {
-  email.value = newValue.trim().toLowerCase()
-  isEmailValid.value = validateEmail(newValue);
-});
+const modalConfirmText = ref('');
+const modalCloseText = ref('');
 
 const routeToRegistration = () => {
   router.push({ path: '/register' });
@@ -105,30 +78,6 @@ onMounted(async () => {
   }
 });
 
-const handleLogin = async () => {
-  if (!canAttemptLogin.value) {
-    startCountdown();
-    return;
-  }
-
-  try {
-    const response = await login(email.value, password.value);
-    if (!response) {
-      errorMessage.value = 'Feil e-post eller passord.';
-      return;
-    }
-    errorMessage.value = '';
-    router.push({ path: '/profile' });
-  } catch (error: any) {
-    console.error('Error in login', error);
-    if (error.response && error.response.status === 403) {
-      openAdminVerificationModal();
-    } else {
-      errorMessage.value = "Feil e-post eller passord.";
-      console.error('Login failed:', error);
-    }
-  }
-};
 
 const openForgotPasswordModal = () => {
   isAdminModal.value = false;
@@ -139,8 +88,6 @@ const openForgotPasswordModal = () => {
   modalConfirmText.value = 'Tilbakestill passord';
   modalCloseText.value = 'Lukk';
   showModal.value = true;
-  isRequestSent.value = false;
-  isSubmitting.value = false;
   isAdminModal.value = false;
 };
 
@@ -153,27 +100,10 @@ const openAdminVerificationModal = () => {
   modalConfirmText.value = 'Verifiser';
   modalCloseText.value = 'Lukk';
   showModal.value = true;
-  isRequestSent.value = false;
-  isSubmitting.value = false;
 };
 
-const handleResetPassword = async (email: string) => {
-  console.log('Resetting password for email:', email);
-  try {
-    isSubmitting.value = true;
-    await requestResetPasswordLink(email);
-    errorMessage.value = '';
-    isSubmitting.value = false;
-    isRequestSent.value = true;
-    showModal.value = false;
-  } catch (error) {
-    errorMessage.value = 'Tilbakestilling av passord feilet.';
-    console.error('Error resetting password:', error);
-  }
-};
 
-const handleConfirm = async (inputValue: string) => {
-
+const modalConfirm = async (inputValue: string) => {
   if (isAdminModal.value) {
     console.log('Admin verification code:', inputValue);
     await handleAdminVerification(inputValue);
@@ -182,32 +112,50 @@ const handleConfirm = async (inputValue: string) => {
   }
 };
 
-const handleAdminVerification = async (code: string) => {
-  console.log('Verifying admin code:', code);
-  if (!code) {
-    errorMessage.value = 'Koden er ugyldig.';
+const handleLogin = async () => {
+  if (!canAttemptLogin.value) {
+    startCountdown();
     return;
   }
-  try {
-    isSubmitting.value = true;
-    const response = await verifyAdminCode(email.value, code);
-    if (response) {
-      errorMessage.value = '';
-      router.push({ path: '/profile' });
+  try{
+    await authService.authLogin(email.value, password.value, openAdminVerificationModal);
+  } catch (error) {
+    if (error instanceof Error && error.message === 'Invalid email or password') {
+      errorMessage.value = 'Ugyldig e-post eller passord. Vennligst prøv igjen.';
+    } else if (error instanceof Error && error.message === 'User is not verified') {
+      errorMessage.value = 'Brukeren er ikke verifisert. Sjekk e-posten din for å bekrefte kontoen din.';
     } else {
-      errorMessage.value = 'Ugyldig kode.';
+      errorMessage.value = 'Feil under innlogging. Vennligst prøv igjen.';
     }
-  } catch (error: any) {
-    errorMessage.value = 'Verifisering feilet.';
-    console.error('Login failed:', error);
+    return;
   }
+  router.push({ path: '/profile' });
+};
+
+const handleAdminVerification = async (code: string) => {
+  try {
+    await authService.authAdminVerify(email.value, code);
+  } catch (error) {
+    if (error instanceof Error && error.message === 'Invalid verification code') {
+      errorMessage.value = 'Ugyldig verifikasjonskode. Vennligst prøv igjen.';
+    } else {
+      errorMessage.value = 'Feil under verifisering. Vennligst prøv igjen.';
+    }
+    return;
+  }
+  router.push({ path: '/profile' });
+};
+
+const handleResetPassword = async (email: string) => {
+
+  await authService.authResetPassword(email, errorMessage, showModal);
 };
 </script>
 
 <template>
   <div class="login-container">
-    <h1>{{ title }}</h1>
-    <p>{{ description }}</p>
+    <h1>Logg inn</h1>
+    <p>Vennligst skriv inn påkrevde opplysninger for å logge inn.</p>
 
     <!-- Error message display -->
     <div v-if="errorMessage" class="error-message">
@@ -219,39 +167,39 @@ const handleAdminVerification = async (code: string) => {
           <div class="column">
             <FormInput
               id="email"
-              :label="emailText"
+              :label="'E-post'"
               :model-value="email"
-              :placeholder="emailPlaceholder"
+              :placeholder="'Skriv inn e-posten din'"
               :required="true"
-              :is-valid="isEmailValid"
+              :is-valid="email ? validateEmail(email) : undefined"
               @update:model-value="(value) => (email = value)"
             />
 
             <FormInput
               id="password"
-              :label="passwordText"
+              :label="'Passord'"
               :model-value="password"
-              :placeholder="passwordPlaceholder"
+              :placeholder="'Skriv inn passordet ditt'"
               :required="true"
-              :is-valid="isPasswordValid"
+              :is-valid="password ? validatePasswordFormat(password) : undefined"
               type="password"
               @update:model-value="(value: string) => (password = value)"
             />
 
             <p @click="openForgotPasswordModal" class="forgottenPassword">
-              {{ forgotPassword }}
+              Glemt passord?
             </p>
           </div>
         </div>
         <div>
-          <button type="submit" :style="{ marginTop: '50px' }">{{ loginButton }}</button>
+          <button type="submit" :style="{ marginTop: '50px' }">Logg inn</button>
         </div>
       </form>
     </div>
 
     <div class="card">
-      <h3>{{ newUser }}</h3>
-      <button class="register" @click="routeToRegistration">{{ goToRegister }}</button>
+      <h3>Ny bruker?</h3>
+      <button class="register" @click="routeToRegistration">Registrer deg her</button>
     </div>
       <AlertModal
         v-if="showModal"
@@ -260,12 +208,11 @@ const handleAdminVerification = async (code: string) => {
         :input-label="modalInputLabel"
         :input-placeholder="modalInputPlaceholder"
         :input-validation="isAdminModal ? validateCodeFormat : validateEmail"
-        :is-submitting="isSubmitting"
         :confirmText="modalConfirmText"
         :closeText="modalCloseText"
         :visible="showModal"
         @close="showModal = false"
-        @confirm="handleConfirm"
+        @confirm="modalConfirm"
       />
     </div>
 </template>

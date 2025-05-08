@@ -24,6 +24,7 @@ import AlertModal from '@/components/common/AlertModal.vue';
 import FormInput from '@/components/common/FormInput.vue';
 import FormSelect from '@/components/common/FormSelect.vue';
 import FeedbackModal from '@/components/common/FeedbackModal.vue';
+import InfoModal from '@/components/common/InfoModal.vue';
 
 // =============================
 // PROPS / EMITS
@@ -45,8 +46,6 @@ const emit = defineEmits<{
 // STATE / REFS
 // =============================
 const backup = ref<Marker | Event | null>(null);
-const startTime = ref<Date>();
-const endTime = ref<Date>();
 const localItem = ref<Marker | Event | null>(null);
 const createMode = ref(false);
 const editMode = ref(props.isEditing);
@@ -54,6 +53,12 @@ const errorMessage = ref('');
 const isSubmitting = ref(false);
 const showFeedbackModal = ref(false);
 const showAlertModal = ref(false);
+const positionInfo = ref('Koordinatene må være i Norge \n'+
+  'Latitude: 57.0 - 71.5 \n' +
+  'Longitude: 2.0 - 34.0 \n\n' +
+  'F.eks har Gløs koordinatene: \n' +
+  'Latitude: 63.42 \n' +
+  'Longitude: 10.4 \n');
 
 // Validation states
 const isNameValid = ref(true); // For Marker only
@@ -171,8 +176,6 @@ watch(
 watch(
   () => [
     localItem.value,
-    startTime.value,
-    endTime.value,
   ],
   () => {
     validateAll();
@@ -268,8 +271,8 @@ function validateAll() {
   } else if (isEvent.value) {
     const event = localItem.value as Event;
     const radiusResult = validateRadius(event.radius);
-    const startTimeResult = validateStartTime(startTime.value);
-    const endTimeResult = validateEndTime(endTime.value, startTime.value);
+    const startTimeResult = validateStartTime(event.startTime);
+    const endTimeResult = validateEndTime(event.endTime, event.startTime);
 
     isRadiusValid.value = radiusResult.isValid;
     isStartTimeValid.value = startTimeResult.isValid;
@@ -312,21 +315,13 @@ async function handleSave() {
   try {
     if (isEvent.value) {
       const event = localItem.value as Event;
-      if (!startTime.value || !endTime.value) {
-        errorMessage.value = 'Tid må være angitt';
-        feedbackType.value = 'error';
-        showFeedbackModal.value = true;
-        return;
-      }
-      event.startTime = startTime.value;
-      event.endTime = endTime.value;
-
       if (createMode.value) {
         await createEvent(event);
         successMessage.value = 'Lagret';
       } else {
         await updateEvent(event);
         successMessage.value = 'Oppdatering vellykket';
+        emit('update', event);
       }
     } else if (isMarker.value) {
       if (createMode.value) {
@@ -335,6 +330,7 @@ async function handleSave() {
       } else {
         await updateMarker(localItem.value as Marker);
         successMessage.value = 'Oppdatert, refresh nettside for å se';
+        emit('update', localItem.value);
       }
     }
 
@@ -365,10 +361,6 @@ function handleRestore() {
   }
   console.log('Restoring from backup:', backup.value);
   localItem.value = JSON.parse(JSON.stringify(backup.value));
-  if (isEventType(backup.value)) {
-    startTime.value = new Date(backup.value.startTime);
-    endTime.value = new Date(backup.value.endTime);
-  }
   errorMessage.value = '';
   successMessage.value = 'Gjennopprettet';
   feedbackType.value = 'success';
@@ -381,10 +373,10 @@ function handleDelete() {
   try {
     if (isEvent.value) {
       deleteEvent(localItem.value as Event);
+      emit('close');
     } else if (isMarker.value) {
       if (localItem.value.id !== undefined) {
         deleteMarker(localItem.value.id);
-        console.log('Deleting marker with ID:', localItem.value.id);
         emit('close');
       } else {
         console.warn('Cannot delete marker: ID is undefined');
@@ -407,11 +399,6 @@ function handleDelete() {
     showFeedbackModal.value = true;
     console.error('Delete failed:', error);
   }
-}
-
-if (isEvent.value && localItem.value) {
-  console.log('Event Start Time:', (localItem.value as Event).startTime);
-  console.log('Event End Time:', (localItem.value as Event).endTime);
 }
 
 </script>
@@ -549,7 +536,7 @@ if (isEvent.value && localItem.value) {
           :model-value="formatDateInput((localItem as Event).startTime)"
           :is-valid="isStartTimeValid"
           @update:model-value="(event) => {
-            startTime = event;
+            (localItem as Event).startTime = event;
           }"
         />
         <FormInput
@@ -559,7 +546,7 @@ if (isEvent.value && localItem.value) {
           :model-value="formatDateInput((localItem as Event).endTime)"
           :is-valid="isEndTimeValid"
           @update:model-value="(event) => {
-            endTime = event;
+            (localItem as Event).endTime = event;
           }"
         />
       </div>
@@ -578,7 +565,11 @@ if (isEvent.value && localItem.value) {
 
       <!-- EVENT POSITION -->
       <div class="group">
-        <div class="group-title">Posisjon</div>
+        <div class="group-title">Posisjon
+          <InfoModal
+          :text="positionInfo"
+          />
+        </div>
           <div class="group coordinates">
           <FormInput
             id="event-latitude"

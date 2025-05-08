@@ -9,6 +9,13 @@ import MapItemDetail from './MapItemDetail.vue';
 import type { Marker } from '@/types/Marker';
 import type { Event } from '@/types/Event.ts';
 import { CRISIS_LEVELS } from '../../util/useMapIcons.ts';
+import { useUserStore } from '@/stores/userStore.ts';
+import { isAuthenticated } from '@/services/jwtService.ts';
+import type { UpdateLocationDto } from '@/types/dto/UpdateLocationDto.ts';
+import { publishMyLocation } from '@/api/householdLocations.ts';
+import { createWsClient } from '@/api/client/wsClient.ts';
+import { setUserDecisionForLocationSharing } from '@/api/geolocation.ts';
+import userService from '@/services/userService.ts';
 
 // Props
 const props = defineProps<{
@@ -20,8 +27,14 @@ const props = defineProps<{
   isAdmin: boolean;
 }>();
 
+
+
 // Emit selectedItem to the parent (MapView)
-const emit = defineEmits(['update:selectedItem', 'edit', 'close']);
+const emit = defineEmits<{
+  (e: 'update:selectedItem', item: Marker | Event): void;
+  (e: 'edit', item: Marker | Event): void;
+  (e: 'close'): void;
+}>();
 
 const handleItemSelect = (item: Marker | Event) => {
   console.log('TheMap selectedItem:', item); // This is to log the selected item for debugging
@@ -83,14 +96,10 @@ const eventIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
 // OVERLAY HANDLING
 const leafletMap = ref<any>(null);
 
-// Close overlay
-const closeOverlay = () => {
-  emit('close');
-};
-
 // Mount event and marker icons
 onMounted(async () => {
   isMounted.value = true;
+
 
   // Load marker icons
   for (const marker of props.markers) {
@@ -226,7 +235,7 @@ watch(() => props.selectedItem, (newVal) =>{
       <MapItemDetail
         :selected-item="selectedItem"
         :is-admin="props.isAdmin"
-        @close="closeOverlay"
+        @close="emit('close')"
         @edit="(item) => emit('edit', item)"
       />
     </LMap>
