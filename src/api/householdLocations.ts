@@ -44,7 +44,7 @@ export function unsubscribeFromLocations() {
   wsClientSubscriptions.unsubscribeFromTopic(`/topic/locations/${householdId}`)
 }
 
-function publishMyLocation(marker: UpdateLocationDto) {
+export function publishMyLocation(marker: UpdateLocationDto) {
   const householdId = getHouseholdId()
   console.log('Sending marker:', marker)
   publishMessage(`/app/locations/${householdId}`, JSON.stringify(marker))

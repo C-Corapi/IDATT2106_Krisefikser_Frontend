@@ -185,7 +185,7 @@ export const getHouseholdId = () => {
   return sessionStorage.getItem('householdId')
 }
 
-function addWsSubscriptions() {
+export function addWsSubscriptions() {
   const token = sessionStorage.getItem('jwt')
   if (token) {
     subscribeToLocations()
@@ -193,12 +193,12 @@ function addWsSubscriptions() {
   }
 }
 
-function removeWsSubscriptions() {
+export function removeWsSubscriptions() {
   // Remove subscriptions that need authentication
   unsubscribeFromLocations()
 }
 
-function initUser() {
+export function initUser() {
   getCurrentUser().then((user) => {
     setEmail(user.email)
     setHouseholdId(user.householdId)
