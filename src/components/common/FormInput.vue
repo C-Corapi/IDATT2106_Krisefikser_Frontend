@@ -246,6 +246,7 @@ const assignAutocomplete = computed(() => {
   padding: 0.85rem 4rem 0.85rem 0.85rem;
 }
 
+
 .input-container input:focus {
   border-color: #3490dc;
   outline: none;
@@ -323,14 +324,14 @@ const assignAutocomplete = computed(() => {
   right: 2.5rem; /* tweak as needed */
 }
 
+.input-wrapper input[type="number"] ~ .validation-icon {
+  right: 3.5rem; /* tweak this value up/down until it sits just left of your unit-display */
+}
+
 .validation-icon svg {
   width: 1.5rem;
   height: 1.5rem;
   display: block;
-}
-
-.valid-icon {
-  color: #38c172;
 }
 
 .invalid-icon {

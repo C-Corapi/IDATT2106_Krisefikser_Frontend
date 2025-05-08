@@ -150,6 +150,25 @@ a:hover {
   filter: brightness(var(--hover-brightness));
 }
 
+.validation-icon {
+  position: absolute;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  top: 50%;
+  z-index: 2;
+}
+.validation-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  display: block;
+}
+.valid-icon {
+  color: #38c172;
+}
+
+.invalid-icon {
+  color: var(--color-danger);
+}
 
 form {
   display: flex;
@@ -314,7 +333,7 @@ body {
   z-index: 1000;
   background-color: var(--color-background);
   position: absolute;
-  top: 20%;
+  top: 10%;
   padding: 2rem;
   border-radius: 1rem;
   width: clamp(300px, 60%, 90%);
@@ -323,26 +342,26 @@ body {
   color: var(--color-text);
   display: flex;
   flex-direction: column;
-  margin: 2rem auto;
 }
 
 .modal-title {
   align-self: center;
   justify-self: center;
-  font-size: 1.5rem;
+  font-size: 2rem;
+  margin: 0;
   font-weight: bold;
   color: var(--color-orange);
 }
 
 .modal-header {
-  margin-bottom: 1rem;
   display: flex;
   justify-content: flex-end;
   align-items: center;
 }
 
-.modal-content {
-  margin: 20px 0;
+.modal-header button {
+  font-size: 1.5rem;
+  font-weight: bold;
 }
 
 .modal-batch-display {
@@ -425,8 +444,15 @@ body {
     grid-template-columns: auto;
     justify-content: center;
   }
+
   .page-wrapper {
-    margin: 1rem auto;      /* smaller gutters */
+    margin: 1rem auto; /* smaller gutters */
+  }
+
+  .modal-content {
+    width: clamp(300px, 80%, 90%);
+    max-width: none;
+    padding: 0.5rem !important;
   }
 }
 
@@ -462,9 +488,21 @@ body {
     height: 2.5rem;
   }
 
+  .modal-overlay {
+    padding: 0.25rem;
+  }
+
   .modal-content {
-    padding: 1rem;
     top: 10%;
+    width: calc(100% - 0.5rem);
+    max-width: none;
+    padding: 0.5rem !important;
+  }
+
+  .modal-header button {
+    font-size: 1.25rem;
+    width: 3rem;
+    height: 2rem;
   }
 
   .form-columns,
@@ -474,6 +512,19 @@ body {
     flex: 1 1 100%;
   }
 
+
+  input,
+  select {
+    font-size: 0.9rem;
+    padding: 0.4rem 0.5rem;
+  }
+  .actions {
+    margin-top: 0.5rem;
+  }
+
+  label {
+    font-size: 0.85rem;
+  }
   html, body {
     overflow-x: hidden;
   }
@@ -494,10 +545,6 @@ body {
   .leaflet-container {
     width: 100%;
     height: 200px;
-  }
-  /* Reduce modal padding & font size */
-  .modal-content {
-    padding: 1rem;
   }
   .modal-title {
     font-size: 1.2rem;
