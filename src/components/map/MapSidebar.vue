@@ -51,13 +51,40 @@ const getEmoji = (category: string): string => {
       <div class="header-row">
         <h2>Nøkkelsteder</h2>
         <label class="toggle-label">
-          <input type="checkbox" v-model="showMarkers" class="toggle-input" @change="toggleAllMarkers" />
-          <span class="toggle-slider"></span>
+          <span id="desc-markers" class="visually-hidden">Se alle nøkkelsteder</span>
+          <input
+            type="checkbox"
+            v-model="showMarkers"
+            class="toggle-input"
+            @change="toggleAllMarkers"
+            role="switch"
+            tabindex="0"
+            :aria-describedby="'desc-markers'"
+          />
+          <span class="toggle-slider" tabindex="0"></span>
         </label>
       </div>
-      <div v-for="(enabled, category) in markerCategoryFilters" :key="category" class="list" v-if="menuSelection.markers">
+
+      <div
+        v-for="(enabled, category) in markerCategoryFilters"
+        :key="category"
+        class="list"
+        v-if="menuSelection.markers"
+      >
         <label class="toggle-label">
-          <input type="checkbox" v-model="markerCategoryFilters[category]" class="toggle-input" />
+          <span
+            class="visually-hidden"
+            :id="`desc-marker-${category}`"
+          >Se alle {{ formatLabel(category) }}</span>
+
+          <input
+            type="checkbox"
+            v-model="markerCategoryFilters[category]"
+            class="toggle-input"
+            role="switch"
+            tabindex="0"
+            :aria-describedby="`desc-marker-${category}`"
+          />
           <span class="toggle-slider"></span>
           <span>{{ getEmoji(category) }}</span>
           <span>{{ formatLabel(category) }}</span>
@@ -68,13 +95,40 @@ const getEmoji = (category: string): string => {
       <div class="header-row">
         <h2>Faretilstander</h2>
         <label class="toggle-label">
-          <input type="checkbox" v-model="showEvents" class="toggle-input" @change="toggleAllEvents" />
+          <span id="desc-events" class="visually-hidden">Se alle faretilstander</span>
+          <input
+            type="checkbox"
+            v-model="showEvents"
+            class="toggle-input"
+            @change="toggleAllEvents"
+            role="switch"
+            tabindex="0"
+            :aria-describedby="'desc-events'"
+          />
           <span class="toggle-slider"></span>
         </label>
       </div>
-      <div v-for="(enabled, eventCategory) in eventCategoryFilters" :key="eventCategory" class="list" v-if="menuSelection.events">
+
+      <div
+        v-for="(enabled, eventCategory) in eventCategoryFilters"
+        :key="eventCategory"
+        class="list"
+        v-if="menuSelection.events"
+      >
         <label class="toggle-label">
-          <input type="checkbox" v-model="eventCategoryFilters[eventCategory]" class="toggle-input" />
+          <span
+            class="visually-hidden"
+            :id="`desc-events-${eventCategory}`"
+          >Se alle {{ formatLabel(eventCategory) }}</span>
+
+          <input
+            type="checkbox"
+            v-model="eventCategoryFilters[eventCategory]"
+            class="toggle-input"
+            role="switch"
+            tabindex="0"
+            :aria-describedby="`desc-events-${eventCategory}`"
+          />
           <span class="toggle-slider"></span>
           <span>{{ getEmoji(eventCategory) }}</span>
           <span>{{ formatLabel(eventCategory) }}</span>
@@ -83,6 +137,7 @@ const getEmoji = (category: string): string => {
     </div>
   </aside>
 </template>
+
 
 
 <style scoped>
@@ -206,6 +261,19 @@ h2 {
 .toggle-input:checked + .toggle-slider::before {
   transform: translateX(20px);
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @media (min-width: 769px) {
   /* Force the sidebar back on */
   .sidebar {
