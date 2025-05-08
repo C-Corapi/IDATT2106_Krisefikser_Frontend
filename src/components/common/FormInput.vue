@@ -279,12 +279,12 @@ const assignAutocomplete = computed(() => {
 }
 
 .requirements li.invalid {
-  color: red;
+  color: var(--color-danger);
   font-weight: bold;
 }
 
 .required {
-  color: #e3342f;
+  color: var(--color-danger);
   margin-left: 2px;
 }
 
@@ -313,7 +313,7 @@ const assignAutocomplete = computed(() => {
 }
 
 .invalid-icon {
-  color: #e3342f;
+  color: var(--color-danger);
 }
 
 .help-text {
