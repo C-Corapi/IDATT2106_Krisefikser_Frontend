@@ -38,21 +38,35 @@ const props = defineProps({
 </template>
 
 <style scoped>
+.card-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(0.5rem, 2vw, 1rem);
+  width: 100%;
+  max-width: 20rem;
+  padding: 0;
+  margin: 0;
+  justify-items: center; /* center narrow cards */
+  box-sizing: border-box;
+}
+
+
 .card-container {
   display: flex;
-  width: 20rem;
-  min-height: 5rem;
+  width: 100%;
+  max-width: 20rem;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
-  margin: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  margin: clamp(0.5rem, 2vw, 1rem);
   border-radius: 12px;
   border: 2px solid var(--color-border);
   background-color: var(--color-heading);
   transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.1s ease;
   cursor: pointer;
   box-shadow: 0 2px 4px var(--color-background-soft);
+  box-sizing: border-box;
 }
 
 h4 {
@@ -66,7 +80,11 @@ h4 {
 
 .card-info {
   font-weight: bold;
-  font-size: 1rem;
+  font-size: clamp(0.9rem, 4vw, 1rem);
   color: var(--color-header-text);
+  text-align: center;
+  overflow: hidden;
 }
+
+
 </style>
