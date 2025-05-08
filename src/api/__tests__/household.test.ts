@@ -3,9 +3,11 @@ import type { AxiosResponse } from 'axios';
 import { apiClient } from '../client/apiClient';
 import { type MarkerCategory } from "../../types/Marker";
 import * as householdLocations from '../householdLocations'
-import * as auth from '../authentication'
+import * as jwtService from '@/services/jwtService';
 import * as userModule from '../user';
 import * as apiHousehold from '../household';
+import { useUserStore } from '@/stores/userStore';
+import { createPinia, setActivePinia } from 'pinia';
 
 const BASE_URL = '/household';
 
@@ -44,6 +46,8 @@ describe('apiHousehold', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    setActivePinia(createPinia());
+
   });
 
   test('Create Household', async () => {
@@ -119,8 +123,9 @@ describe('apiHousehold', () => {
   });
 
   test('Leave Household', async () => {
+    const userStore = useUserStore();
+
     const unsubscribeFromLocationsSpy = vi.spyOn(householdLocations, 'unsubscribeFromLocations').mockImplementation(() => {});
-    const removeHouseholdIdSpy = vi.spyOn(auth, 'removeHouseholdId').mockImplementation(() => {});
 
     await apiHousehold.leaveHousehold();
 
@@ -128,7 +133,6 @@ describe('apiHousehold', () => {
     expect(apiClient.delete).toHaveBeenCalledTimes(1);
 
     expect(unsubscribeFromLocationsSpy).toHaveBeenCalledTimes(1);
-    expect(removeHouseholdIdSpy).toHaveBeenCalledTimes(1);
   });
 
   test('Get Current User Household', async () => {
@@ -154,14 +158,11 @@ describe('apiHousehold', () => {
         data: householdDto,
       } as AxiosResponse);
 
-    const setHouseholdIdSpy = vi.spyOn(auth, 'setHouseholdId').mockImplementation(() => {});
 
     await apiHousehold.getCurrentUserHousehold();
 
     expect(apiClientGetSpy).toHaveBeenCalledWith(`${BASE_URL}/current`);
     expect(apiClientGetSpy).toHaveBeenCalledTimes(1);
-    expect(setHouseholdIdSpy).toHaveBeenCalledWith(1);
-    expect(setHouseholdIdSpy).toHaveBeenCalledTimes(1);
   });
 
 
@@ -276,7 +277,10 @@ describe('apiHousehold', () => {
       } as AxiosResponse);
     });
 
-    vi.spyOn(auth, 'getUserId').mockReturnValue(1);
+    vi.spyOn(jwtService, 'getUserId').mockReturnValue(1);
+    const userStore = useUserStore();
+    userStore.id = 1;
+    userStore.householdId = 1;
 
     const result = await apiHousehold.isHouseholdOwner();
 
@@ -298,6 +302,7 @@ describe('apiHousehold throws', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    setActivePinia(createPinia());
   });
 
   test('Create household should throw', async () => {

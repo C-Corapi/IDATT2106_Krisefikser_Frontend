@@ -5,7 +5,9 @@ import type { NewItem } from '@/types/dto/NewItem.ts';
 import type { Item } from '@/types/Item.ts';
 import { addItem, deleteItem, getAllItemsOfType, updateItem } from '@/api/storage'
 import FormInput from '@/components/common/FormInput.vue'
-import { getHouseholdId } from '@/api/authentication.ts'
+import { useUserStore } from '@/stores/userStore';
+
+const userStore = useUserStore();
 
 const props = defineProps({
   isOpen: {
@@ -152,10 +154,10 @@ watch(() => props.itemThumbnail,
           <div v-if="item.expirationDate">
             Utløpsdato: {{ `${item.expirationDate.getUTCDate()}/${item.expirationDate.getUTCMonth()+1}/${item.expirationDate.getUTCFullYear()}` }}
           </div>
-          <div v-if="item.donorId && item.donorId != Number(getHouseholdId())">
+          <div v-if="item.donorId && item.donorId != Number(userStore.householdId)">
             Donert av: {{ item.donorId }}
           </div>
-          <div v-if="isOwner && (item.donorId == Number(getHouseholdId()) || !item.donorId)" class="storage-item-actions">
+          <div v-if="isOwner && (item.donorId == Number(userStore.householdId) || !item.donorId)" class="storage-item-actions">
             <template v-if="editItemId === item.id">
               <button class="small-modal-button" @click="handleEditItem">Lagre</button>
               <button class="small-modal-button" @click="handleCancelEditItem">Avbryt</button>
