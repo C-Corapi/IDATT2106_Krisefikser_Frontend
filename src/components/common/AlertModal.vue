@@ -8,7 +8,7 @@ const props = withDefaults(defineProps<{
   confirmText?: string;
   inputLabel?: string;
   inputPlaceholder?: string;
-  inputValidation?: (value: string) => boolean;
+  inputValidation?: (value: string) => boolean | undefined;
   isSubmitting?: boolean;
   isRequestSent?: boolean;
   closeText?: string;
