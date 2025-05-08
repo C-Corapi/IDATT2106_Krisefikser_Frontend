@@ -9,22 +9,22 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <header class="admin-header">
+  <div class="admin-header">
     <div class="admin-logo">
       <Shield class="admin-icon" />
       <span class="admin-title">Adminpanel</span>
     </div>
 
-    <nav class="admin-nav">
-      <button class="admin-btn" @click="$emit('create-marker')">
-        <Plus class="icon" /> Legg til markør
+    <nav class="admin-nav" aria-label="Legg til nytt nøkkelsted">
+      <button class="admin-btn" @click="emit('create-marker')">
+        <Plus class="icon" /> Legg til nøkkelsted
       </button>
 
-      <button class="admin-btn" @click="$emit('create-event')">
-        <Plus class="icon" /> Legg til hendelse
+      <button class="admin-btn" @click="emit('create-event')" aria-label="Legg til ny faretilstand">
+        <Plus class="icon" /> Legg til faretilstand
       </button>
     </nav>
-  </header>
+  </div>
 </template>
 
 <style scoped>
