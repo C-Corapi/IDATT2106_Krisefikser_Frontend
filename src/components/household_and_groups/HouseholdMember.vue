@@ -35,16 +35,6 @@ const loadModalData = async () => {
   }
 };
 
-watch(
-  () => props.item,
-  (newItem) => {
-    if (newItem) {
-      loadModalData();
-    }
-  },
-  { immediate: true }
-);
-
 const emit = defineEmits(['close', 'delete-item', 'update:item']);
 
 const localLabel = ref('');
@@ -62,6 +52,8 @@ const editedAmount = ref<number | null>(null);
 const currentType = computed(() => {
   return itemTypes.value.find((item) => item.name === localLabel.value);
 });
+
+
 
 const isValidItem = (item: NewItem) =>
   item.expirationDate.trim() !== '' && item.amount > 0;
@@ -118,6 +110,16 @@ const handleDeleteItem = async (id: number) => {
   await updateItem();
   emit('update:item');
 };
+
+watch(
+  () => props.item,
+  (newItem) => {
+    if (newItem) {
+      loadModalData();
+    }
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
