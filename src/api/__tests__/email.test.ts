@@ -10,28 +10,6 @@ vi.mock('../client/apiClient', () => ({
   },
 }));
 
-vi.mock('@stomp/stompjs', () => {
-  return {
-    Client: vi.fn().mockImplementation(() => {
-      return {
-        connected: true,
-        activate: vi.fn(),
-        deactivate: vi.fn().mockResolvedValue(undefined),
-        subscribe: vi.fn(() => ({
-          unsubscribe: vi.fn(),
-        })),
-        publish: vi.fn(),
-        onConnect: undefined,
-        onStompError: undefined,
-        onWebSocketError: undefined,
-      };
-    }),
-    IMessage: {},
-    StompSubscription: {},
-  };
-});
-
-
 describe('apiEmail', () => {
 
   beforeEach(() => {
