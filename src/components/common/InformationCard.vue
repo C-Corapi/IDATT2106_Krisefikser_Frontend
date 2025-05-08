@@ -32,13 +32,21 @@ defineProps<{
 </template>
 
 <style scoped>
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 .card-container {
   display: flex;
-  width: 20rem;
-  min-height: 10rem;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+
+  width: auto;
+  max-width: 20rem;
+  min-height: 10rem;
+  flex: 1 1 min(20rem, 100%);
+
   padding: 1.5rem;
   margin: 1rem;
   border-radius: 12px;
@@ -63,6 +71,23 @@ defineProps<{
 .card-title {
   font-weight: bold;
   font-size: 1rem;
+  text-align: center;
 }
+
+.card-component {
+  margin-top: 1rem;
+  width: 100%;
+}
+.card-link {
+  display: block;
+  width: 100%;
+}
+
+.card-description {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
 
 </style>
