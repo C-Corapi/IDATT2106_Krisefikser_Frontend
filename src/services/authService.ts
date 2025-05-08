@@ -1,16 +1,11 @@
 import { login, register, verifyAdminCode } from '@/api/authentication';
 import type { Ref } from 'vue';
 import { requestResetPasswordLink } from '@/api/email';
-import {
-  fetchLocations,
-  subscribeToLocations,
-  unsubscribeFromLocations
-} from '@/api/householdLocations'
-import { isAuthenticated, removeJwt, removeRefreshToken, setJwt } from './jwtService';
-import { createWsClient } from '@/api/client/wsClient';
-import { setUserDecisionForLocationSharing } from '@/api/geolocation';
+import { unsubscribeFromLocations } from '@/api/householdLocations'
+import { removeJwt, removeRefreshToken, setJwt } from './jwtService';
 import userService from './userService';
 import type { RegisterRequest } from '@/types/dto/RegisterRequest';
+import locationService from '@/services/locationService.ts'
 
 
 const authService = {
@@ -19,6 +14,7 @@ const authService = {
       const response = await login(email, password);
       if (response.status === 200) {
         setJwt(response.data.accessToken ?? null);
+        await locationService.setUserDecisionForLocationSharing();
         await userService.fetchCurrentUser();
       }
     } catch (error: any) {
@@ -37,6 +33,7 @@ const authService = {
       const response = await register(registerRequest);
       if (response.status === 200) {
         setJwt(response.data.accessToken ?? null);
+        await locationService.setUserDecisionForLocationSharing();
         await userService.fetchCurrentUser();
       };
     } catch (error: any) {
@@ -59,16 +56,13 @@ const authService = {
     }
   },
 
-  async authResetPassword(email: string, errorMessage: Ref<string>, showModal: Ref<boolean>): Promise<void> {
+  async authResetPasswordRequest(email: string): Promise<void> {
     console.log('Resetting password for email:', email);
-    try {
-      await requestResetPasswordLink(email);
-      errorMessage.value = '';
-      showModal.value = false;
-    } catch (error) {
-      errorMessage.value = 'Tilbakestilling av passord feilet.';
-      console.error('Error resetting password:', error);
-    }
+    await requestResetPasswordLink(email);
+  },
+
+  async authVerifyPasswordUpdate(email: string): Promise<void> {
+    await requestResetPasswordLink(email);
   },
 
   async authLogout(): Promise<void> {

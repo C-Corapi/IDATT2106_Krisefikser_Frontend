@@ -147,13 +147,20 @@ const handleAdminVerification = async (code: string) => {
 };
 
 const handleResetPassword = async (email: string) => {
-
-  await authService.authResetPassword(email, errorMessage, showModal);
+  try {
+    await authService.authResetPasswordRequest(email);
+    showModal.value = false;
+  }
+  catch (error) {
+    errorMessage.value = 'Tilbakestilling av passord feilet.';
+    console.error('Error resetting password:', error);
+  }
 };
 </script>
 
 <template>
-  <div class="login-container">
+  <main>
+    <div class="login-container">
     <h1>Logg inn</h1>
     <p>Vennligst skriv inn påkrevde opplysninger for å logge inn.</p>
 
@@ -198,24 +205,26 @@ const handleResetPassword = async (email: string) => {
     </div>
 
     <div class="card">
-      <h3>Ny bruker?</h3>
+      <h2>Ny bruker?</h2>
       <button class="register" @click="routeToRegistration">Registrer deg her</button>
     </div>
-      <AlertModal
-        v-if="showModal"
-        :title="modalTitle"
-        :description="modalDescription"
-        :input-label="modalInputLabel"
-        :input-placeholder="modalInputPlaceholder"
-        :input-validation="isAdminModal ? validateCodeFormat : validateEmail"
-        :confirmText="modalConfirmText"
-        :closeText="modalCloseText"
-        :visible="showModal"
-        @close="showModal = false"
-        @confirm="modalConfirm"
-      />
-    </div>
+    <AlertModal
+      v-if="showModal"
+      :title="modalTitle"
+      :description="modalDescription"
+      :input-label="modalInputLabel"
+      :input-placeholder="modalInputPlaceholder"
+      :input-validation="isAdminModal ? validateCodeFormat : validateEmail"
+      :confirmText="modalConfirmText"
+      :closeText="modalCloseText"
+      :visible="showModal"
+      @close="showModal = false"
+      @confirm="modalConfirm"
+    />
+  </div>
+  </main>
 </template>
+
 <style scoped>
 
 .login-container {
@@ -225,6 +234,7 @@ const handleResetPassword = async (email: string) => {
   justify-content: flex-start;
   width: 100%;
   height: 100%;
+  padding: 0 2rem;
 }
 
 .card {
@@ -243,12 +253,6 @@ h3 {
   margin-top: 20px;
   font-size: 24px;
 }
-
-
-#phone_number {
-  width: 15vw;
-}
-
 
 input {
   width: 25vw;
@@ -283,5 +287,8 @@ label {
   text-decoration: underline;
 }
 
+h2 {
+  color: var( --color-text-in-button);
+}
 
 </style>

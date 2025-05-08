@@ -7,6 +7,7 @@
   import PrivacyAgreementModal from '@/components/user/PrivacyAgreementModal.vue';
   import { verifyCode } from '@/api/authentication.ts';
   import { sendEmailVerification} from '@/api/email'
+  import type { AxiosError } from 'axios';
   import AlertModal from '@/components/common/AlertModal.vue';
   import {
     validateCodeFormat,
@@ -14,6 +15,7 @@
     validatePassword,
     validateName,
     validateRepeatPassword } from '@/util/inputValidation.ts';
+import authService from '@/services/authService';
 
   const title = 'Opprett bruker';
   const description = 'Vennligst oppgi nødvendig informasjon for å registrere deg.';
@@ -75,11 +77,6 @@
   };
 
 
-  const handleConfirm = async (inputValue: string) => {
-      console.log('Admin verification code:', inputValue);
-      await handleUserVerification(inputValue);
-  };
-
   const openVerificationModal = () => {
     verificationModalTitle.value = 'Verifiser e-post';
     verificationModalDescription.value = 'Skriv inn koden du har mottatt på e-post for å verifisere deg.';
@@ -103,13 +100,13 @@
       const response = await verifyCode(registerRequest.value.email, code);
       if (response && registerRequest.value) {
         errorMessage.value = '';
-        await register(registerRequest.value);
+        await authService.authRegister(registerRequest.value);
         router.push('/profile');
       } else {
         errorMessage.value = 'Ugyldig kode.';
       }
-    } catch (error) {
-      errorMessage.value = 'Verifisering feilet.';
+    } catch (error: any) {
+      errorMessage.value = error.message || 'Verifisering feilet.';
       console.error('Registration failed:', error);
     }
   };
@@ -149,110 +146,112 @@
 </script>
 
 <template>
-  <div class="register-container">
-    <h1>{{ title }}</h1>
-    <p>{{ description }}</p>
+  <main>
+    <div class="register-container">
+      <h1>{{ title }}</h1>
+      <p>{{ description }}</p>
 
-    <!-- Error message display -->
-    <div v-if="errorMessage" class="error-message">
-      {{ errorMessage }}
-    </div>
-    <form @submit.prevent="handleRegister">
-      <div class="form-columns">
-        <div class="column">
+      <!-- Error message display -->
+      <div v-if="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+      <form @submit.prevent="handleRegister">
+        <div class="form-columns">
+          <div class="column">
 
             <FormInput
-            id="first_name"
-            :label="firstNameText"
-            :model-value="registerRequest.firstName"
-            :placeholder="firstNamePlaceholder"
-            :required="true"
-            :is-valid="validateName(registerRequest.firstName)"
-            @update:model-value="(value) => registerRequest.firstName = value"
-          />
+              id="first_name"
+              :label="firstNameText"
+              :model-value="registerRequest.firstName"
+              :placeholder="firstNamePlaceholder"
+              :required="true"
+              :is-valid="validateName(registerRequest.firstName)"
+              @update:model-value="(value) => registerRequest.firstName = value"
+            />
 
-          <FormInput
-            id="last_name"
-            :label="lastNameText"
-            :model-value="registerRequest.lastName"
-            :placeholder="lastNamePlaceholder"
-            :required="true"
-            :is-valid="validateName(registerRequest.lastName)"
-            @update:model-value="(value) => registerRequest.lastName = value"
-          />
+            <FormInput
+              id="last_name"
+              :label="lastNameText"
+              :model-value="registerRequest.lastName"
+              :placeholder="lastNamePlaceholder"
+              :required="true"
+              :is-valid="validateName(registerRequest.lastName)"
+              @update:model-value="(value) => registerRequest.lastName = value"
+            />
 
-          <FormInput
-            id="email"
-            :label="emailText"
-            :model-value="registerRequest.email"
-            :placeholder="emailPlaceholder"
-            :required="true"
-            :is-valid="validateEmail(registerRequest.email)"
-            @update:model-value="(value) => registerRequest.email = value"
-          />
+            <FormInput
+              id="email"
+              :label="emailText"
+              :model-value="registerRequest.email"
+              :placeholder="emailPlaceholder"
+              :required="true"
+              :is-valid="validateEmail(registerRequest.email)"
+              @update:model-value="(value) => registerRequest.email = value"
+            />
 
-          <FormInput
-            id="password"
-            :label="passwordText"
-            :model-value="registerRequest.password"
-            :placeholder="passwordPlaceholder"
-            :required="true"
-            :is-valid="registerRequest ? validatePassword(registerRequest.password).every(
+            <FormInput
+              id="password"
+              :label="passwordText"
+              :model-value="registerRequest.password"
+              :placeholder="passwordPlaceholder"
+              :required="true"
+              :is-valid="registerRequest ? validatePassword(registerRequest.password).every(
               (valid) => valid.isValid
             ) : undefined"
-            :requirements="validatePassword(registerRequest.password)"
-            type="password"
-            @update:model-value="(value) => registerRequest.password = value"
-          />
+              :requirements="validatePassword(registerRequest.password)"
+              type="password"
+              @update:model-value="(value) => registerRequest.password = value"
+            />
 
-          <FormInput
-            id="repeatPassword"
-            :label="repeatPasswordText"
-            :model-value="repeatPassword"
-            :placeholder="repeatPasswordPlaceholder"
-            :required="true"
-            :is-valid="validateRepeatPassword(
+            <FormInput
+              id="repeatPassword"
+              :label="repeatPasswordText"
+              :model-value="repeatPassword"
+              :placeholder="repeatPasswordPlaceholder"
+              :required="true"
+              :is-valid="validateRepeatPassword(
               registerRequest.password,
               repeatPassword
             )"
-            type="password"
-            @update:model-value="(value) => (repeatPassword = value)"
-          />
-          <PrivacyAgreementModal v-if="showPrivacyModal" @close="showPrivacyModal = false" />
-          <div class="privacy-agreement">
-          <input type="checkbox" id="privacyAgreement" v-model="privacyAgreement"/>
-          <label for="privacyAgreement" @click.prevent="showPrivacyModal = true">
-          Godkjenn personvernerklæring
-          </label>
-          </div>
-          <p v-if="privacyAgreement === false" class="privacy-error">
-          Du må godkjenne personvernerklæringen for å registere en bruker.
-          </p>
+              type="password"
+              @update:model-value="(value) => (repeatPassword = value)"
+            />
+            <PrivacyAgreementModal v-if="showPrivacyModal" @close="showPrivacyModal = false" />
+            <div class="privacy-agreement">
+              <input type="checkbox" id="privacyAgreement" v-model="privacyAgreement"/>
+              <label for="privacyAgreement" @click.prevent="showPrivacyModal = true">
+                Godkjenn personvernerklæring
+              </label>
+            </div>
+            <p v-if="privacyAgreement === false" class="privacy-error">
+              Du må godkjenne personvernerklæringen for å registere en bruker.
+            </p>
           </div>
         </div>
         <div>
           <button type="submit" :style="{ marginTop: '50px' }">{{ registerButton }}</button>
         </div>
-    </form>
-    <div class="card">
-      <h3>{{ newUser }}</h3>
-      <button class="register" @click="routeToLogin">{{ goToLogin }}</button>
+      </form>
+      <div class="card">
+        <h2>{{ newUser }}</h2>
+        <button class="register" @click="routeToLogin">{{ goToLogin }}</button>
+      </div>
+      <AlertModal
+        v-if="showVerificationModal"
+        :title="verificationModalTitle"
+        :description="verificationModalDescription"
+        :input-label="verificationModalInputLabel"
+        :input-placeholder="verificationModalInputPlaceholder"
+        :input-validation=" validateCodeFormat "
+        :is-submitting="isSubmitting"
+        :confirmText="verificationModalConfirmText"
+        :closeText="verificationModalCloseText"
+        :visible="showVerificationModal"
+        @close="showVerificationModal = false"
+        @confirm="handleUserVerification"
+      />
     </div>
-    <AlertModal
-      v-if="showVerificationModal"
-      :title="verificationModalTitle"
-      :description="verificationModalDescription"
-      :input-label="verificationModalInputLabel"
-      :input-placeholder="verificationModalInputPlaceholder"
-      :input-validation=" validateCodeFormat "
-      :is-submitting="isSubmitting"
-      :confirmText="verificationModalConfirmText"
-      :closeText="verificationModalCloseText"
-      :visible="showVerificationModal"
-      @close="showVerificationModal = false"
-      @confirm="handleConfirm"
-    />
-    </div>
+  </main>
 </template>
 
 <style scoped>
@@ -307,12 +306,16 @@ label {
   margin: 10px;
 }
 
+h2 {
+  color: var( --color-text-in-button);
+}
+
 /* Added error message styling */
 .error-message {
   width: 100%;
   text-align: center;
-  font-weight: 500;
-  color: red;
+  font-weight: bold;
+  color: var(--color-danger);
 }
 
 .privacy-agreement {
@@ -326,11 +329,11 @@ label {
 }
 
 .privacy-error {
-  color: #e3342f;
-  font-size: 0.85rem;
+  color: var(--color-danger);
   margin-top: 0.3rem;
   margin-left: 0.5rem;
   text-align: left;
+  font-weight: bold;
 }
 
 .input-container input[type="checkbox"] {

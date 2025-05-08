@@ -6,9 +6,7 @@ import AdminSidebar from '@/components/map/MapAdminSidebar.vue';
 import AdminHeader from '@/components/map/MapAdminHeader.vue';
 import AdminItem from '@/components/map/MapAdminItem.vue';
 
-import { hasHousehold } from '@/api/household';
 import { locations } from '@/api/householdLocations';
-import { getCurrentCoordinates } from '@/api/geolocation';
 
 import { getAllMarkers, getMarkerByHousehold, getMeetingPointMarkerByHousehold } from '@/api/mapMarker';
 import type { MarkerCategory } from '@/types/Marker';
@@ -23,6 +21,7 @@ import { EVENT_CATEGORIES } from '@/types/Event';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 import { isAdmin, isAuthenticated, isTokenValid } from '@/services/jwtService';
 import userService from '@/services/userService';
+import locationService from '@/services/locationService.ts'
 import MapItemDetail from '@/components/map/MapItemDetail.vue';
 
 const loading = ref(false);
@@ -58,7 +57,7 @@ const handleSelectedItemUpdate = (item: Marker | Event) => {
 
 const getUserLocation = async () => {
   console.log('Fetching user location...');
-  const coordinates = await getCurrentCoordinates();
+  const coordinates = await locationService.getCurrentCoordinates();
   if (coordinates) {
     const [latitude, longitude] = coordinates;
     const marker = createPublicPositionMarker();
@@ -272,7 +271,7 @@ main {
 }
 .upper-page {
   display: flex;
-  height: 70vh;
+  height: 60vh;
   width: 100%;
   align-items: flex-start; /* Align items to the top */
   padding-top: 1rem;
@@ -319,7 +318,7 @@ main {
   .upper-page {
     flex-direction: column;
     gap: 1rem;
-    padding-inline: 6rem;
+    padding-inline: 2rem;
   }
   .map-area {
     width: 100% !important;
@@ -327,7 +326,8 @@ main {
   }
   /* Show the toggle button */
   .mobile-toggle {
-    display: block;
+    display: flex;
+    justify-content: center;
     margin: 0.5rem 1rem;
   }
 }
