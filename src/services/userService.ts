@@ -4,9 +4,6 @@ import authService from './authService';
 import router from '@/router';
 import type { UpdatePasswordDTO } from '@/types/dto/UpdatePasswordDTO';
 import type { UserDTO } from '@/types/dto/UserDTO';
-import { createWsClient } from '@/api/client/wsClient';
-import { isAuthenticated } from './jwtService';
-import { setUserDecisionForLocationSharing } from '@/api/geolocation';
 import locationService from './locationService';
 
 
