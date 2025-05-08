@@ -67,7 +67,7 @@ export async function getAllEvents() {
   }
 }
 
-function publishEvent(event: Event, operation: 'CREATE' | 'UPDATE' | 'DELETE') {
+export function publishEvent(event: Event, operation: 'CREATE' | 'UPDATE' | 'DELETE') {
   const eventDto: EventDto = {
     id: event.id,
     description: event.description,
