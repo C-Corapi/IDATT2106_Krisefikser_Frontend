@@ -51,9 +51,20 @@ h4 {
   margin-top: 20px;
   font-size: 20px;
 }
+
 header{
   z-index: 100;
   background-color: var(--color-background-mute);
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem;
+}
+
+p {
+  text-align: center;
 }
 
 .grid-container {
@@ -76,25 +87,7 @@ header{
 }
 
 /* Responsive adjustments */
-@media (max-width: 768px) {
-  .grid-container {
-    grid-template-columns: auto;
-    justify-content: center;
-  }
-  .page-wrapper {
-    margin: 1rem auto;      /* smaller gutters */
-  }
-}
 
-@media (max-width: 480px) {
-  .grid-container {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    justify-content: center;
-    justify-items: center;
-    padding: 0 1rem;
-    gap: 1rem;
-  }
-}
 
 
 .card{
@@ -193,6 +186,7 @@ body {
   display: flex; /* Make the body a flex container */
   flex-direction: column; /* Stack children vertically */
   min-height: 100vh; /* Ensure the body takes the full viewport height */
+  max-width: 100%; /* Prevent overflow */
   margin: 0; /* Remove default margin */
   padding: 0; /* Remove default padding */
   box-sizing: border-box; /* Ensure consistent box model */
@@ -426,14 +420,37 @@ body {
   align-items: center;
   justify-content: center;
 }
-
-@media (min-width: 1024px) {
-  body {
-    width: 100vw;
-    display: flex;
-    place-items: center;
+@media (max-width: 792px) {
+  .grid-container {
+    grid-template-columns: auto;
+    justify-content: center;
+  }
+  .page-wrapper {
+    margin: 1rem auto;      /* smaller gutters */
   }
 }
+
+@media (max-width: 480px) {
+  .grid-container {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    justify-content: center;
+    justify-items: center;
+    padding: 0 1rem;
+    gap: 1rem;
+  }
+  .form-columns,
+  .column {
+    /* let flex items shrink to 0 */
+    min-width: 0 !important;
+    flex: 1 1 100%;
+  }
+
+  html, body {
+    overflow-x: hidden;
+  }
+}
+
+
 
 @media (max-width: 360px) {
   /* Shrink grid gaps */
@@ -463,4 +480,6 @@ body {
   }
 
 }
+
+
 
