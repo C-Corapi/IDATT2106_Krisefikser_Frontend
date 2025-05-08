@@ -13,7 +13,7 @@ defineProps({
 <template>
   <div class="invite-container">
       <h2 class="invite-title">Invitasjonskode</h2>
-      <h2 class="invite-code">{{ inviteCode }}</h2>
+      <h2 class="invite-code" tabindex="0">{{ inviteCode }}</h2>
   </div>
 </template>
 
