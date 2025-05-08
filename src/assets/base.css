@@ -24,12 +24,12 @@
 
   --color-blue: rgb(27, 42, 65); /* Primær (FRA MAL) */
   --color-blue-light: rgb(75, 106, 154); /* Primær HOVER */
-  --color-orange: rgb(200, 85, 61); /* Sekundær (FRA MAL) */
+  --color-orange: rgb(183, 65, 30); /* Sekundær (FRA MAL) */
   --color-accent-1: rgb(244, 241, 236); /* Accent 1 (FRA MAL) */
   --color-accent-2: rgb(229, 142, 38); /* Accent 2 (FRA MAL) */
   --color-body-text:  rgb(61, 61, 61); /* Text (FRA MAL) */
-  --color-red-light: rgb(235, 139, 132);
-  --color-red-dominant: rgb(192, 40, 40); /* Danger (FRA MAL) */
+  --color-red-light: rgb(255, 85, 85);
+  --color-red-dominant: rgb(220, 0, 0); /* Danger (FRA MAL) */
 
   --color-green: rgb(0, 128, 0);
 }
@@ -46,6 +46,7 @@
   --color-heading: var(--color-blue);
   --color-text: var(--color-body-text);
   --color-header-text: var(--color-accent-1);
+  --color-text-in-button: var(--color-accent-1);
 
   --color-danger: var(--color-red-dominant);
   --color-danger-text: var(--color-accent-1);
@@ -55,62 +56,6 @@
   --section-gap: 160px;
 }
 
-/* STYLES FOR VueDatePicker from '@vuepic/vue-datepicker'; */
-
-.dp__menu {
-  --dp-cell-size: 30px;
-  --dp-font-size: 0.9rem;
-  --dp-button-height: 30px;
-  --dp-menu-min-width: 300px; /* Ensure menu doesn't exceed 300px */
-  width: 300px !important; /* Force menu width */
-  max-width: 300px; /* Prevent overflow */
-}
-
-.dp__month_year_wrap {
-  height: 50px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.dp__overlay_absolute {
-  width: 300px !important;
-  max-width: 300px !important;
-}
-
-.dp__overlay {
-  width: 300px !important;
-  max-width: 300px !important;
-}
-
-.dp__overlay_row {
-  width: 300px !important;
-  max-width: 300px !important;
-}
-
-/* Target time picker specifically */
-.dp__time_input {
-  width: 300px !important;
-  max-width: 300px !important;
-}
-
-.dp__overlay_container {
-  width: 300px !important;
-  max-width: 300px !important;
-}
-
-/* Ensure time picker columns (hour/min) are constrained */
-.dp__overlay_col {
-  width: 100% !important;
-  max-width: 300px !important;
-  padding: var(--dp-overlay-col-padding) !important;
-}
-
-/* Optional: Adjust inner time picker elements if needed */
-.dp__time_col {
-  width: 100% !important;
-  max-width: 300px !important;
-}
 @media (prefers-color-scheme: dark) {
   :root {
     --color-background: var(--color-blue);
@@ -123,8 +68,10 @@
     --color-heading: var(--color-accent-1);
     --color-text: var(--color-accent-1);
     --color-header-text: var(--color-body-text);
+    --color-text-in-button: var(--color-blue);
 
     --hover-brightness: var(--vt-c-black-hover-brightness);
+    --color-danger: var(--color-red-light);
   }
 }
 
