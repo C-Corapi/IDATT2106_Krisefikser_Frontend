@@ -1,13 +1,8 @@
 <script setup lang="ts">
 import { defineProps, defineEmits } from 'vue';
 import type { Marker } from '@/types/Marker';
-import { MARKER_CATEGORIES } from '@/types/Marker';
-import type { MarkerCategory } from '@/types/Marker';
 import type { Event } from '@/types/Event';
 import { X, Pencil } from 'lucide-vue-next';
-import VueDatePicker from '@vuepic/vue-datepicker';
-import { nb } from 'date-fns/locale';
-import '@vuepic/vue-datepicker/dist/main.css';
 import { CRISIS_COLOR_LIST } from '@/util/useMapIcons';
 import { CRISIS_LEVELS } from '@/types/Event';
 

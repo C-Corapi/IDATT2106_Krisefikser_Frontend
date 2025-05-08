@@ -9,13 +9,6 @@ import MapItemDetail from './MapItemDetail.vue';
 import type { Marker } from '@/types/Marker';
 import type { Event } from '@/types/Event.ts';
 import { CRISIS_COLORS } from '../../util/useMapIcons.ts';
-import { useUserStore } from '@/stores/userStore.ts';
-import { isAuthenticated } from '@/services/jwtService.ts';
-import type { UpdateLocationDto } from '@/types/dto/UpdateLocationDto.ts';
-import { publishMyLocation } from '@/api/householdLocations.ts';
-import { createWsClient } from '@/api/client/wsClient.ts';
-import { setUserDecisionForLocationSharing } from '@/api/geolocation.ts';
-import userService from '@/services/userService.ts';
 
 // Props
 const props = defineProps<{
