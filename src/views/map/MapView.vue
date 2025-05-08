@@ -33,6 +33,7 @@ const mapCenterCoordinates = ref<[number, number] | null>(null);
 const notLoggedInMarker = ref<Marker | null>(null);
 const showSidebar = ref(true);
 
+
 // Item selection from TheMap component
 const handleSelectedItemUpdate = (item: Marker | Event) => {
   selectedItem.value = item; // Update selected item
@@ -153,9 +154,12 @@ onMounted(async () => {
 
     // If the user is authenticated, fetch household-specific and meeting point markers
     if (isAuthenticated.value) {
+      
+      if (await hasHousehold()) {
       fetchedHousehold = await getMarkerByHousehold(); // Fetch user's household marker
-      fetchedMeetingPoint = await getMeetingPointMarkerByHousehold(); // Fetch meeting point marker
-    }
+        fetchedMeetingPoint = await getMeetingPointMarkerByHousehold(); // Fetch meeting point marker
+        }
+      }
 
     if (!isAuthenticated.value) {
       getUserLocation(); // Get user's location if not authenticated

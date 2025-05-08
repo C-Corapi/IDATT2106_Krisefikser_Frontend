@@ -52,11 +52,6 @@ export async function verifyAdminCode(email: string, code: string): Promise<any>
 export async function verifyCode(email: string, code: string): Promise<any> {
   try {
     const response = await authClient.post(`/verify/${email}/${code}`);
-    if (response.status === 200) {
-      setToken(response.data.accessToken ?? null)
-      setUserDecisionForLocationSharing()
-      initUser()
-    }
     return response;
   } catch (error) {
     throw new Error('Error sending verification email');
