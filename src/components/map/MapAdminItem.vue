@@ -324,10 +324,10 @@ async function handleSave() {
     if (isEvent.value) {
       const event = localItem.value as Event;
       if (createMode.value) {
-        await createEvent(event);
+        await createEvent(localItem.value as Event);
         successMessage.value = 'Lagret';
       } else {
-        await updateEvent(event);
+        await updateEvent(localItem.value as Event);
         successMessage.value = 'Oppdatering vellykket';
         emit('update', event);
       }

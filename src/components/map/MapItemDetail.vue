@@ -296,12 +296,14 @@ function handleEditClick(item: Marker | Event) {
 .crisis-level-list {
   display: flex;
   flex-direction: row;
-  justify-content: space-between;
+  justify-content: space-between; /* Ensures equal space between buttons */
+  gap: 10px; /* This defines the gap between the buttons */
+  width: 100%; /* Ensures the parent container takes the full width */
 }
 
 .crisis-level {
-  width: fit-content;
-  padding: 0.25rem 0.5rem;
+  flex-grow: 1; /* Makes each crisis level button take up equal width */
+  padding: 0.25rem 0.5rem; /* Keeps the padding intact */
   font-weight: bold;
   color: var(--color-header-text);
   font-size: 15px;
@@ -309,6 +311,8 @@ function handleEditClick(item: Marker | Event) {
   text-align: center;
   transition: border 0.3s ease;
   border: 2px solid transparent;
+  text-align: center;
+  transition: box-shadow 0.3s ease, border 0.3s ease;
 }
 
 .active-crisis-level {
