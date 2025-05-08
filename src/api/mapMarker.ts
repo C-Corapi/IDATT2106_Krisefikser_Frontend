@@ -23,7 +23,7 @@ export const createMarker = async (markerDto: MarkerDto): Promise<Marker> => {
 // Get a marker by its ID
 export const getMarkerById = async (id: number): Promise<Marker> => {
   try {
-    const response: AxiosResponse<Marker> = await axios.get(`${BASE_URL}/get-marker/${id}`);
+    const response: AxiosResponse<Marker> = await apiClient.get(`${BASE_URL}/get-marker/${id}`);
     return response.data;
   } catch (error) {
     throw new Error('Error fetching marker by ID');
@@ -33,7 +33,7 @@ export const getMarkerById = async (id: number): Promise<Marker> => {
 // Get public markers
 export const getAllMarkers = async (): Promise<Marker[]> => {
   try {
-    const response: AxiosResponse<Marker[]> = await axios.get(`${BASE_URL}/get-all`);
+    const response: AxiosResponse<Marker[]> = await apiClient.get(`${BASE_URL}/get-all`);
     return response.data;
   } catch (error) {
     throw new Error('Error fetching all markers');
@@ -43,7 +43,7 @@ export const getAllMarkers = async (): Promise<Marker[]> => {
 // Get markers by category
 export const getMarkersByCategory = async (category: string): Promise<Marker[]> => {
   try {
-    const response: AxiosResponse<Marker[]> = await axios.get(`${BASE_URL}/get-by-category/${category}`);
+    const response: AxiosResponse<Marker[]> = await apiClient.get(`${BASE_URL}/get-by-category/${category}`);
     return response.data;
   } catch (error) {
     throw new Error('Error fetching markers by category');
@@ -73,7 +73,7 @@ export const getMeetingPointMarkerByHousehold = async (): Promise<Marker> => {
 // Get markers by emergency group ID
 export const getMarkersByEmergencyGroup = async (emergencyGroupId: number): Promise<Marker[]> => {
   try {
-    const response: AxiosResponse<Marker[]> = await axios.get(`${BASE_URL}/get-emergency-group-locations/${emergencyGroupId}`);
+    const response: AxiosResponse<Marker[]> = await apiClient.get(`${BASE_URL}/get-emergency-group-locations/${emergencyGroupId}`);
     return response.data;
   } catch (error) {
     throw new Error('Error fetching markers by emergency group');
@@ -83,7 +83,7 @@ export const getMarkersByEmergencyGroup = async (emergencyGroupId: number): Prom
 // Add a new marker
 export const addMarker = async (markerDto: Marker): Promise<string> => {
   try {
-    const response: AxiosResponse<string> = await axios.post(`${BASE_URL}/add-marker`, markerDto);
+    const response: AxiosResponse<string> = await apiClient.post(`${BASE_URL}/add-marker`, markerDto);
     return response.data;
   } catch (error) {
     throw new Error('Error adding new marker');
