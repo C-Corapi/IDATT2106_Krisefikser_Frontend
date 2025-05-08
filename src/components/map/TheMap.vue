@@ -13,6 +13,9 @@ import { useUserStore } from '@/stores/userStore.ts';
 import { isAuthenticated } from '@/services/jwtService.ts';
 import type { UpdateLocationDto } from '@/types/dto/UpdateLocationDto.ts';
 import { publishMyLocation } from '@/api/householdLocations.ts';
+import { createWsClient } from '@/api/client/wsClient.ts';
+import { setUserDecisionForLocationSharing } from '@/api/geolocation.ts';
+import userService from '@/services/userService.ts';
 
 // Props
 const props = defineProps<{
@@ -129,6 +132,13 @@ if (typeof navigator !== 'undefined' && navigator.geolocation?.watchPosition) {
 // Mount event and marker icons
 onMounted(async () => {
   isMounted.value = true;
+
+  createWsClient().then(() => {
+  if (isAuthenticated.value) {
+    setUserDecisionForLocationSharing()
+    userService.fetchCurrentUser()
+  }
+})
 
   // Load marker icons
   for (const marker of props.markers) {

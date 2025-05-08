@@ -19,7 +19,8 @@ const userService = {
       }
       authService.addWsSubscriptions();
       const userStore = useUserStore();
-      userStore.setUser(userData);
+      userStore.email = userData.email;
+      userStore.householdId = userData.householdId ?? null;
       console.log('User data fetched and set in store:', userStore.getUser());
     } catch (error) {
       console.error('Error fetching current user:', error);

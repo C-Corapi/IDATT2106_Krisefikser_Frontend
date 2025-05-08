@@ -59,9 +59,3 @@ export async function register(request: RegisterRequest) {
   }
 }
 
-createWsClient().then(() => {
-  if (isAuthenticated.value) {
-    setUserDecisionForLocationSharing()
-    userService.fetchCurrentUser()
-  }
-})
