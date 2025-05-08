@@ -95,70 +95,72 @@ watch(email, (newValue) => {
 </script>
 
 <template>
-  <div class="register-container">
-    <h1>{{ title }}</h1>
-    <p>{{ description }}</p>
+  <main>
+    <div class="register-container">
+      <h1>{{ title }}</h1>
+      <p>{{ description }}</p>
 
-    <!-- Error message display -->
-    <div v-if="errorMessage" class="error-message">
-      {{ errorMessage }}
-    </div>
-    <form @submit.prevent="handleResetPassword">
-      <div class="form-columns">
-        <div class="column">
+      <!-- Error message display -->
+      <div v-if="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+      <form @submit.prevent="handleResetPassword">
+        <div class="form-columns">
+          <div class="column">
 
-          <FormInput
-            id="email"
-            :label="emailText"
-            :model-value="email"
-            :placeholder="emailPlaceholder"
-            :required="true"
-            :is-valid="isEmailValid"
-            @update:model-value="(value) => (email = value)"
-          />
+            <FormInput
+              id="email"
+              :label="emailText"
+              :model-value="email"
+              :placeholder="emailPlaceholder"
+              :required="true"
+              :is-valid="isEmailValid"
+              @update:model-value="(value) => (email = value)"
+            />
 
-          <FormInput
-            id="password"
-            :label="passwordText"
-            :model-value="password"
-            :placeholder="passwordPlaceholder"
-            :required="true"
-            :is-valid="isPasswordValid"
-            :requirements="validatePassword(password)"
-            type="password"
-            @update:model-value="(value) => (password = value)"
-          />
+            <FormInput
+              id="password"
+              :label="passwordText"
+              :model-value="password"
+              :placeholder="passwordPlaceholder"
+              :required="true"
+              :is-valid="isPasswordValid"
+              :requirements="validatePassword(password)"
+              type="password"
+              @update:model-value="(value) => (password = value)"
+            />
 
-          <FormInput
-            id="repeatPassword"
-            :label="repeatPasswordText"
-            :model-value="repeatPassword"
-            :placeholder="repeatPasswordPlaceholder"
-            :required="true"
-            :is-valid="isRepeatPasswordValid"
-            type="password"
-            @update:model-value="(value) => (repeatPassword = value)"
-          />
+            <FormInput
+              id="repeatPassword"
+              :label="repeatPasswordText"
+              :model-value="repeatPassword"
+              :placeholder="repeatPasswordPlaceholder"
+              :required="true"
+              :is-valid="isRepeatPasswordValid"
+              type="password"
+              @update:model-value="(value) => (repeatPassword = value)"
+            />
           </div>
         </div>
         <div>
           <button type="submit" :style="{ marginTop: '50px' }">{{ savePasswordButton }}</button>
         </div>
-    </form>
-    <div class="card">
-      <h3>{{ backToLogin }}</h3>
-      <button class="register" @click="routeToLogin">{{ goToLogin }}</button>
-    </div>
+      </form>
+      <div class="card">
+        <h2>{{ backToLogin }}</h2>
+        <button class="register" @click="routeToLogin">{{ goToLogin }}</button>
+      </div>
 
-    <AlertModal
-      v-if="isPasswordResetSuccessful"
-      :title="'Passord oppdatert!'"
-      :description="'Passordet ditt har blitt oppdatert. Du kan nå logge inn med det nye passordet.'"
-      :visible="isPasswordResetSuccessful"
-      closeText="Gå tilbake til innlogging"
-      @close="routeToLogin"
-    />
+      <AlertModal
+        v-if="isPasswordResetSuccessful"
+        :title="'Passord oppdatert!'"
+        :description="'Passordet ditt har blitt oppdatert. Du kan nå logge inn med det nye passordet.'"
+        :visible="isPasswordResetSuccessful"
+        closeText="Gå tilbake til innlogging"
+        @close="routeToLogin"
+      />
     </div>
+  </main>
 </template>
 
 <style scoped>
@@ -218,7 +220,7 @@ label {
   width: 100%;
   text-align: center;
   font-weight: 500;
-  color: red;
+  color: var(--color-danger);
 }
 
 .privacy-agreement {
@@ -232,7 +234,7 @@ label {
 }
 
 .privacy-error {
-  color: #e3342f;
+  color: var(--color-danger);
   font-size: 0.85rem;
   margin-top: 0.3rem;
   margin-left: 0.5rem;
@@ -247,5 +249,7 @@ label {
   margin-bottom: 0.3rem;
   margin-right: 0.5rem;
 }
-
+h2 {
+  color: var( --color-text-in-button);
+}
 </style>
