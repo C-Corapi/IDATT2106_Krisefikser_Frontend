@@ -8,9 +8,6 @@ import { validateEmail, validateName } from '@/util/inputValidation.ts';
 import type { UpdatePasswordDTO } from '@/types/dto/UpdatePasswordDTO';
 import { useUserStore } from '@/stores/userStore';
 import userService from '@/services/userService';
-import AlertIcon from '@/components/icons/AlertIcon.vue'
-import KeyIcon from '@/components/icons/KeyIcon.vue'
-import SaveIcon from '@/components/icons/SaveIcon.vue'
 
 const userStore = useUserStore();
 
@@ -130,15 +127,9 @@ onMounted(() => {
         </div>
 
         <div class="button-group">
-          <button type="submit" class="save-button">
-            <SaveIcon class="save-icon" /> Lagre endringer
-          </button>
-          <button type="button" class="change-password-button" @click="openChangePasswordModal">
-            <KeyIcon class="key-icon" /> Endre passord
-          </button>
-          <button type="button" class="delete-button" @click="openAlertModal">
-            <AlertIcon class="alert-icon" /> Slett konto
-          </button>
+          <button type="submit" class="save-button">Lagre endringer</button>
+          <button type="button" class="change-password-button" @click="openChangePasswordModal">Endre passord</button>
+          <button type="button" class="delete-button" @click="openAlertModal">Slett konto</button>
         </div>
 
         <ChangePasswordModal
@@ -201,14 +192,6 @@ button {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-}
-
-.save-icon,
-.key-icon,
-.alert-icon {
-  width: 1.25rem;
-  height: 1.25rem;
-  flex-shrink: 0;
 }
 </style>
 
