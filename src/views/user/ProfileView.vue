@@ -18,7 +18,7 @@ async function handleLogout(){
       <InformationCard
         title="Din beredskap"
         description="Få en oversikt over din husstands og dine gruppers beredskap"
-        link="/preparedness"
+        link="/storage"
       />
       <InformationCard
         title="Husstand og grupper"
