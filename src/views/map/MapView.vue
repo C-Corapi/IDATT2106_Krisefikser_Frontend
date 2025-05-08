@@ -253,7 +253,7 @@ main {
 }
 .upper-page {
   display: flex;
-  height: 70vh;
+  height: 60vh;
   width: 100%;
   align-items: flex-start; /* Align items to the top */
   padding-top: 1rem;
