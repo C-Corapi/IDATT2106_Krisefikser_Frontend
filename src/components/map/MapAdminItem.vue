@@ -39,7 +39,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'close'): void;
-  (e: 'update', item: Marker | Event): void;
+  (e: 'update:selectedItem', item: Marker | Event): void;
 
 }>();
 
@@ -158,7 +158,6 @@ watch(
   (val) => {
     localItem.value = val ? JSON.parse(JSON.stringify(val)) : null;
     backup.value = val ? JSON.parse(JSON.stringify(val)) : null;
-    editMode.value = false;
     validateAll();
   },
   { immediate: true, deep: true }
@@ -170,11 +169,9 @@ watch(
     if (createMarker) {
       localItem.value = JSON.parse(JSON.stringify(createBlankMarker()));
       createMode.value = true;
-      editMode.value = true; // Enable editing for new marker
     } else if (createEvent) {
       localItem.value = JSON.parse(JSON.stringify(createBlankEvent()));
       createMode.value = true;
-      editMode.value = true; // Enable editing for new event
     }
     validateAll();
   },
@@ -322,14 +319,13 @@ async function handleSave() {
   isSubmitting.value = true;
   try {
     if (isEvent.value) {
-      const event = localItem.value as Event;
       if (createMode.value) {
         await createEvent(localItem.value as Event);
         successMessage.value = 'Lagret';
       } else {
         await updateEvent(localItem.value as Event);
         successMessage.value = 'Oppdatering vellykket';
-        emit('update', event);
+        emit('update:selectedItem', localItem.value as Event);;
       }
     } else if (isMarker.value) {
       if (createMode.value) {
@@ -338,7 +334,7 @@ async function handleSave() {
       } else {
         await updateMarker(localItem.value as Marker);
         successMessage.value = 'Oppdatert, refresh nettside for å se';
-        emit('update', localItem.value);
+        emit('update:selectedItem', localItem.value as Marker);
       }
     }
 
@@ -465,6 +461,7 @@ function handleDelete() {
           v-model="(localItem as Marker).category"
           :options="markerCategoryOptions"
           :disabled="isRestrictedMarker"
+          placeholder="Velg kategori"
           :is-valid="true"
           class="form-input"
         />
@@ -503,23 +500,24 @@ function handleDelete() {
           v-model="(localItem as Event).eventCategory"
           :is-valid="true"
           :options="eventCategoryOptions"
+          placeholder="Velg kategori"
         />
       </div>
 
       <!-- EVENT CRISIS LEVEL -->
       <div class="crisis-levels">
         <div class="group-title">Krisenivå</div>
-        <div class="crisis-level-list">
-          <div
-        v-for="{ level, display, color } in crisisLevelDisplay"
-        :key="level"
-        class="crisis-level"
-        :class="{ 'active-crisis-level': isActiveLevel(level as keyof typeof CRISIS_LEVELS) }"
-        :style="{ backgroundColor: color }"
-        @click="toggleCrisisLevel(level as keyof typeof CRISIS_LEVELS)"
-        :aria-label="`Select ${display} crisis level`"
-          >
-        {{ display }}
+          <div class="crisis-level-list">
+            <div
+              v-for="{ level, display, color } in crisisLevelDisplay"
+              :key="level"
+              class="crisis-level"
+              :class="{ 'active-crisis-level': isActiveLevel(level as keyof typeof CRISIS_LEVELS) }"
+              :style="{ backgroundColor: color }"
+              @click="toggleCrisisLevel(level as keyof typeof CRISIS_LEVELS)"
+              :aria-label="`Select ${display} crisis level`"
+            >
+            {{ display }}
           </div>
         </div>
       </div>
@@ -637,7 +635,7 @@ function handleDelete() {
   display: flex;
   align-items: center;
   gap: 1rem;
-  margin-bottom: 0.5rem;
+  margin-top: 0rem;
   font-weight: bold;
   font-size: 20px;
   color: var(--color-header-text);
@@ -705,7 +703,6 @@ function handleDelete() {
   gap: 0.5rem;
 }
 .crisis-levels {
-  margin-top: 1rem;
   width: 100%;
 }
 

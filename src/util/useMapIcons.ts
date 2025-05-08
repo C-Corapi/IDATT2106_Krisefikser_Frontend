@@ -113,7 +113,7 @@ export const iconComponents = {
   SYKDOMSUTBRUDD: EventIconBase(EMOJI_MAP.SYKDOMSUTBRUDD),
 
   // MARKERS
-  PERSON: MarkerIconBase(EMOJI_MAP.PERSON, 'rgb(255, 255, 255)'),
+  PERSON: MarkerIconBase(EMOJI_MAP.PERSON, 'rgb(117, 255, 98)'),
   HJEM: MarkerIconBase(EMOJI_MAP.HJEM, 'rgb(255, 255, 255)'),
   MØTESTED: MarkerIconBase(EMOJI_MAP.MØTESTED, 'rgb(255, 255, 255)'),
   SYKEHUS: MarkerIconBase(EMOJI_MAP.SYKEHUS, 'rgb(255, 255, 255)'),

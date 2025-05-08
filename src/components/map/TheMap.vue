@@ -5,14 +5,12 @@ import L from 'leaflet';
 import { LMap, LTileLayer, LMarker, LCircle} from '@vue-leaflet/vue-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { iconComponents as mapIcons } from '../../util/useMapIcons.ts';
-import MapItemDetail from './MapItemDetail.vue';
 import type { Marker } from '@/types/Marker';
 import type { Event } from '@/types/Event.ts';
 import { CRISIS_COLORS } from '../../util/useMapIcons.ts';
 
 // Props
 const props = defineProps<{
-  selectedItem: Marker | Event | null;
   markers: Marker[];
   events: Event[];
   zoom?: number;
@@ -20,7 +18,29 @@ const props = defineProps<{
   isAdmin: boolean;
 }>();
 
+const isMounted = ref(false);
+const markerIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
+const eventIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
+const leafletMap = ref<any>(null)
 
+const refMarkers = ref<Marker[]>(props.markers);
+const refEvents = ref<Event[]>(props.events);
+
+watch(
+  () => props.markers,
+  (newMarkers) => {
+    refMarkers.value = newMarkers;
+  },
+  { immediate: true }
+);
+
+watch(
+  () => props.events,
+  (newEvents) => {
+    refEvents.value = newEvents;
+  },
+  { immediate: true }
+);
 
 // Emit selectedItem to the parent (MapView)
 const emit = defineEmits<{
@@ -30,16 +50,14 @@ const emit = defineEmits<{
 }>();
 
 const handleItemSelect = (item: Marker | Event) => {
-  console.log('TheMap selectedItem:', item); // This is to log the selected item for debugging
   emit('update:selectedItem', item); // Emit the event
+  console.log('THEMAP SELECTEDITEM:', item);
 };
-
-const isMounted = ref(false);
 
 // MAP OPTIONS
 const userCoordinates = ref<[number, number] | null>(null);
 const centerCoordinates = ref<[number, number]>([63.42, 10.4]); // DEFAULT CENTER (TRONDHEIM: 63.42, 10.4)
-const initialZoom = 13; // DEFAULT ZOOM LEVEL (3)
+const initialZoom = 13; // DEFAULT ZOOM LEVEL (13)
 const mapOptions = ref({
   maxBounds: [
     [57, 2], // Southwest corner of Norway
@@ -82,90 +100,26 @@ const createMapIcon = async (
   }) as unknown as L.Icon<L.IconOptions>;
 };
 
-// Reactive map icon storage for markers and events
-const markerIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
-const eventIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
-
-// OVERLAY HANDLING
-const leafletMap = ref<any>(null);
-
 // Mount event and marker icons
 onMounted(async () => {
   isMounted.value = true;
 
 
   // Load marker icons
-  for (const marker of props.markers) {
+  for (const marker of refMarkers.value) {
     if (!markerIcons.value[marker.category]) {
       markerIcons.value[marker.category] = await createMapIcon('marker', marker.category);
     }
   }
 
   // Load event icons
-  for (const event of props.events) {
+  for (const event of refEvents.value) {
     if (!eventIcons.value[event.eventCategory]) {
       eventIcons.value[event.eventCategory] = await createMapIcon('event', event.eventCategory);
     }
   }
-  // Log the time for events with the category "BRANN"
-  for (const event of props.events) {
-    if (event.eventCategory === 'BRANN') {
-      console.log(`FIRST LOAD Start Time for BRANN: ${event.startTime}`);
-      console.log(`FIRST LOAD End Time for BRANN: ${event.endTime}`);
-    }
-  }
 });
 
-// Watch for changes in props.events to handle new events dynamically
-watch(
-  () => props.events,
-  async (newEvents, oldEvents) => {
-    // Identify new events by comparing with old events
-    const newEventCategories = newEvents
-      .filter((event) => !oldEvents?.some((oldEvent) => oldEvent === event))
-      .map((event) => event.eventCategory);
-
-    // Generate icons for new event categories
-    for (const category of new Set(newEventCategories)) {
-      if (!eventIcons.value[category]) {
-        console.log(`Generating icon for new event category: ${category}`);
-        eventIcons.value[category] = await createMapIcon('event', category);
-      }
-    }
-  },
-  { deep: true }
-);
-
-watch(
-  () => props.markers,
-  async (newMarkers, oldMarkers) => {
-    // Identify new markers by comparing with old markers
-    const newMarkerCategories = newMarkers
-      .filter((marker) => !oldMarkers?.some((oldMarker) => oldMarker === marker))
-      .map((marker) => marker.category);
-
-    // Generate icons for new marker categories
-    for (const category of new Set(newMarkerCategories)) {
-      if (!markerIcons.value[category]) {
-        console.log(`Generating icon for new marker category: ${category}`);
-        markerIcons.value[category] = await createMapIcon('marker', category);
-      }
-    }
-  },
-  { deep: true }
-)
-
-// Watch for changes in props.selectedItem to update the local selected item
-watch(() => props.selectedItem, (newVal) =>{
-  const map = leafletMap.value?.leafletObject;
-  if (map) {
-    if (newVal) {
-      map.scrollWheelZoom.disable();
-    } else {
-      map.scrollWheelZoom.enable();
-    }
-  }
-});
 </script>
 
 <template>
@@ -184,8 +138,8 @@ watch(() => props.selectedItem, (newVal) =>{
 
       <!-- MARKERS (posisjoner, e.g. hus) -->
       <LMarker
-        v-for="marker in props.markers"
-        :key="'marker-' + marker.id"
+        v-for="(marker, index) in refMarkers"
+        :key="marker.id || `${marker.latitude}-${marker.longitude}` || index"
         :lat-lng="[marker.latitude, marker.longitude]"
         :icon="markerIcons[marker.category]"
         @click="() => {
@@ -195,8 +149,8 @@ watch(() => props.selectedItem, (newVal) =>{
 
       <!-- EVENTS (krisetilstander, e.g. brann) -->
       <LMarker
-        v-for="event in props.events"
-        :key="'event-' + event.description"
+        v-for="(event) in refEvents"
+        :key="`${event.id}-${event.description}-${event.eventCategory}-${event.latitude}-${event.longitude}-${event.radius}-${event.crisisLevel}-${event.startTime.toISOString()}-${event.endTime.toISOString()}`"
         :lat-lng="[event.latitude, event.longitude]"
         :icon="eventIcons[event.eventCategory]"
         @click="() => {
@@ -206,7 +160,7 @@ watch(() => props.selectedItem, (newVal) =>{
 
       <!-- EVENT RADIUS CIRCLES -->
       <l-circle
-        v-for="event in props.events"
+        v-for="event in refEvents"
         :key="'circle-' + event.description"
         :lat-lng="[event.latitude, event.longitude]"
         :radius="event.radius"
@@ -222,14 +176,6 @@ watch(() => props.selectedItem, (newVal) =>{
         v-if="userCoordinates"
         :lat-lng="userCoordinates"
         :icon="L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/564/564619.png', iconSize: [40, 40], iconAnchor: [20, 40] })"
-      />
-
-      <!-- OVERLAY SHOWING ITEM DETAILS WHEN CLICKED -->
-      <MapItemDetail
-        :selected-item="selectedItem"
-        :is-admin="props.isAdmin"
-        @close="emit('close')"
-        @edit="(item) => emit('edit', item)"
       />
     </LMap>
   </div>
