@@ -159,7 +159,8 @@ const handleResetPassword = async (email: string) => {
 </script>
 
 <template>
-  <div class="login-container">
+  <main>
+    <div class="login-container">
     <h1>Logg inn</h1>
     <p>Vennligst skriv inn påkrevde opplysninger for å logge inn.</p>
 
@@ -204,24 +205,26 @@ const handleResetPassword = async (email: string) => {
     </div>
 
     <div class="card">
-      <h3>Ny bruker?</h3>
+      <h2>Ny bruker?</h2>
       <button class="register" @click="routeToRegistration">Registrer deg her</button>
     </div>
-      <AlertModal
-        v-if="showModal"
-        :title="modalTitle"
-        :description="modalDescription"
-        :input-label="modalInputLabel"
-        :input-placeholder="modalInputPlaceholder"
-        :input-validation="isAdminModal ? validateCodeFormat : validateEmail"
-        :confirmText="modalConfirmText"
-        :closeText="modalCloseText"
-        :visible="showModal"
-        @close="showModal = false"
-        @confirm="modalConfirm"
-      />
-    </div>
+    <AlertModal
+      v-if="showModal"
+      :title="modalTitle"
+      :description="modalDescription"
+      :input-label="modalInputLabel"
+      :input-placeholder="modalInputPlaceholder"
+      :input-validation="isAdminModal ? validateCodeFormat : validateEmail"
+      :confirmText="modalConfirmText"
+      :closeText="modalCloseText"
+      :visible="showModal"
+      @close="showModal = false"
+      @confirm="modalConfirm"
+    />
+  </div>
+  </main>
 </template>
+
 <style scoped>
 
 .login-container {
@@ -289,5 +292,8 @@ label {
   text-decoration: underline;
 }
 
+h2 {
+  color: var( --color-text-in-button);
+}
 
 </style>
