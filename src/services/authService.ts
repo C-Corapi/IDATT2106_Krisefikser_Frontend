@@ -2,13 +2,9 @@ import { login, register, verifyAdminCode } from '@/api/authentication';
 import type { Ref } from 'vue';
 import { requestResetPasswordLink } from '@/api/email';
 import {
-  fetchLocations,
-  subscribeToLocations,
   unsubscribeFromLocations
 } from '@/api/householdLocations'
-import { isAuthenticated, removeJwt, removeRefreshToken, setJwt } from './jwtService';
-import { createWsClient } from '@/api/client/wsClient';
-import { setUserDecisionForLocationSharing } from '@/api/geolocation';
+import { removeJwt, removeRefreshToken, setJwt } from './jwtService';
 import userService from './userService';
 import type { RegisterRequest } from '@/types/dto/RegisterRequest';
 
@@ -59,16 +55,9 @@ const authService = {
     }
   },
 
-  async authResetPassword(email: string, errorMessage: Ref<string>, showModal: Ref<boolean>): Promise<void> {
+  async authResetPassword(email: string): Promise<void> {
     console.log('Resetting password for email:', email);
-    try {
-      await requestResetPasswordLink(email);
-      errorMessage.value = '';
-      showModal.value = false;
-    } catch (error) {
-      errorMessage.value = 'Tilbakestilling av passord feilet.';
-      console.error('Error resetting password:', error);
-    }
+    await requestResetPasswordLink(email);
   },
 
   async authLogout(): Promise<void> {
