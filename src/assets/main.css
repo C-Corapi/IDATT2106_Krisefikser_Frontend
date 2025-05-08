@@ -55,6 +55,11 @@ header{
   z-index: 100;
   background-color: var(--color-background-mute);
 }
+main {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem;
+}
 
 .grid-container {
   display: grid;
