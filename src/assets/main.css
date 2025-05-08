@@ -51,14 +51,20 @@ h4 {
   margin-top: 20px;
   font-size: 20px;
 }
+
 header{
   z-index: 100;
   background-color: var(--color-background-mute);
 }
+
 main {
   display: flex;
   flex-direction: column;
   padding: 2rem;
+}
+
+p {
+  text-align: center;
 }
 
 .grid-container {
@@ -198,6 +204,7 @@ body {
   display: flex; /* Make the body a flex container */
   flex-direction: column; /* Stack children vertically */
   min-height: 100vh; /* Ensure the body takes the full viewport height */
+  max-width: 100%; /* Prevent overflow */
   margin: 0; /* Remove default margin */
   padding: 0; /* Remove default padding */
   box-sizing: border-box; /* Ensure consistent box model */
@@ -430,14 +437,6 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-}
-
-@media (min-width: 1024px) {
-  body {
-    width: 100vw;
-    display: flex;
-    place-items: center;
-  }
 }
 
 @media (max-width: 360px) {

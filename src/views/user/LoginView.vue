@@ -231,6 +231,7 @@ const handleResetPassword = async (email: string) => {
   justify-content: flex-start;
   width: 100%;
   height: 100%;
+  padding: 0 2rem;
 }
 
 .card {
@@ -249,12 +250,6 @@ h3 {
   margin-top: 20px;
   font-size: 24px;
 }
-
-
-#phone_number {
-  width: 15vw;
-}
-
 
 input {
   width: 25vw;

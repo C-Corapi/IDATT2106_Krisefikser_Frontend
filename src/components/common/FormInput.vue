@@ -302,8 +302,9 @@ const assignAutocomplete = computed(() => {
 
 .validation-icon {
   position: absolute;
-  right: -10%;
-  bottom: 25%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  top: 70%;
   z-index: 2;
 }
 
