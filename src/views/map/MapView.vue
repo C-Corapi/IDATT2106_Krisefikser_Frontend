@@ -22,6 +22,7 @@ import { events, getAllEvents, subscribeToEvents } from '@/api/mapEvent';
 import { EVENT_CATEGORIES } from '@/types/Event';
 import { MARKER_CATEGORIES } from '@/types/Marker';
 import { isAdmin, isAuthenticated, isTokenValid } from '@/services/jwtService';
+import userService from '@/services/userService';
 
 const markers = ref<Marker[]>([]);
 const loading = ref(false);
@@ -154,7 +155,7 @@ onMounted(async () => {
 
     // If the user is authenticated, fetch household-specific and meeting point markers
     console.log('isAuthenticated:', isAuthenticated.value);
-    if (isAuthenticated.value) {
+    if (isAuthenticated.value && userService.isUserInhousehold()) {
       fetchedHousehold = await getMarkerByHousehold(); // Fetch user's household marker
       fetchedMeetingPoint = await getMeetingPointMarkerByHousehold(); // Fetch meeting point marker
     } else {

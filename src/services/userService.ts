@@ -7,6 +7,7 @@ import type { UserDTO } from '@/types/dto/UserDTO';
 import { createWsClient } from '@/api/client/wsClient';
 import { isAuthenticated } from './jwtService';
 import { setUserDecisionForLocationSharing } from '@/api/geolocation';
+import locationService from './locationService';
 
 
 const userService = {
@@ -19,7 +20,7 @@ const userService = {
       }
       const userStore = useUserStore();
       userStore.setUser(userData);
-      authService.addWsSubscriptions();
+      locationService.addWsSubscriptions();
       console.log('User data fetched and set in store:', userStore.getUser());
     } catch (error) {
       console.error('Error fetching current user:', error);
@@ -34,6 +35,7 @@ const userService = {
       }
       console.log('Updating user data:', userDetails);
       await updateUser(userDetails);
+      this.fetchCurrentUser();
     } catch (error) {
       console.error('Error updating user details:', error);
     }
@@ -56,6 +58,11 @@ const userService = {
       console.error('Error changing password:', error);
     }
   },
+
+  isUserInhousehold(): boolean {
+    const userStore = useUserStore();
+    return (userStore.householdId !== undefined && userStore.householdId !== null && userStore.householdId !== -1);
+  }
 };
 
 export default userService;

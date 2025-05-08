@@ -11,7 +11,7 @@ import locationService from './services/locationService';
 
 onMounted(() => {
   createWsClient().then(() => {
-    if (isAuthenticated.value) {
+    if (isAuthenticated.value && userService.isUserInhousehold()) {
       setUserDecisionForLocationSharing()
       userService.fetchCurrentUser()
     }

@@ -73,9 +73,11 @@ export async function leaveHousehold(): Promise<string> {
     const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/leave`);
     unsubscribeFromLocations();
     const userStore = useUserStore();
-    userStore.getUser().householdId = -1;
+    const userDetails = userStore.getUser();
+    userDetails.householdId = undefined;
+    console.log('UserDto updated:', userDetails);
     console.log('Updated user household ID:', userStore.householdId);
-    userService.updateUserDetails(userStore.getUser());
+    userService.updateUserDetails(userDetails);
     return response.data;
   } catch (error) {
     console.error('Error leaving household:', error);

@@ -1,7 +1,8 @@
 import { useUserStore } from "@/stores/userStore";
 import { isAuthenticated } from "./jwtService";
 import type { UpdateLocationDto } from "@/types/dto/UpdateLocationDto";
-import { publishMyLocation } from "@/api/householdLocations";
+import { fetchLocations, publishMyLocation, subscribeToLocations } from "@/api/householdLocations";
+import userService from "./userService";
 
 const locationService = {
   updateCurrentLocation(): void {
@@ -26,7 +27,7 @@ const locationService = {
         const userStore = useUserStore();
 
         const email = userStore.email;
-        if (isAuthenticated.value && email) {
+        if (isAuthenticated.value && userService.isUserInhousehold() && email) {
           const location: UpdateLocationDto = {
             email: email,
             latitude,
@@ -35,6 +36,12 @@ const locationService = {
           publishMyLocation(location);
         }
       });
+    }
+  },
+  async addWsSubscriptions() {
+    if (isAuthenticated.value && userService.isUserInhousehold()) {
+      subscribeToLocations()
+      fetchLocations()
     }
   }
 }

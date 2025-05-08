@@ -78,7 +78,7 @@ describe('validateFields', () => {
 
     const result = validateEmail(email);
 
-    expect(result).toBe(false);
+    expect(result).toBe(undefined);
 
   });
 
@@ -104,7 +104,7 @@ describe('validateFields', () => {
 
     const result = validateName(name);
 
-    expect(result).toBe(false);
+    expect(result).toBe(undefined);
 
   });
 

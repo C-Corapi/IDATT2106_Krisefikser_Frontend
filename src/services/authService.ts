@@ -82,13 +82,6 @@ const authService = {
       console.error('Error during logout:', error);
     }
   },
-  async addWsSubscriptions() {
-    const token = sessionStorage.getItem('jwt');
-    if (token) {
-      subscribeToLocations()
-      fetchLocations()
-    }
-  }
 };
 
 export default authService;
