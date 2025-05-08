@@ -32,7 +32,7 @@ watch(
 <template>
   <header>
     <RouterLink to="/" id="logo-link">
-      <img src="../../assets/logo.svg" alt="Logo" class="logo" />
+      <img src="../../assets/logo.svg" alt="Logo" class="logo"/>
       <p class="nav-link" id="home">{{ home }}</p>
     </RouterLink>
     <nav class="nav">

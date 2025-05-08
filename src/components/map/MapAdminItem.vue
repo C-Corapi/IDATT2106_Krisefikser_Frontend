@@ -423,14 +423,14 @@ function handleDelete() {
     <div class="group admin">
       <div class="admin-btn-group">
         <div class="admin-btn-left">
-          <button class="admin-btn save" @click="handleSave">
+          <button class="admin-btn save" @click="handleSave" aria-label="'Lagre endringer'">
             <Check :size="20" />
           </button>
-          <button class="admin-btn restore" @click="handleRestore">
+          <button class="admin-btn restore" @click="handleRestore" aria-label="'Angre på endringer'">
             <Restore :size="20" />
           </button>
         </div>
-        <button class="admin-btn delete" @click="openAlertModal">
+        <button class="admin-btn delete" @click="openAlertModal" aria-label="Slett element">
           <Trash2 :size="20" />
         </button>
       </div>

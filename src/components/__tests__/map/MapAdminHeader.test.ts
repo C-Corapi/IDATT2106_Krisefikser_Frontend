@@ -15,8 +15,8 @@ describe('AdminHeader.vue', () => {
     // Check navigation buttons
     const buttons = wrapper.findAll('.admin-btn');
     expect(buttons).toHaveLength(2);
-    expect(buttons[0].text()).toContain('Legg til markør');
-    expect(buttons[1].text()).toContain('Legg til hendelse');
+    expect(buttons[0].text()).toContain('Legg til nøkkelsted');
+    expect(buttons[1].text()).toContain('Legg til faretilstand');
     expect(wrapper.findAllComponents(Plus)).toHaveLength(2);
   });
 
