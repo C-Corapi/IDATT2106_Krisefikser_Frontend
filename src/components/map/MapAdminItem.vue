@@ -48,8 +48,8 @@ const emit = defineEmits<{
 // =============================
 const backup = ref<Marker | Event | null>(null);
 const localItem = ref<Marker | Event | null>(null);
+const isEditing = ref(props.isEditing);
 const createMode = ref(false);
-const editMode = ref(props.isEditing);
 const errorMessage = ref('');
 const isSubmitting = ref(false);
 const showFeedbackModal = ref(false);
@@ -146,12 +146,6 @@ const confirmDelete = async () => {
 // =============================
 // WATCHERS
 // =============================
-watch(
-  () => props.isEditing,
-  (newVal) => {
-    editMode.value = newVal;
-  }
-);
 
 watch(
   () => props.selectedItem,
@@ -342,7 +336,7 @@ async function handleSave() {
     feedbackType.value = 'success'; // Set to success
     errorMessage.value = ''; // Clear error message
     showFeedbackModal.value = true; // Show the modal
-    editMode.value = false;
+    isEditing.value = false; // Close the edit mode
     createMode.value = false;
     localItem.value = null;
   } catch (error: any) {
@@ -391,7 +385,7 @@ function handleDelete() {
       }
     }
     localItem.value = null;
-    editMode.value = false;
+    isEditing.value = false;
     createMode.value = false;
     errorMessage.value = '';
     successMessage.value = 'Slettet';
@@ -404,7 +398,6 @@ function handleDelete() {
     console.error('Delete failed:', error);
   }
 }
-
 </script>
 
 <template>
@@ -414,7 +407,7 @@ function handleDelete() {
     :type="feedbackType"
     @close="showFeedbackModal = false"
   />
-  <div v-if="localItem || createMode" class="container">
+  <div v-if="localItem || createMode || isEditing" class="container">
     <!-- Admin buttons -->
     <div class="group admin">
       <div class="admin-btn-group">

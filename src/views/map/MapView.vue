@@ -47,7 +47,7 @@ watch(
 const handleSelectedItemUpdate = (item: Marker | Event) => {
   selectedItem.value = null;
   selectedItem.value = item; // Update selected item
-  isEditing.value = false; // Reset editing state
+  console.log('isEditing', isEditing.value);
   console.log('handleSelectedItemUpdate:', item);
 };
 

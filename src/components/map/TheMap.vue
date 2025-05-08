@@ -139,7 +139,7 @@ onMounted(async () => {
       <!-- MARKERS (posisjoner, e.g. hus) -->
       <LMarker
         v-for="(marker, index) in refMarkers"
-        :key="marker.id || `${marker.latitude}-${marker.longitude}` || index"
+        :key="`${marker.name}-${marker.description}-${marker.latitude}-${marker.longitude}`"
         :lat-lng="[marker.latitude, marker.longitude]"
         :icon="markerIcons[marker.category]"
         @click="() => {
@@ -169,13 +169,6 @@ onMounted(async () => {
         :fill-opacity="0.4"
         :weight="4"
         :dash-array="'20'"
-      />
-
-      <!-- USER CURRENT LOCATION MARKER -->
-      <LMarker
-        v-if="userCoordinates"
-        :lat-lng="userCoordinates"
-        :icon="L.icon({ iconUrl: 'https://cdn-icons-png.flaticon.com/512/564/564619.png', iconSize: [40, 40], iconAnchor: [20, 40] })"
       />
     </LMap>
   </div>
