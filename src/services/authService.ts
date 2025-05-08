@@ -56,8 +56,12 @@ const authService = {
     }
   },
 
-  async authResetPassword(email: string): Promise<void> {
+  async authResetPasswordRequest(email: string): Promise<void> {
     console.log('Resetting password for email:', email);
+    await requestResetPasswordLink(email);
+  },
+
+  async authVerifyPasswordUpdate(email: string): Promise<void> {
     await requestResetPasswordLink(email);
   },
 

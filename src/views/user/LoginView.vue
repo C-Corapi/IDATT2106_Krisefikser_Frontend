@@ -148,7 +148,7 @@ const handleAdminVerification = async (code: string) => {
 
 const handleResetPassword = async (email: string) => {
   try {
-    await authService.authResetPassword(email);
+    await authService.authResetPasswordRequest(email);
     showModal.value = false;
   }
   catch (error) {

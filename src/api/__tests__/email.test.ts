@@ -1,10 +1,12 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest';
 import { requestResetPasswordLink, resetPassword, sendEmailVerification } from '../email';
-import { apiClient } from '../client/apiClient';
+import { authClient } from '../client/authClient';
 
-vi.mock('../client/apiClient', () => ({
-  apiClient: {
-    ...vi.importActual('../client/apiClient'),
+vi.mock('../client/authClient', () => ({
+  authClient: {
+    ...vi.importActual('../client/authClient'),
+    delete: vi.fn().mockResolvedValue({ data: 'ok' }),
+    get: vi.fn().mockResolvedValue({ data: 'ok' }),
     post: vi.fn().mockResolvedValue({ data: 'ok' }),
     patch: vi.fn().mockResolvedValue({ data: 'ok' }),
   },
@@ -20,8 +22,8 @@ describe('apiEmail', () => {
     const email = "examle@test.no";
     await requestResetPasswordLink(email);
 
-    expect(apiClient.post).toHaveBeenCalledWith('/auth/reset-password-link/' + email);
-    expect(apiClient.post).toHaveBeenCalledTimes(1);
+    expect(authClient.post).toHaveBeenCalledWith('/reset-password-link/' + email);
+    expect(authClient.post).toHaveBeenCalledTimes(1);
   });
 
   test('Reset password', async () => {
@@ -32,16 +34,16 @@ describe('apiEmail', () => {
     }
     await resetPassword(mockData);
 
-    expect(apiClient.patch).toHaveBeenCalledWith('/user/reset-password', mockData);
-    expect(apiClient.patch).toHaveBeenCalledTimes(1);
+    expect(authClient.patch).toHaveBeenCalledWith('/user/reset-password', mockData);
+    expect(authClient.patch).toHaveBeenCalledTimes(1);
   });
 
   test('Send email verfication', async () => {
     const email = 'example@test.no';
     await sendEmailVerification(email);
 
-    expect(apiClient.post).toHaveBeenCalledWith('/auth/send-verification/' + email);
-    expect(apiClient.post).toHaveBeenCalledTimes(1);
+    expect(authClient.post).toHaveBeenCalledWith('/send-verification/' + email);
+    expect(authClient.post).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -53,17 +55,17 @@ describe('apiEmail throws', () => {
 
   test('Request reset passowrd link should throw', async () => {
     const errorResponse = new Error('400 Bad Request');
-    vi.spyOn(apiClient, 'post').mockRejectedValue(errorResponse);
+    vi.spyOn(authClient, 'post').mockRejectedValue(errorResponse);
 
     const email = "examle@test.no";
 
     await expect(requestResetPasswordLink(email)).rejects.toThrow('Error sending password reset email');
-    expect(apiClient.post).toHaveBeenCalledWith('/auth/reset-password-link/' + email);
+    expect(authClient.post).toHaveBeenCalledWith('/reset-password-link/' + email);
   });
 
   test('Reset password should throw', async () => {
     const errorResponse = new Error('400 Bad Request');
-    vi.spyOn(apiClient, 'patch').mockRejectedValue(errorResponse);
+    vi.spyOn(authClient, 'patch').mockRejectedValue(errorResponse);
 
     const mockData = {
       email: 'example@test.no',
@@ -72,17 +74,17 @@ describe('apiEmail throws', () => {
     }
 
     await expect(resetPassword(mockData)).rejects.toThrow(errorResponse);
-    expect(apiClient.patch).toHaveBeenCalledWith('/user/reset-password', mockData);
+    expect(authClient.patch).toHaveBeenCalledWith('/user/reset-password', mockData);
   });
 
   test('Send email verfication should throw', async () => {
     const errorResponse = new Error('400 Bad Request');
-    vi.spyOn(apiClient, 'post').mockRejectedValue(errorResponse);
+    vi.spyOn(authClient, 'post').mockRejectedValue(errorResponse);
 
     const email = "examle@test.no";
 
     await expect(sendEmailVerification(email)).rejects.toThrow('Error sending user verification email: ' + errorResponse);
-    expect(apiClient.post).toHaveBeenCalledWith('/auth/send-verification/' + email);
+    expect(authClient.post).toHaveBeenCalledWith('/send-verification/' + email);
   });
 
 });
