@@ -84,7 +84,6 @@ const handleFormSubmit = () => {
   justify-content: center;
   align-items: center;
   z-index: 100000; /* Ensure this is higher than other elements */
-
 }
 
 .modal {

@@ -59,11 +59,9 @@ function formatDateTime(value: string | number | Date): string {
 
 function handleEditClick(item: Marker | Event) {
   if (isMarker(item)) {
-    console.log('MAPITEMDETAIL edit marker:', item);
     emit('edit', item);
   } else if (isEvent(item)) {
     emit('edit', item);
-    console.log('MAPITEMDETAIL edit event:', item);
   }
 }
 </script>

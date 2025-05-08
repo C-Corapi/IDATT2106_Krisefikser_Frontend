@@ -33,6 +33,7 @@ const mapCenterCoordinates = ref<[number, number] | null>(null);
 const notLoggedInMarker = ref<Marker | null>(null);
 const showSidebar = ref(true);
 
+
 // Item selection from TheMap component
 const handleSelectedItemUpdate = (item: Marker | Event) => {
   selectedItem.value = item; // Update selected item
@@ -233,6 +234,7 @@ onMounted(async () => {
         :createMarker="createMarker"
         :createEvent="createEvent"
         @update="(updatedItem) => selectedItem = updatedItem"
+        @close="(handleClose)"
       />
     </div>
   </div>
