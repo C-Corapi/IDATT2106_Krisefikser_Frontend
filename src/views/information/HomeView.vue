@@ -33,19 +33,7 @@ import InformationCard from '@/components/common/InformationCard.vue'
 main {
   display: flex;
   flex-direction: column;
-  align-items: center;
   padding: 2rem;
 }
-.grid-container {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  align-items: center;
-  gap: 2rem;
-  margin-top: 4rem;
-  margin-left: 0;
-  margin-right: 0;
-  flex-wrap: wrap;
-  width: 100%;
-}
+
 </style>
