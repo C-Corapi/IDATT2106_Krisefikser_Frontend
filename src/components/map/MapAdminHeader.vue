@@ -16,11 +16,11 @@ const emit = defineEmits<{
     </div>
 
     <nav class="admin-nav" aria-label="Legg til nytt nøkkelsted">
-      <button class="admin-btn" @click="$emit('create-marker')">
+      <button class="admin-btn" @click="emit('create-marker')">
         <Plus class="icon" /> Legg til nøkkelsted
       </button>
 
-      <button class="admin-btn" @click="$emit('create-event')" aria-label="Legg til ny faretilstand">
+      <button class="admin-btn" @click="emit('create-event')" aria-label="Legg til ny faretilstand">
         <Plus class="icon" /> Legg til faretilstand
       </button>
     </nav>
