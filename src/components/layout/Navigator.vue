@@ -4,7 +4,7 @@ import IconMap from '../icons/navigator/IconMap.vue'
 import IconHouse from '../icons/navigator/IconHouse.vue'
 import IconUser from '../icons/navigator/IconUser.vue'
 import IconHouses from '../icons/navigator/IconHouses.vue'
-import { computed, watch } from 'vue'
+import { ref, watch, computed} from 'vue'
 import { isAuthenticated } from '@/services/jwtService'
 
 
@@ -27,15 +27,32 @@ watch(
   { deep: true }
 )
 
+const showMenu = ref(false)
+function toggleMenu() {
+  showMenu.value = !showMenu.value
+}
+
 </script>
 
 <template>
   <header>
     <RouterLink to="/" id="logo-link">
-      <img src="../../assets/logo.svg" alt="Logo" class="logo"/>
-      <p class="nav-link" id="home">{{ home }}</p>
+      <img src="../../assets/logo.svg" alt="Logo" class="logo" />
+      <a class="nav-link" id="home">{{ home }}</a>
     </RouterLink>
-    <nav class="nav">
+
+    <button
+      class="hamburger"
+      @click="toggleMenu"
+      :aria-expanded="showMenu"
+      aria-label="Toggle navigation"
+    >
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+
+    <nav class="nav" :class="{open:showMenu}">
       <RouterLink to="/groups-overview" class="nav-link"> <IconHouses/> {{ groups }}</RouterLink>
 
       <RouterLink to="/household" class="nav-link"> <IconHouse/> {{ household }}</RouterLink>
@@ -51,16 +68,13 @@ watch(
 
 
 <style scoped>
-
 #logo-link {
   display: flex;
   align-items: center;
-  height: 100%;
+  height: auto;
   background-color: var(--color-heading);
   padding: 0;
   text-decoration: none;
-  border-top: 1px solid rgba(0, 0, 0, 0.1);
-  border-left: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .logo {
@@ -72,20 +86,16 @@ watch(
   border: var(--color-accent-1) 2px solid;
 }
 
-
 header {
   width: 100%;
   min-height: 50px;
-  height: 70px;
-  max-height: 70px;
   display: flex;
-  flex-direction: row;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   padding: 0;
   margin-top: 0;
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  position: fixed;
+  position: sticky;
   top: 0;
   left: 0;
   right: 0;
@@ -94,14 +104,32 @@ header {
   background-color: var(--color-heading);
 }
 
+.hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 24px;
+  height: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.hamburger .bar {
+  display: block;
+  height: 2px;
+  width: 100%;
+  background-color: var(--color-header-text);
+}
+
 .nav {
   display: flex;
   flex-direction: row;
-  align-items:center;
   justify-content: flex-end;
-  width: 100%;
+  margin-left: auto;
   height: 100%;
   min-height: 100%;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .nav-link {
@@ -111,12 +139,13 @@ header {
   flex-direction: row;
   align-items: center;
   text-decoration: none;
-  padding: 20px 20px;
+  padding: 1rem;
   transition: all 0.2s ease;
   gap: 0.5rem;
-  font-size: 16px;
+  font-size: 1rem;
   position: relative;
   color: var(--color-header-text);
+  min-width: 0;
 }
 
 .nav-link:after {
@@ -153,6 +182,35 @@ header {
   width: 0;
 }
 
+@media (max-width: 768px) {
+  /* show hamburger */
+  .hamburger {
+    display: flex;
+  }
+  /* hide nav off-canvas by default */
+  .nav {
+    position: absolute;
+    top: 100%;      /* just below header */
+    right: 0;
+    background: var(--color-heading);
+    flex-direction: column;
+    width: 200px;
+    height: auto;
+    min-height: 0;
+    display: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+
+  }
+
+  /* when toggled, slide it in */
+  .nav.open {
+    display: flex;
+  }
+  /* full-width links for easier tapping */
+  .nav-link {
+    padding: 1rem;
+  }
+}
 
 
 </style>
