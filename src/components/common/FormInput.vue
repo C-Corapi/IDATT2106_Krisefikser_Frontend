@@ -318,6 +318,11 @@ const assignAutocomplete = computed(() => {
 .input-wrapper input[type="password"] ~ .validation-icon {
   right: 2.5rem;  /* tweak this value until it sits nicely beside your eye-toggle */
 }
+
+.input-wrapper input#password[type="text"] ~ .validation-icon {
+  right: 2.5rem; /* tweak as needed */
+}
+
 .validation-icon svg {
   width: 1.5rem;
   height: 1.5rem;
