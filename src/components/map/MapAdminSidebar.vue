@@ -27,7 +27,7 @@ const formatLabel = (label: string) => {
 </script>
 
 <template>
-  <aside class="sidebar">
+  <aside class="sidebar" aria-label="Liste over nøkkelsteder og faretilstander">
     <div class="sidebar-overview">
       <!-- LIST OF MARKERS -->
       <h2>Nøkkelsteder</h2>
@@ -35,7 +35,7 @@ const formatLabel = (label: string) => {
       <div v-for="marker in props.markers" :key="'marker-' + marker.id" class="list">
         <div class="list-entry">
           <div class="left-group">
-            <button class="admin-btn" @click="emit('edit', marker)"   :aria-describedby="`desc-marker-${marker.id}`">
+            <button class="admin-btn" @click="emit('edit', marker)" :aria-label="`Rediger ${marker.name || formatLabel(marker.category)}`">
               <Pencil :size="20" />
             </button>
             <span :id="`desc-marker-${marker.id}`">{{ marker.name || formatLabel(marker.category) }}</span>
@@ -49,7 +49,7 @@ const formatLabel = (label: string) => {
       <div v-for="event in props.events" :key="'event-' + event.id" class="list">
         <div class="list-entry">
           <div class="left-group">
-            <button class="admin-btn" @click="emit('edit', event)"   :aria-describedby="`desc-event-${event.id}`">
+            <button class="admin-btn" @click="emit('edit', event)"   :aria-label="`Rediger ${event.description || formatLabel(event.eventCategory)}`">
               <Pencil :size="20" />
             </button>
             <span :id="`desc-event-${event.id}`">{{ event.description || formatLabel(event.eventCategory) }}</span>

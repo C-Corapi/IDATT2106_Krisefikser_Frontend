@@ -179,53 +179,58 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="intro">
-    <h1>Kart</h1>
-  </div>
-   <div class="mobile-toggle">
-     <button @click="showSidebar = !showSidebar">
-       {{ showSidebar ? 'Skjul filtre' : 'Vis filtre' }}
-     </button>
-   </div>
-  <div class="upper-page">
-    <Sidebar
-      v-show="showSidebar"
-      :menuSelection="menuSelection"
-      :markerCategoryFilters="markerCategoryFilters"
-      :eventCategoryFilters="eventCategoryFilters"
-      @toggle-section="(section: keyof typeof menuSelection) => menuSelection[section] = !menuSelection[section]"
-    />
-
-    <div class="map-area">
-      <div v-if="loading" class="loading">Loading map...</div>
-      <div v-else-if="error" class="error">
-        <p>{{ error }}</p>
-      </div>
-      <TheMap
-        v-else
-        :markers="filteredMarkers"
-        :events="filteredEvents"
-        :is-admin="userIsAdmin"
-        :selected-item="selectedItem"
-        :center="mapCenterCoordinates"
-        @update:selectedItem="handleSelectedItemUpdate"
-        @edit="handleEdit"
-        @close="handleClose"
-        />
+  <main>
+    <div class="intro">
+      <h1>Kart</h1>
     </div>
+    <div class="mobile-toggle">
+    <button @click="showSidebar = !showSidebar">
+      {{ showSidebar ? 'Skjul filtre' : 'Vis filtre' }}
+    </button>
   </div>
+    <div class="upper-page">
+      <Sidebar
+        v-show="showSidebar"
+        :menuSelection="menuSelection"
+        :markerCategoryFilters="markerCategoryFilters"
+        :eventCategoryFilters="eventCategoryFilters"
+        @toggle-section="(section: keyof typeof menuSelection) => menuSelection[section] = !menuSelection[section]"
+      />
+
+      <div class="map-area">
+        <div v-if="loading" class="loading">Loading map...</div>
+        <div v-else-if="error" class="error">
+          <p>{{ error }}</p>
+        </div>
+        <TheMap
+          v-else
+          :markers="filteredMarkers"
+          :events="filteredEvents"
+          :is-admin="userIsAdmin"
+          :selected-item="selectedItem"
+          :center="mapCenterCoordinates"
+          @update:selectedItem="handleSelectedItemUpdate"
+          @edit="handleEdit"
+          @close="handleClose"
+        />
+      </div>
+    </div>
+  </main>
   <!-- ADMIN AREA -->
   <div v-if="isAdmin" class="admin-area">
+    <section class="admin-area" aria-label="Admin header">
     <AdminHeader
       @create-marker="handleAddMarker"
       @create-event="handleAddEvent"
     />
+    </section>
     <div class="admin-page">
       <AdminSidebar
         :markers="markers"
         :events="events"
         @edit="handleEdit"
       />
+      <section class="admin-area" aria-label="Admin detailed item view">
       <AdminItem
         :selectedItem="adminSelectedItem"
         :isEditing="isEditing"
@@ -233,11 +238,17 @@ onMounted(async () => {
         :createEvent="createEvent"
         @update="(updatedItem) => selectedItem = updatedItem"
       />
+      </section>
     </div>
   </div>
 </template>
 
 <style scoped>
+
+main {
+  width: 100%;
+  height: 100%;
+}
 .upper-page {
   display: flex;
   height: 70vh;
