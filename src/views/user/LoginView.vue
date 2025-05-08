@@ -147,8 +147,14 @@ const handleAdminVerification = async (code: string) => {
 };
 
 const handleResetPassword = async (email: string) => {
-
-  await authService.authResetPassword(email, errorMessage, showModal);
+  try {
+    await authService.authResetPassword(email);
+    showModal.value = false;
+  }
+  catch (error) {
+    errorMessage.value = 'Tilbakestilling av passord feilet.';
+    console.error('Error resetting password:', error);
+  }
 };
 </script>
 

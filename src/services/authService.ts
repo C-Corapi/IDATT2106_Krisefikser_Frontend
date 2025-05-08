@@ -55,16 +55,9 @@ const authService = {
     }
   },
 
-  async authResetPassword(email: string, errorMessage: Ref<string>, showModal: Ref<boolean>): Promise<void> {
+  async authResetPassword(email: string): Promise<void> {
     console.log('Resetting password for email:', email);
-    try {
-      await requestResetPasswordLink(email);
-      errorMessage.value = '';
-      showModal.value = false;
-    } catch (error) {
-      errorMessage.value = 'Tilbakestilling av passord feilet.';
-      console.error('Error resetting password:', error);
-    }
+    await requestResetPasswordLink(email);
   },
 
   async authLogout(): Promise<void> {
