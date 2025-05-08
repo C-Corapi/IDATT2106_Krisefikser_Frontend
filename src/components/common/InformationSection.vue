@@ -24,18 +24,19 @@
 <template>
   <div class="information-container">
     <div class="info-column">
-      <div
+      <section
         class="info-section"
+        :aria-labelledby="`section-title-${index}`"
         v-for="(section, index) in sections.filter(s => s.title)"
         :key="index"
       >
-        <p class="title">{{ section.title }}</p>
-        <p class="subtitle" v-if="section.subtitle">{{ section.subtitle }}</p>
+        <h2 class="title" :id="`section-title-${index}`">{{ section.title }}</h2>
+        <h3 class="subtitle" v-if="section.subtitle">{{ section.subtitle }}</h3>
         <p class="description" v-if="section.description">{{ section.description }}</p>
         <ul class="bullet-list" v-if="section.listItems">
           <li v-for="(item, index) in section.listItems" :key="index">{{ item }}</li>
         </ul>
-      </div>
+      </section>
     </div>
     <div class="list-column" v-if="listTitle">
       <div class="info-section">

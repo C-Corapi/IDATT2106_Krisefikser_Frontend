@@ -10,6 +10,7 @@ async function handleLogout(){
 </script>
 
 <template>
+  <main>
     <div class="intro">
       <h1>Din profil</h1>
     </div>
@@ -37,4 +38,5 @@ async function handleLogout(){
         :danger=true
       />
     </div>
+  </main>
 </template>

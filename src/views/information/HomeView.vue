@@ -3,9 +3,10 @@ import InformationCard from '@/components/common/InformationCard.vue'
 </script>
 
 <template>
+  <main>
     <div class="intro">
       <h1>Hjem</h1>
-      <h3>Lær om beredskap</h3>
+      <h2>Lær om beredskap</h2>
     </div>
     <div class="grid-container">
       <InformationCard
@@ -24,15 +25,27 @@ import InformationCard from '@/components/common/InformationCard.vue'
         link="/after"
       />
     </div>
+  </main>
 </template>
 
 <style scoped>
-.cards-wrapper {
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+}
+.grid-container {
   display: flex;
   flex-direction: row;
   justify-content: center;
   align-items: center;
   gap: 2rem;
   margin-top: 4rem;
+  margin-left: 0;
+  margin-right: 0;
+  flex-wrap: wrap;
+  width: 100%;
 }
 </style>
