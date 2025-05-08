@@ -3,14 +3,14 @@ import { defineComponent, h } from 'vue';
 const ICON_CIRCLE_SIZE = '35px';
 const ICON_EMOJI_SIZE = '26px';
 
-export const CRISIS_LEVELS = {
+export const CRISIS_COLORS = {
   LOW: 'rgb(255, 196, 0)',
   MEDIUM: 'rgb(255, 145, 0)',
   HIGH: 'rgb(255, 89, 0)',
   CRITICAL: 'rgb(255, 0, 0)',
 };
 
-export const CRISIS_LEVEL_LIST = Object.entries(CRISIS_LEVELS).map(([level, color]) => ({
+export const CRISIS_COLOR_LIST = Object.entries(CRISIS_COLORS).map(([level, color]) => ({
   level,
   color,
 }));
@@ -113,7 +113,7 @@ export const iconComponents = {
   SYKDOMSUTBRUDD: EventIconBase(EMOJI_MAP.SYKDOMSUTBRUDD),
 
   // MARKERS
-  PERSON: MarkerIconBase(EMOJI_MAP.PERSON, 'rgb(255, 255, 255)'),
+  PERSON: MarkerIconBase(EMOJI_MAP.PERSON, 'rgb(117, 255, 98)'),
   HJEM: MarkerIconBase(EMOJI_MAP.HJEM, 'rgb(255, 255, 255)'),
   MØTESTED: MarkerIconBase(EMOJI_MAP.MØTESTED, 'rgb(255, 255, 255)'),
   SYKEHUS: MarkerIconBase(EMOJI_MAP.SYKEHUS, 'rgb(255, 255, 255)'),

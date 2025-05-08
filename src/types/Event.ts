@@ -47,7 +47,7 @@ export function createBlankEvent(): Event {
     longitude: 0,
     radius: 0,
     crisisLevel: 'LOW',
-    startTime: new Date(),
-    endTime: new Date(),
+    startTime: new Date(Date.now() + 60 * 60 * 1000), // 1 hour later
+    endTime: new Date(Date.now() + 60 * 60 * 2000) // 2 hours later
   };
 }
