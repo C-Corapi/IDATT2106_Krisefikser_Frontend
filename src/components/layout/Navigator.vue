@@ -56,7 +56,11 @@ watch(
   display: flex;
   align-items: center;
   height: 100%;
-  background-color: var(--color-accent-1);
+  background-color: var(--color-heading);
+  padding: 0;
+  text-decoration: none;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  border-left: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .logo {
@@ -64,6 +68,8 @@ watch(
   height: 100%;
   object-fit: contain; /* Ensure the logo scales proportionally without distortion */
   align-items: center;
+  background-color: var(--color-accent-1);
+  border: var(--color-accent-1) 2px solid;
 }
 
 
@@ -146,6 +152,7 @@ header {
 #home:hover:after {
   width: 0;
 }
+
 
 
 </style>

@@ -3,25 +3,13 @@ import type { AxiosResponse } from 'axios';
 import { apiClient } from '../client/apiClient';
 import { type MarkerCategory } from "../../types/Marker";
 import * as householdLocations from '../householdLocations'
-import * as userStore from '@/stores/userStore';
 import * as jwtService from '@/services/jwtService';
 import * as userModule from '../user';
 import * as apiHousehold from '../household';
+import { useUserStore } from '@/stores/userStore';
+import { createPinia, setActivePinia } from 'pinia';
 
 const BASE_URL = '/household';
-
-// Mock the Pinia store
-vi.mock('@/stores/userStore', () => {
-  return {
-    useUserStore: vi.fn(() => ({
-      getUser: vi.fn(() => ({
-        householdId: 1,
-      })),
-      setUser: vi.fn(),
-      id: 1,
-    })),
-  };
-});
 
 vi.mock('../client/apiClient', () => ({
   apiClient: {
@@ -58,6 +46,8 @@ describe('apiHousehold', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    setActivePinia(createPinia());
+
   });
 
   test('Create Household', async () => {
@@ -133,6 +123,8 @@ describe('apiHousehold', () => {
   });
 
   test('Leave Household', async () => {
+    const userStore = useUserStore();
+
     const unsubscribeFromLocationsSpy = vi.spyOn(householdLocations, 'unsubscribeFromLocations').mockImplementation(() => {});
 
     await apiHousehold.leaveHousehold();
@@ -286,6 +278,9 @@ describe('apiHousehold', () => {
     });
 
     vi.spyOn(jwtService, 'getUserId').mockReturnValue(1);
+    const userStore = useUserStore();
+    userStore.id = 1;
+    userStore.householdId = 1;
 
     const result = await apiHousehold.isHouseholdOwner();
 
@@ -307,6 +302,7 @@ describe('apiHousehold throws', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    setActivePinia(createPinia());
   });
 
   test('Create household should throw', async () => {
