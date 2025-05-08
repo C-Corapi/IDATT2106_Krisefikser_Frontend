@@ -233,7 +233,7 @@ import authService from '@/services/authService';
         </div>
       </form>
       <div class="card">
-        <h3>{{ newUser }}</h3>
+        <h2>{{ newUser }}</h2>
         <button class="register" @click="routeToLogin">{{ goToLogin }}</button>
       </div>
       <AlertModal
@@ -304,6 +304,10 @@ input:not([type="checkbox"]) {
 
 label {
   margin: 10px;
+}
+
+h2 {
+  color: var( --color-text-in-button);
 }
 
 /* Added error message styling */

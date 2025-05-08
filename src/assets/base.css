@@ -46,6 +46,7 @@
   --color-heading: var(--color-blue);
   --color-text: var(--color-body-text);
   --color-header-text: var(--color-accent-1);
+  --color-text-in-button: var(--color-accent-1);
 
   --color-danger: var(--color-red-dominant);
   --color-danger-text: var(--color-accent-1);
@@ -67,6 +68,7 @@
     --color-heading: var(--color-accent-1);
     --color-text: var(--color-accent-1);
     --color-header-text: var(--color-body-text);
+    --color-text-in-button: var(--color-blue);
 
     --hover-brightness: var(--vt-c-black-hover-brightness);
     --color-danger: var(--color-red-light);
