@@ -366,7 +366,7 @@ const assignAutocomplete = computed(() => {
 
 @media (max-width: 480px) {
   .input-container {
-    width: 100% !important; /* fill the parent */
+    width: 100%;
     margin-top: 0.75rem;
   }
 

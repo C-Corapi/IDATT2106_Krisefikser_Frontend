@@ -332,6 +332,17 @@ main {
   padding: 0.5rem 1rem;
   border-radius: 8px;
 }
+
+.admin-content{
+  margin: 1rem auto;
+  max-width: 100%;
+}
+@media (min-width: 768px) {
+  /* Always show the admin sidebar on desktop, even if v-show=false */
+  .admin-sidebar {
+    display: flex !important;
+  }
+}
 @media (max-width: 768px) {
   .upper-page {
     flex-direction: column;
@@ -365,13 +376,15 @@ main {
   }
   .admin-content {
     order: 2;
-    width: 100%;
   }
 }
 @media (max-width: 480px) {
   .mobile-admin-toggle button {
     font-size: 0.85rem;
     padding: 0.4rem 0.8rem;
+  }
+  .admin-content {
+    width: 100%;
   }
 }
 </style>
