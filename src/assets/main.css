@@ -397,6 +397,40 @@ body {
   width: 6rem;
 }
 
+.modal-footer{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  /* fluid side padding: 1rem at small sizes, up to 2rem at large sizes */
+  padding: 0 clamp(1rem, 5vw, 2rem);
+}
+
+.modal-footer button{
+  width: 100%;
+  max-width: 16rem;
+  /* optional: animate the width change so it feels smooth */
+  transition: width 0.25s ease-in-out;
+}
+
+.button-container{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  /* fluid side padding: 1rem at small sizes, up to 2rem at large sizes */
+  padding: 0 clamp(1rem, 5vw, 2rem);
+}
+.button-containers button{
+  width: 100%;
+  max-width: 16rem;
+  /* optional: animate the width change so it feels smooth */
+  transition: width 0.25s ease-in-out;
+}
+
+
+
+
 .small-modal-button {
   width: 4rem;
   font-size: 1rem;
@@ -537,6 +571,9 @@ body {
   }
   html, body {
     overflow-x: hidden;
+  }
+  .button-container button {
+    width: 100%;
   }
 }
 
