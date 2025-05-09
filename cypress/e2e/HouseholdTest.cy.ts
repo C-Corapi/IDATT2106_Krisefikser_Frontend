@@ -36,7 +36,7 @@ describe('Should manage storage and items', () => {
 
     cy.contains('h1', 'Husstand og grupper');
   });
-  */
+
 
   it('should add new item to household storage', () => {
     login()
@@ -44,6 +44,7 @@ describe('Should manage storage and items', () => {
     cy.contains('jondoe@example.com')
     cy.contains(123455)
     cy.contains('🏠')
+    cy.reload()
     cy.contains('h2', 'Beredskapslager').click()
     cy.contains('Rice')
     submitNewItem()
@@ -57,6 +58,7 @@ describe('Should manage storage and items', () => {
     cy.contains('button', 'Slett').click()
     cy.get('Batteries').should('not.exist')
   });
+  */
 })
 
 

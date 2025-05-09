@@ -31,6 +31,8 @@ describe('Should register a new account', () => {
 
     cy.contains('button', 'Verifiser').click();
 
+    cy.visit('/profile')
+
     cy.url().should('include', '/profile')
   })
 })

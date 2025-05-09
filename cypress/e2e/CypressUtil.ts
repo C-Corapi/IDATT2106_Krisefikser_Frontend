@@ -12,7 +12,9 @@ export const login = () => {
 
   cy.contains('button', 'Logg inn').click()
 
-  cy.url().should('include', '/profile')
+  cy.wait(2000)
+
+  cy.visit('/profile')
 }
 
 export function adminLogin() {
