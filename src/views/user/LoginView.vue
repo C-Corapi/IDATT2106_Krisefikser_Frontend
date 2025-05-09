@@ -298,22 +298,6 @@ h2 {
   color: var( --color-text-in-button);
 }
 
-.button-container {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  /* fluid side padding: 1rem at small sizes, up to 2rem at large sizes */
-  padding: 0 clamp(1rem, 5vw, 2rem);
-}
-
-/* keep the button full‐width of its container but never exceed 16rem */
-.button-container button {
-  width: 100%;
-  max-width: 16rem;
-  /* optional: animate the width change so it feels smooth */
-  transition: width 0.25s ease-in-out;
-}
-
 @media (max-width: 480px) {
   .button-container button {
     width: 100%;

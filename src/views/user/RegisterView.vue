@@ -230,7 +230,7 @@ import authService from '@/services/authService';
             </p>
           </div>
         </div>
-        <div>
+        <div class="button-container">
           <button type="submit" :disabled="!isFormValid" :style="{ marginTop: '50px' }">{{ registerButton }}</button>
         </div>
       </form>
