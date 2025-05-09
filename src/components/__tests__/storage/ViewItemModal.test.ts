@@ -20,12 +20,15 @@ describe('ViewItemModal.vue', () => {
   const mockItemThumbnail = {
     name: 'Vann',
     unit: 'L',
+    amount: 10,
+    category: 'Beverage',
+    firstExpirationDate: new Date('2025-12-31'),
   }
 
   const defaultProps = {
     isOpen: true,
     itemThumbnail: mockItemThumbnail,
-    groupId: null,
+    groupId: undefined,
     isOwner: true,
   }
 

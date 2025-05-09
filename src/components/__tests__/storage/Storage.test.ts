@@ -43,7 +43,7 @@ describe('Storage.vue', () => {
     const wrapper = mount(Storage, {
       props: {
         isOwner: true,
-        groupId: null
+        groupId: undefined
       }
     })
 
@@ -58,7 +58,7 @@ describe('Storage.vue', () => {
     const wrapper = mount(Storage, {
       props: {
         isOwner: true,
-        groupId: null
+        groupId: undefined
       }
     })
 
@@ -71,14 +71,14 @@ describe('Storage.vue', () => {
     const wrapper = mount(Storage, {
       props: {
         isOwner: true,
-        groupId: null
+        groupId: undefined
       }
     })
 
-    await flushPromises()
+    await flushPromises();
 
     // Trigger modal open
-    wrapper.vm.newItemModalOpen = true
+    (wrapper.vm as any).newItemModalOpen = true
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('.mocked-create-modal').exists()).toBe(true)
@@ -88,13 +88,13 @@ describe('Storage.vue', () => {
     const wrapper = mount(Storage, {
       props: {
         isOwner: true,
-        groupId: null
-      }
+        groupId: undefined
+      },
     })
 
-    await flushPromises()
+    await flushPromises();
 
-    wrapper.vm.viewItemModalOpen = true
+    (wrapper.vm as any).viewItemModalOpen = true
     await wrapper.vm.$nextTick()
 
     expect(wrapper.find('.mocked-view-modal').exists()).toBe(true)

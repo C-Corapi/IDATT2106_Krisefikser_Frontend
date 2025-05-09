@@ -2,7 +2,9 @@ import type { UserDTO } from '@/types/dto/UserDTO';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
-export const useUserStore = defineStore('userStore', () => {
+export const useUserStore = defineStore(
+  'userStore',
+  () => {
   const id = ref<number | null>(null);
   const role = ref<string | null>(null);
   const firstName = ref<string | null>(null);
@@ -71,7 +73,8 @@ export const useUserStore = defineStore('userStore', () => {
     latitude,
     longitude,
   };
-  },{
+  },
+  {
     persist: {
       storage: sessionStorage,
     },

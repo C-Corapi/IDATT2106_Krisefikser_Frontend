@@ -186,7 +186,7 @@ const handleResetPassword = async (email: string) => {
               :placeholder="'Skriv inn e-posten din'"
               :required="true"
               :is-valid="email ? validateEmail(email) : undefined"
-              @update:model-value="(value) => (email = value)"
+              @update:model-value="(value: any) => (email = value)"
             />
 
             <FormInput

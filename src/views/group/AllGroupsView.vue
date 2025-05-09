@@ -42,19 +42,16 @@ onMounted(async () => {
 <template>
   <main>
     <div class="intro"><h1>Beredskapsgrupper</h1></div>
-    <div class="page-wrapper">
-      <div class="row">
+    <div class="grid-container">
         <GroupCard
           :title="'Grupper husstanden din er medlem av'"
           :groups="groups" />
-        <div class="column">
+
           <InformationCard
-            title="Flere beredskapsgrupper"
-            description="Opprett eller bli med i et annet beredskapsgruppe"
-            link="/house-groups"
-          />
-        </div>
-      </div>
+          title="Opprett eller bli med i ny beredskapsgruppe"
+          description="Venter på godkjenning av forespørsel om å bli med i beredskapsgruppe"
+          link="/create-group"
+        />
     </div>
   </main>
 </template>
@@ -80,13 +77,7 @@ onMounted(async () => {
   min-width: 0;  /* ✦ allow content to wrap/shrink */
 }
 
-/* make sure any .card-container inside this page never overflows */
-::v-deep(.card-container) {
-  width: 100% !important;      /* fill the parent column */
-  max-width: 100% !important;  /* never exceed its parent’s width */
-  margin: 0 0 1rem 0 !important;/* only keep vertical spacing */
-  box-sizing: border-box;      /* include padding in that 100% */
-}
+
 
 .column {
   display: flex;

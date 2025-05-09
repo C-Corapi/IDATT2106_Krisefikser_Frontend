@@ -27,8 +27,9 @@ const mountView = () =>
       item: {
         name: 'Vann',
         unit: 'liter',
-        firstExpirationDate: '2025-01-01',
-        amount: 3
+        firstExpirationDate: new Date('2025-01-01'),
+        amount: 3,
+        category: ''
       }
     }
   })

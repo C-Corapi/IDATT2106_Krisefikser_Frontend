@@ -79,6 +79,7 @@ const routeToStorage = () => {
         class="item"
       >
         <button
+          id="item-button"
           class="item-button"
           @click="openModal(item)"
           @keydown.enter="openModal(item)"

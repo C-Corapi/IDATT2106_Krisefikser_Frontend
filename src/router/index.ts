@@ -85,12 +85,6 @@ const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
-      path: '/house-groups',
-      name: 'house-groups',
-      component: () => import('@/views/group/HouseGroupsView.vue'),
-      meta: { requiresAuth: true },
-    },
-    {
       path: '/groups-overview',
       name: 'groups-overview',
       component: () => import('@/views/group/AllGroupsView.vue'),

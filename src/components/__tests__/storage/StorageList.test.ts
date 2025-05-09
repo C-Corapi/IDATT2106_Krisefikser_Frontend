@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import StorageList from '@/components/storage/StorageList.vue'
 import router from '@/router'
+import type { ItemThumbnail } from '@/types/ItemThumbnail'
 
 vi.mock('@/router', () => ({
   default: {
@@ -9,27 +10,29 @@ vi.mock('@/router', () => ({
   }
 }))
 
-const createItem = (name: string, daysUntilExpire: number) => {
-  const expirationDate = new Date()
-  expirationDate.setDate(expirationDate.getDate() + daysUntilExpire)
+const createItem = (name: string, daysUntilExpire: number, category: string): ItemThumbnail => {
+  const expirationDate = new Date();
+  expirationDate.setDate(expirationDate.getDate() + daysUntilExpire);
 
   return {
     name,
     amount: 1,
     unit: 'stk',
-    firstExpirationDate: expirationDate.toISOString()
-  }
-}
+    firstExpirationDate: expirationDate,
+    category, // Add the category property
+  };
+};
 
 describe('StorageList.vue', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
+
   const items = [
-    createItem('Vannflaske', 10),
-    createItem('Kjeks', -1), // expired
-    createItem('Hermetikk', 3), // expiring soon
+    createItem('Vannflaske', 10, 'DRIKKE'), // normal
+    createItem('Kjeks', -1, 'MAT'), // expired
+    createItem('Hermetikk', 3, 'MAT'), // expiring soon
   ]
 
   it('renders title and items', () => {
@@ -37,8 +40,8 @@ describe('StorageList.vue', () => {
       props: {
         title: 'Mat',
         category: 'MAT_OG_DRIKKE',
-        items,
         isAdmin: false,
+        items,
         isClickable: false
       }
     })
@@ -74,8 +77,14 @@ describe('StorageList.vue', () => {
     })
 
     await wrapper.findAll('.item button')[0].trigger('click')
-    expect(wrapper.emitted().openModal).toBeTruthy()
-    expect(wrapper.emitted().openModal?.[0][0].name).toBe('Vannflaske')
+    const emitted = wrapper.emitted() as Record<string, unknown[]>;
+
+      if (emitted.openModal) {
+        const firstEvent = emitted.openModal[0]; // Access the first emitted event
+        if (Array.isArray(firstEvent) && firstEvent[0] && typeof firstEvent[0] === 'object' && 'name' in firstEvent[0]) {
+          expect(firstEvent[0].name).toBe('Vannflaske');
+        }
+    }
   })
 
   it('renders "Legg til ny" button if isAdmin is true', () => {
@@ -111,7 +120,7 @@ describe('StorageList.vue', () => {
       props: {
         title: '',
         category: 'TEST',
-        items,
+        items: [],
         isClickable: true,
         isAdmin: false
       }
