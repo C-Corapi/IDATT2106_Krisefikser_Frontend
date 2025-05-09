@@ -58,7 +58,7 @@ defineProps<{
   box-shadow: 0 2px 4px var(--color-background-soft);
 }
 
-.danger {
+.card-container.danger {
   background-color: var(--color-danger);
   color: var(--color-danger-contrast);
   border: 1px solid var(--color-heading);
