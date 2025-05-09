@@ -27,7 +27,6 @@ const formatLabel = (label: string) => {
 
 <template>
   <aside class="sidebar" aria-label="Liste over nøkkelsteder og faretilstander">
-    <div class="sidebar-overview">
       <!-- LIST OF MARKERS -->
       <h2>Nøkkelsteder</h2>
       <div v-if="props.markers.length === 0" class="no-items">Ingen nøkkelsteder tilgjengelig</div>
@@ -55,7 +54,6 @@ const formatLabel = (label: string) => {
           </div>
         </div>
       </div>
-    </div>
   </aside>
 </template>
 
@@ -155,5 +153,17 @@ h2 {
   color: #888;
   font-style: italic;
   margin-bottom: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    max-width: 100%;
+    padding: 0.5rem;
+    border: none;
+    order: 1;
+  }
+
+
 }
 </style>

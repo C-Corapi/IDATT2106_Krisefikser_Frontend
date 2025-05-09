@@ -30,6 +30,7 @@ const selectedItem = ref<Marker | Event | null>(null);
 const mapCenterCoordinates = ref<[number, number] | null>(null);
 const notLoggedInMarker = ref<Marker | null>(null);
 const showSidebar = ref(true);
+const showAdminSidebar = ref(true);
 
 const markers = ref<Marker[]>([]); // Ensure this is used or remove if unnecessary
 const refEvents = events;
@@ -243,13 +244,20 @@ onMounted(async () => {
       @create-event="handleAddEvent"
     />
     </section>
+    <div class="mobile-admin-toggle">
+      <button @click="showAdminSidebar = !showAdminSidebar">
+        {{ showAdminSidebar ? 'Skjul adminmeny' : 'Vis adminmeny' }}
+      </button>
+    </div>
     <div class="admin-page">
       <AdminSidebar
+        v-show="showAdminSidebar"
+        class="admin-sidebar"
         :markers="markers"
         :events="refEvents"
         @edit="handleEditFromSidebar"
       />
-      <section class="admin-area" aria-label="Admin detailed item view">
+      <section class="admin-content" aria-label="Admin detailed item view">
       <AdminItem
         :selectedItem="selectedItem"
         :isEditing="isEditing"
@@ -293,16 +301,12 @@ main {
   flex-direction: column;
   width: 100%;
   height: 100%; /* Admin area takes the full height of the viewport */
-  padding-top: 1rem;
-  border-top: 1px solid #ccc;
 }
 
 .admin-page {
   display: flex;
   width: 100%;
   height: 100%; /* Admin item takes the full height of the viewport */
-  padding-top: 1rem;
-  gap: 3rem;
 }
 
 .loading,
@@ -313,6 +317,19 @@ main {
 
 .mobile-toggle{
   display: none;
+}
+
+.mobile-admin-toggle {
+  display: none;
+  justify-content: center;
+  margin: 0.5rem 1rem;
+}
+
+.mobile-admin-toggle button {
+  background: var(--color-orange);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
 }
 @media (max-width: 768px) {
   .upper-page {
@@ -329,6 +346,31 @@ main {
     display: flex;
     justify-content: center;
     margin: 0.5rem 1rem;
+  }
+  .admin-page {
+    flex-direction: column;
+    padding-inline: 1rem;
+  }
+  /* Show the toggle, hide the sidebar by default */
+  .mobile-admin-toggle {
+    display: flex;
+  }
+  /* sidebar appears/disappears above content */
+  .admin-sidebar {
+    order: 1;
+    width: 100%;
+    border-right: none;
+    transition: max-width 0.3s ease, opacity 0.3s ease;
+  }
+  .admin-content {
+    order: 2;
+    width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .mobile-admin-toggle button {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.8rem;
   }
 }
 </style>
