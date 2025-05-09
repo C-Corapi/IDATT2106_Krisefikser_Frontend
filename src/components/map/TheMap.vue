@@ -18,30 +18,6 @@ const props = defineProps<{
   isAdmin: boolean;
 }>();
 
-const isMounted = ref(false);
-const markerIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
-const eventIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
-const leafletMap = ref<any>(null)
-
-const refMarkers = ref<Marker[]>(props.markers);
-const refEvents = ref<Event[]>(props.events);
-
-watch(
-  () => props.markers,
-  (newMarkers) => {
-    refMarkers.value = newMarkers;
-  },
-  { immediate: true }
-);
-
-watch(
-  () => props.events,
-  (newEvents) => {
-    refEvents.value = newEvents;
-  },
-  { immediate: true }
-);
-
 // Emit selectedItem to the parent (MapView)
 const emit = defineEmits<{
   (e: 'update:selectedItem', item: Marker | Event): void;
@@ -54,22 +30,13 @@ const handleItemSelect = (item: Marker | Event) => {
   console.log('THEMAP SELECTEDITEM:', item);
 };
 
-// MAP OPTIONS
-const userCoordinates = ref<[number, number] | null>(null);
-const centerCoordinates = ref<[number, number]>([63.42, 10.4]); // DEFAULT CENTER (TRONDHEIM: 63.42, 10.4)
-const initialZoom = 13; // DEFAULT ZOOM LEVEL (13)
-const mapOptions = ref({
-  maxBounds: [
-    [57, 2], // Southwest corner of Norway
-    [71.5, 34] // Northeast corner of Norway
-  ] as L.LatLngBoundsExpression,
-  maxBoundsViscosity: 2.0, // Viscosity for max bounds
-  minZoom: 5, // Minimum zoom level
-  wheelDebounceTime: 200,
-  wheelPxPerZoomLevel: 2000, // Pixels per zoom level
-  fadeAnimation: true,
-  zoomAnimationThreshold: 200000000,
-});
+const isMounted = ref(false);
+const markerIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
+const eventIcons = ref<Record<string, L.Icon<L.IconOptions>>>({});
+const leafletMap = ref<any>(null)
+
+const refMarkers = ref<Marker[]>(props.markers);
+const refEvents = ref<Event[]>(props.events);
 
 // Function to create map icons dynamically based on type (marker or event)
 const createMapIcon = async (
@@ -100,24 +67,62 @@ const createMapIcon = async (
   }) as unknown as L.Icon<L.IconOptions>;
 };
 
-// Mount event and marker icons
-onMounted(async () => {
-  isMounted.value = true;
-
-
-  // Load marker icons
+// Watch for changes in markers and events to update icons
+const updateIcons = async () => {
+  // Update marker icons
   for (const marker of refMarkers.value) {
     if (!markerIcons.value[marker.category]) {
       markerIcons.value[marker.category] = await createMapIcon('marker', marker.category);
     }
   }
 
-  // Load event icons
+  // Update event icons
   for (const event of refEvents.value) {
     if (!eventIcons.value[event.eventCategory]) {
       eventIcons.value[event.eventCategory] = await createMapIcon('event', event.eventCategory);
     }
   }
+};
+
+watch(
+  () => props.markers,
+  (newMarkers) => {
+    refMarkers.value = newMarkers;
+    updateIcons(); // Update icons when markers change
+  },
+  { immediate: true, deep: true }
+);
+
+watch(
+  () => props.events,
+  (newEvents) => {
+    refEvents.value = newEvents;
+    updateIcons(); // Update icons when events change
+  },
+  { immediate: true, deep: true }
+);
+
+// MAP OPTIONS
+const userCoordinates = ref<[number, number] | null>(null);
+const centerCoordinates = ref<[number, number]>([63.42, 10.4]); // DEFAULT CENTER (TRONDHEIM: 63.42, 10.4)
+const initialZoom = 13; // DEFAULT ZOOM LEVEL (13)
+const mapOptions = ref({
+  maxBounds: [
+    [57, 2], // Southwest corner of Norway
+    [71.5, 34] // Northeast corner of Norway
+  ] as L.LatLngBoundsExpression,
+  maxBoundsViscosity: 2.0, // Viscosity for max bounds
+  minZoom: 5, // Minimum zoom level
+  wheelDebounceTime: 200,
+  wheelPxPerZoomLevel: 2000, // Pixels per zoom level
+  fadeAnimation: true,
+  zoomAnimationThreshold: 200000000,
+});
+
+// Mount event and marker icons
+onMounted(async () => {
+  isMounted.value = true;
+  await updateIcons(); // Update icons when the component is mounted
 });
 
 </script>
