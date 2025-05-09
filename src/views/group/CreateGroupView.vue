@@ -91,29 +91,31 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="register-container">
-    <h1>{{ title }}</h1>
-    <p>{{ description }}</p>
+  <main>
+    <div class="register-container">
+      <h1>{{ title }}</h1>
+      <p>{{ description }}</p>
 
-    <form @submit.prevent="handleCreate">
-      <FormInput
-        id="household-name"
-        :label="groupNameText"
-        :model-value="groupName"
-        :placeholder="groupNamePlaceholder"
-        :required="true"
-        :is-valid="isGroupNameValid"
-        @update:model-value="(value) => (groupName = value)"
-      />
-      <div>
-        <button type="submit" :style="{ marginTop: '50px' }">{{ createButton }}</button>
+      <form @submit.prevent="handleCreate">
+        <FormInput
+          id="household-name"
+          :label="groupNameText"
+          :model-value="groupName"
+          :placeholder="groupNamePlaceholder"
+          :required="true"
+          :is-valid="isGroupNameValid"
+          @update:model-value="(value) => (groupName = value)"
+        />
+        <div>
+          <button type="submit" :style="{ marginTop: '50px' }">{{ createButton }}</button>
+        </div>
+      </form>
+      <div class="card">
+        <h2>{{ joinExistingText }}</h2>
+        <button class="register" @click="routeToGroupInviteCode">{{ joinExistingButton }}</button>
       </div>
-    </form>
-    <div class="card">
-      <h3>{{ joinExistingText }}</h3>
-      <button class="register" @click="routeToGroupInviteCode">{{ joinExistingButton }}</button>
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>
@@ -136,6 +138,7 @@ onMounted(() => {
   padding-left: 10px;
   padding-right: 10px;
   padding-bottom: 20px;
+  text-align: center;
 }
 
 h3 {
@@ -163,14 +166,18 @@ label {
 
 /* Added error message styling */
 .error-message {
-  color: #ff4d4d;
+  color: var(--color-danger-text);
   background-color: rgba(255, 77, 77, 0.1);
-  border: 1px solid #ff4d4d;
+  border: 1px solid var(--color-danger);
   border-radius: 4px;
   padding: 10px 15px;
   margin: 10px 0;
   width: 80%;
   text-align: center;
   font-weight: 500;
+}
+
+h2 {
+  color: var( --color-text-in-button);
 }
 </style>

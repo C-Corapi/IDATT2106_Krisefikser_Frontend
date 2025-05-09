@@ -56,39 +56,41 @@ const handleInviteCode = async () => {
 </script>
 
 <template>
-  <div class="login-container">
-    <h1>{{ title }}</h1>
-    <p>{{ description }}</p>
+  <main>
+    <div class="login-container">
+      <h1>{{ title }}</h1>
+      <p>{{ description }}</p>
 
-    <!-- Error message display -->
-    <div v-if="errorMessage" class="error-message">
-      {{ errorMessage }}
-    </div>
-    <div>
-      <form @submit.prevent="handleInviteCode">
-        <div class="form-columns">
-          <div class="column">
-            <FormInput
-              id="inviteCode"
-              :label="inviteCodeText"
-              :model-value="inviteCode"
-              :placeholder="inviteCodePlaceholder"
-              :required="true"
-              :is-valid="isInviteCodeValid"
-              @update:model-value="(value) => (inviteCode = value)"
-            />
+      <!-- Error message display -->
+      <div v-if="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+      <div>
+        <form @submit.prevent="handleInviteCode">
+          <div class="form-columns">
+            <div class="column">
+              <FormInput
+                id="inviteCode"
+                :label="inviteCodeText"
+                :model-value="inviteCode"
+                :placeholder="inviteCodePlaceholder"
+                :required="true"
+                :is-valid="isInviteCodeValid"
+                @update:model-value="(value) => (inviteCode = value)"
+              />
+            </div>
           </div>
-        </div>
-        <div>
-          <button type="submit" :style="{ marginTop: '50px' }">{{ joinGroupButton }}</button>
-        </div>
-      </form>
+          <div>
+            <button type="submit" :style="{ marginTop: '50px' }">{{ joinGroupButton }}</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>{{ wantToCreate }}</h2>
+        <button class="register" @click="routeToCreate">{{ goToCreate }}</button>
+      </div>
     </div>
-    <div class="card">
-      <h3>{{ wantToCreate }}</h3>
-      <button class="register" @click="routeToCreate">{{ goToCreate }}</button>
-    </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>
@@ -112,6 +114,7 @@ const handleInviteCode = async () => {
   padding-left: 10px;
   padding-right: 10px;
   padding-bottom: 20px;
+  text-align: center;
 }
 
 h3 {
@@ -141,15 +144,16 @@ label {
 
 /* Added error message styling */
 .error-message {
-  color: #ff4d4d;
-  background-color: rgba(255, 77, 77, 0.1);
-  border: 1px solid #ff4d4d;
   border-radius: 4px;
   padding: 10px 15px;
   margin: 10px 0;
   width: 80%;
   text-align: center;
   font-weight: 500;
+}
+
+h2 {
+  color: var( --color-text-in-button);
 }
 
 </style>
