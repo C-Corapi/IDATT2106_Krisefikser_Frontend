@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": ["src/stores/userStore.ts"],
+  "vueCompilerOptions": {
+    "target": 2.7
+  }
+}

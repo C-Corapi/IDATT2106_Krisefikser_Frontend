@@ -1,14 +1,9 @@
-import 'pinia';
+// src/pinia.d.ts
+import 'pinia'
+import type { PersistedStateOptions } from 'pinia-plugin-persistedstate'
 
 declare module 'pinia' {
   export interface DefineStoreOptionsBase<S, Store> {
-    persist?: {
-      enabled?: boolean;
-      strategies?: Array<{
-        key?: string;
-        storage?: Storage;
-        paths?: string[];
-      }>;
-    };
+    persist?: boolean | PersistedStateOptions
   }
 }

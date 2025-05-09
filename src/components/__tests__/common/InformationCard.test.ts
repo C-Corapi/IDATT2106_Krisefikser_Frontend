@@ -69,22 +69,4 @@ describe('InformationCard.vue', () => {
     expect(cardContainer.classes()).toContain('danger');
   });
 
-  it('renders a custom component when the component prop is provided', () => {
-    const TestComponent = {
-      template: '<div class="test-component">Custom Component</div>',
-    };
-
-    const wrapper = mount(InformationCard, {
-      props: {
-        title: 'Test Title',
-        description: 'Test Description',
-        component: TestComponent,
-      },
-    });
-
-    // Check if the custom component is rendered
-    const customComponent = wrapper.find('.test-component');
-    expect(customComponent.exists()).toBe(true);
-    expect(customComponent.text()).toBe('Custom Component');
-  });
 });

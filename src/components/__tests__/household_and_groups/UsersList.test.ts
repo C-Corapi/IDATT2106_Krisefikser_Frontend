@@ -20,10 +20,18 @@ vi.mock('@/services/jwtService', () => ({
 }));
 
 const users = [
-  { id: 1, firstName: 'John', lastName: 'Doe', email: 'john@example.com' }, // UserDTO
-  { id: 2, firstName: 'Alice', lastName: 'Smith', memberType: 'USER' }, // MemberDto
-  { id: 42, firstName: 'Me', lastName: 'Myself', email: 'me@example.com' }, // Current user
+  { id: 1, firstName: 'John', lastName: 'Doe', email: 'john@example.com', memberType: 'USER' }, // UserDTO
+  { id: 2, firstName: 'Alice', lastName: 'Smith', memberType: 'USER', email: 'john@example.com' }, // MemberDto
+  { id: 42, firstName: 'Me', lastName: 'Myself', email: 'me@example.com', memberType: 'USER' }, // Current user
 ];
+
+const member =  {
+  id: 1,
+  firstName: 'Baby',
+  lastName: 'Blue',
+  memberType: 'BABY',
+  housholdId: 1,
+}
 
 describe('UsersList.vue', () => {
   const handleRemove = vi.fn();
@@ -78,7 +86,7 @@ describe('UsersList.vue', () => {
       }
     });
 
-    await wrapper.findAllComponents({ name: 'ListEntry' })[0].vm.$emit('edit');
+    await wrapper.find('#edit-button').trigger('click');
     await flushPromises();
 
     expect(wrapper.findComponent({ name: 'AlertModal' }).exists()).toBe(true);
@@ -87,7 +95,7 @@ describe('UsersList.vue', () => {
   it('opens MemberInput when editing a member', async () => {
     const wrapper = mount(UsersList, {
       props: {
-        users,
+        members: [member],
         isEditable: true,
         isMembers: true,
         ownerId: 1,
@@ -95,8 +103,9 @@ describe('UsersList.vue', () => {
       }
     });
 
-    await wrapper.findAllComponents({ name: 'ListEntry' })[1].vm.$emit('edit');
+    await wrapper.find('button').trigger('click');
     await flushPromises();
+
 
     expect(wrapper.findComponent({ name: 'MemberInput' }).exists()).toBe(true);
   });
@@ -124,7 +133,7 @@ describe('UsersList.vue', () => {
   it('updates an existing member when saved', async () => {
     const wrapper = mount(UsersList, {
       props: {
-        users: [users[1]],
+        members: [member],
         isEditable: true,
         isMembers: true,
         ownerId: 1,
@@ -132,11 +141,10 @@ describe('UsersList.vue', () => {
       }
     });
 
-    await wrapper.findAllComponents({ name: 'ListEntry' })[0].vm.$emit('edit');
+    await wrapper.find('button').trigger('click');
     await flushPromises();
 
     await wrapper.findComponent({ name: 'MemberInput' }).vm.$emit('saveMember', { id: 2, firstName: 'Updated', lastName: 'Member', memberType: 'ADMIN' });
-    await flushPromises();
 
     expect(updateMember).toHaveBeenCalled();
   });

@@ -175,8 +175,10 @@ onMounted(() => {
 <template>
  <main>
    <div class="register-container">
-     <h1>{{ title }}</h1>
-     <h2>{{ description }}</h2>
+    <div class="intro">
+      <h1>{{ title }}</h1>
+      <h2>{{ description }}</h2>
+    </div>
 
      <!-- Error message display -->
      <div v-if="errorMessage" class="error-message">
@@ -225,7 +227,9 @@ onMounted(() => {
 
        <AllUsersList title="Brukere" :users="users" :ownerId="ownerId" :isEditable="true"/>
      </div>
-     <button class="button" @click="routeExitEdit">Avslutt redigering</button>
+     <div class="button-container">
+      <button class="" @click="routeExitEdit">Avslutt redigering</button>
+     </div>
    </div>
  </main>
 </template>
@@ -235,12 +239,15 @@ onMounted(() => {
 .register-container {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-content: center;
   justify-content: flex-start;
   width: 100%;
   height: 100%;
 }
 
+.button-container {
+  align-items: center;
+}
 
 #phone_number {
   width: 15vw;
