@@ -191,7 +191,7 @@ watch(() => props.isOpen, (newVal) => {
           @update:model-value="(value) => (expirationDate = value)"
         />
         <div class="actions">
-          <button type="submit" class="modal-button">Create</button>
+          <button type="submit" class="modal-button">Legg til</button>
         </div>
       </form>
     </div>
