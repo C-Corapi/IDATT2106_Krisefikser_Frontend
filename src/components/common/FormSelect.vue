@@ -161,5 +161,23 @@ const inputClasses = computed(() => {
   margin-top: 4px;
   font-size: 0.85rem;
 }
+
+@media (max-width: 480px) {
+  .input-container {
+    width: 100% !important;
+    margin-top: 0.75rem;
+  }
+  .input-wrapper {
+    width: 100% !important;
+  }
+  .input-wrapper select {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding-right: 1.25rem !important; /* leave room for icon */
+  }
+  .validation-icon {
+    right: 8px !important;
+  }
+}
 </style>
 

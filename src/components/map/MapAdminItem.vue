@@ -747,10 +747,10 @@ function handleDelete() {
     font-size: 1rem !important;
   }
   .admin-btn-group {
-    flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
-  }
+    flex-direction: row;
+    }
   .admin-btn {
     width: 32px;
     height: 32px;
@@ -780,6 +780,18 @@ function handleDelete() {
   input,
   select {
     font-size: 0.85rem !important;
+  }
+
+  .group {
+    padding-right: 0 !important;
+  }
+
+
+
+
+  .admin-btn {
+    width: 28px !important;
+    height: 28px !important;
   }
 }
 </style>
