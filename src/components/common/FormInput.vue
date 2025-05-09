@@ -388,6 +388,13 @@ const assignAutocomplete = computed(() => {
   .validation-icon {
     right: 8px !important;
   }
+  .input-wrapper input#event-radius[type="number"] ~ .validation-icon {
+    right: 3.5rem !important; /* tweak this value up/down until it sits just left of your unit-display */
+  }
+  .input-wrapper input#event-start-time  ~ .validation-icon,
+  .input-wrapper input#event-end-time  ~ .validation-icon {
+    right: 2.5rem !important;
+  }
 }
 
 </style>
