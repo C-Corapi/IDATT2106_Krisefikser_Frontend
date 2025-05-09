@@ -49,4 +49,9 @@ defineProps({
   margin-bottom: 1rem;
 }
 
+@media (max-width: 768px) {
+  .invite-title {
+    font-size: clamp(1.5rem, 2vw, 2rem);
+  }
+}
 </style>
