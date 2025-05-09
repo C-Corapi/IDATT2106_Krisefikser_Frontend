@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { GroupDto } from '@/types/dto/GroupDto.ts'
+import { Router } from 'lucide-vue-next';
 
 
 defineProps({
@@ -23,16 +24,16 @@ defineProps({
     <h2 class="list-title">{{ title }}</h2>
 
     <div class="card-list">
-      <div
+      <RouterLink
         v-for="(group, index) in groups"
         :key="group.id ?? index"
         class="card-container"
+        :to="{ name: 'group', params: { groupId: group.id } }"
       >
-        <router-link class="card-info"
-                     :to="{ name: 'group', params: { groupId: group.id } }">
+        <p class="card-info">
           {{ group.name }}
-        </router-link>
-      </div>
+    </p>
+      </RouterLink>
     </div>
   </div>
 </template>

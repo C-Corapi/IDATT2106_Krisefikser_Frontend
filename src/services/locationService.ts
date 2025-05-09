@@ -86,7 +86,7 @@ const locationService = {
     try {
       return await getPosition(options);
     } catch (error: any) {
-      console.error('Geolocation error:', error.message, { code: error.code });
+      console.warn('Geolocation error:', error.message, { code: error.code });
 
       if (error.code === error.PERMISSION_DENIED) {
         console.warn('User denied location access — skipping fallback.');

@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import InputVisibility  from '@/components/common/InputVisibility.vue';
 import { Check, X } from 'lucide-vue-next';
+import DOMPurify from 'dompurify';
 
 const props = defineProps({
   modelValue: {
@@ -80,10 +81,16 @@ const emit = defineEmits(['update:modelValue']);
 const inputType = ref(props.type);
 
 const updateValue = (event: Event) => {
+
   const target = event.target as HTMLInputElement;
-  const value = target.value;
-  emit('update:modelValue', value);
+  const rawValue = target.value;
+  // Sanitize the input value
+  const sanitizedValue = DOMPurify.sanitize(rawValue);
+  // Emit the sanitized value
+  emit('update:modelValue', sanitizedValue);
 };
+
+
 
 const updateType = (newType: string) => {
   console.log(newType)
@@ -286,7 +293,7 @@ const assignAutocomplete = computed(() => {
 }
 
 .requirements li.invalid {
-  color: var(--color-danger);
+  color: var(--color-danger-text);
   font-weight: bold;
 }
 

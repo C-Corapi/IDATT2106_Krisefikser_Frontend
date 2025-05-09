@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/information/HomeView.vue'
-import { isAuthenticated, isTokenValid } from '@/services/jwtService';
+import { isAuthenticated } from '@/services/jwtService';
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,6 +14,7 @@ const router = createRouter({
       path: '/storage',
       name: 'storage',
       component: () => import('../views/storage/HouseholdStorageView.vue'),
+      meta: { requiresAuth: true },
     },
     {
       path: '/login',

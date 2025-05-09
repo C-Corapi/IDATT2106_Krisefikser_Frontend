@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { ref, watch } from 'vue';
+  import { computed, ref, watch } from 'vue';
   import { useRouter } from 'vue-router';
   import FormInput from '@/components/common/FormInput.vue';
   import { register } from '@/api/authentication.ts';
@@ -56,6 +56,20 @@ import authService from '@/services/authService';
   const privacyAgreement = ref(false);
   const isSubmitting = ref(false);
   const isRequestSent = ref(false);
+
+  const isFormValid = computed(() => {
+    return (
+      validateName(registerRequest.value.firstName) &&
+      validateName(registerRequest.value.lastName) &&
+      validateEmail(registerRequest.value.email) &&
+      validatePassword(registerRequest.value.password).every(req => req.isValid) &&
+      validateRepeatPassword(
+        registerRequest.value.password,
+        repeatPassword.value
+      ) &&
+      privacyAgreement.value
+    );
+  });
 
 
   // Modal visibility state
@@ -115,19 +129,7 @@ import authService from '@/services/authService';
     if(registerRequest.value) {
       try {
 
-        const validationStates = {
-            isFirstNameValid: validateName(registerRequest.value.firstName),
-            isLastNameValid: validateName(registerRequest.value.lastName),
-            isEmailValid: validateEmail(registerRequest.value.email),
-            isPasswordValid: validatePassword(registerRequest.value.password),
-            isRepeatPasswordValid: validateRepeatPassword(
-              registerRequest.value.password,
-              repeatPassword.value
-            ),
-          }
-        console.log('Validation states:', );
-
-        if (!validationStates.isFirstNameValid || !validationStates.isLastNameValid || !validationStates.isEmailValid || !validationStates.isPasswordValid || !validationStates.isRepeatPasswordValid) {
+        if (!isFormValid.value) {
           errorMessage.value = 'Vennligst fyll inn de nødvendige feltene.';
           privacyAgreement.value = false;
           return;
@@ -135,8 +137,8 @@ import authService from '@/services/authService';
         await sendEmailVerification(registerRequest.value.email);
         openVerificationModal();
 
-      } catch (error) {
-        console.error('Error during registration:', error);
+      } catch (error: any) {
+        console.error('Error during registration:', error.response.data);
         errorMessage.value = 'Registrering feilet. Vennligst prøv igjen.';
       }
     }
@@ -229,7 +231,7 @@ import authService from '@/services/authService';
           </div>
         </div>
         <div>
-          <button type="submit" :style="{ marginTop: '50px' }">{{ registerButton }}</button>
+          <button type="submit" :disabled="!isFormValid" :style="{ marginTop: '50px' }">{{ registerButton }}</button>
         </div>
       </form>
       <div class="card">
@@ -328,7 +330,7 @@ h2 {
 }
 
 .privacy-error {
-  color: var(--color-danger);
+  color: var(--color-danger-text);
   margin-top: 0.3rem;
   margin-left: 0.5rem;
   text-align: left;
