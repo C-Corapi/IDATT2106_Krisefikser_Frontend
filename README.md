@@ -99,7 +99,9 @@ An owner of a household has access to edit the household, add and remove members
 | User  | ericforeman@example.com  | Password1# | Yes                |
 | User  | lawkutner@example.com    | Password1# | No                 |
 
+When logging into an Admin user, an universal key is required: **6dd374d7-198a-40d5-b363-2c999d747169**
 
+This key can also be used to register a new user without the need of a valid email address. 
 
 ## Repositories
 - [Backend](https://gitlab.stud.idi.ntnu.no/idatt2106_2025_08/backend)
