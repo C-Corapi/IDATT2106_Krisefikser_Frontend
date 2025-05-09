@@ -105,8 +105,8 @@ import { joinHousehold } from '@/api/household';
 
 
 h3 {
-  margin-top: 20px;
-  font-size: 24px;
+  color: var( --color-text-in-button);
+  text-align: center;
 }
 
 

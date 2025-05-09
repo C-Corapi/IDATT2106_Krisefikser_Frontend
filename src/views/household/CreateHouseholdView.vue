@@ -4,12 +4,12 @@
   import FormInput from '@/components/common/FormInput.vue';
   import { validateAddress }  from '@/util/inputValidation.ts';
   import type { MemberDto } from '@/types/dto/MemberDto.ts';
-  import { createHousehold, hasHousehold } from '@/api/household';
-  import { createMarker } from '@/api/mapMarker';
+  import { createHousehold } from '@/api/household';
   import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts';
   import type { MarkerDto } from '@/types/dto/MarkerDto.ts';
 import AlertModal from '@/components/common/AlertModal.vue';
   import { getCoordinatesFromAddress } from '@/api/nominatimLocation'
+import userService from '@/services/userService';
 
   const title = 'Opprett husstand';
   const description = 'Vennligst oppgi nødvendig informasjon for å opprette husstand.';
@@ -130,37 +130,22 @@ import AlertModal from '@/components/common/AlertModal.vue';
 };
 
 
-const handleSaveMembers = (event: MemberDto[]) => {
-  members.value = event;
-};
-
-const handleSaveEmergencyItem = (event: any) => {
-  console.log('Saved emergency item:', event);
-};
-
 onMounted(() => {
   // Perform any necessary setup or data fetching here
   console.log('Component mounted');
   // Check if the user is already part of a household
-  hasHousehold()
-    .then((response: boolean) => {
-      if (response) {
-        console.log('User is already part of a household');
-        showModal.value = true; // Show the modal
-
-      } else {
-        console.log('User is not part of a household');
-      }
-    })
-    .catch((error) => {
-      console.error('Error checking household membership:', error);
-    });
+  if(userService.isUserInhousehold()) {
+    console.log('User is already in a household');
+    showModal.value = true; // Show the modal if the user is already in a household
+  } else {
+    console.log('User is not in a household, proceeding...');
+  }
 
 });
 
 const closeModal = () => {
   showModal.value = false;
-  router.push({ path: '/storage' }); // Redirect to another page if needed
+  router.push({ path: '/household' }); // Redirect to another page if needed
 };
 
 </script>

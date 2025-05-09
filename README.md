@@ -86,8 +86,8 @@ npm run test:e2e:dev
 The following test users are available for testing the application.
 
 The different roles given to the user give different access to the application.
-- The Admin role has access to edit the map, as well as the same features as the User role, based on the role of the user in the household.
-- The User role has access to the application, based on the role of the user in the household.
+- User: Access to the application.
+- Admin: Access to edit the map, as well as the features open to the User role.
 
 An owner of a household has access to edit the household, add and remove members and other users, as well as edit the emergency storage of the household and create and edit emergency groups.
 

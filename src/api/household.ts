@@ -16,6 +16,7 @@ export async function createHousehold(householdDto: HouseholdDto): Promise<strin
     console.log('Creating household with DTO:', householdDto);
     const response: AxiosResponse<string> = await apiClient.post(`${BASE_URL}/create`, householdDto);
     console.log('Response from createHousehold:', response.data);
+    await userService.fetchCurrentUser();
     return response.data;
   } catch (error) {
     console.error('Error creating household:', error);
@@ -35,6 +36,7 @@ export async function joinHousehold(inviteCode: string): Promise<string> {
         },
       },
     );
+    await userService.fetchCurrentUser();
     return response.data;
   } catch (error) {
     console.error('Error joining household:', error);
@@ -61,6 +63,7 @@ export async function deleteHousehold(householdId: number): Promise<string> {
   try {
     console.log('Deleting household with ID:', householdId);
     const response: AxiosResponse<string> = await apiClient.delete(`${BASE_URL}/delete/${householdId}`);
+    await userService.fetchCurrentUser();
     return response.data;
   } catch (error) {
     console.error('Error deleting household:', error);
@@ -78,6 +81,7 @@ export async function leaveHousehold(): Promise<string> {
     console.log('UserDto updated:', userDetails);
     console.log('Updated user household ID:', userStore.householdId);
     await userService.updateUserDetails(userDetails);
+    await userService.fetchCurrentUser();
     return response.data;
   } catch (error) {
     console.error('Error leaving household:', error);
@@ -87,6 +91,7 @@ export async function leaveHousehold(): Promise<string> {
 
 export async function getCurrentUserHousehold(): Promise<AxiosResponse<HouseholdDto>> {
   try {
+
     const response: AxiosResponse<HouseholdDto> = await apiClient.get(`${BASE_URL}/current`);
     return response;
   } catch (error) {
