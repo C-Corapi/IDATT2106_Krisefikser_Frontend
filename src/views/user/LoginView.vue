@@ -60,6 +60,7 @@ const startCountdown = () => {
   }, 1000);
 };
 
+
 onMounted(async () => {
   const storedLock = localStorage.getItem('lockUntil');
   const storedAttempts = localStorage.getItem('failedAttempts');
@@ -102,6 +103,10 @@ const openAdminVerificationModal = () => {
   showModal.value = true;
 };
 
+// Computed property to check if inputs are valid
+const isFormValid = computed(() => {
+  return validateEmail(email.value) && validatePasswordFormat(password.value);
+});
 
 const modalConfirm = async (inputValue: string) => {
   if (isAdminModal.value) {
@@ -111,6 +116,8 @@ const modalConfirm = async (inputValue: string) => {
     await handleResetPassword(inputValue);
   }
 };
+
+
 
 const handleLogin = async () => {
   if (!canAttemptLogin.value) {
@@ -199,7 +206,7 @@ const handleResetPassword = async (email: string) => {
           </div>
         </div>
         <div class="button-container">
-          <button type="submit" :style="{ marginTop: '50px' }">Logg inn</button>
+          <button type="submit" :disabled="!isFormValid" :style="{ marginTop: '50px' }">Logg inn</button>
         </div>
       </form>
     </div>

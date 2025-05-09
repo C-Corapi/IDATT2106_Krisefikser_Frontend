@@ -34,9 +34,6 @@ defineProps<{
 </template>
 
 <style scoped>
-*, *::before, *::after {
-  box-sizing: border-box;
-}
 
 .card-container {
   display: flex;
@@ -60,15 +57,13 @@ defineProps<{
   box-shadow: 0 2px 4px var(--color-background-soft);
 }
 
-.card-container.danger {
-  background-color: var(--color-danger); /* Use your red color variable */
-  color: var(--color-danger-text); /* Use your red text color variable */
+.danger {
+  background-color: var(--color-danger);
+  color: var(--color-danger-contrast);
+  border: 1px solid var(--color-heading);
+  border-radius: 10px;
 }
 
-.card-container:active {
-  transform: scale(0.98);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
-}
 
 .card-title {
   font-weight: bold;
@@ -89,10 +84,6 @@ defineProps<{
   margin-top: 0.5rem;
   font-size: 0.875rem;
   text-align: center;
-}
-
-h2 {
-
 }
 
 </style>

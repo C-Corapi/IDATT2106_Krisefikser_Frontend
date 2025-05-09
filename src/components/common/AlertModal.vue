@@ -56,7 +56,7 @@ const handleFormSubmit = () => {
             @update:model-value="(value) => (inputValue = value)"
           />
           <div class="modal-footer">
-            <button v-if=confirmText type="submit" >{{ confirmText }}</button>
+            <button v-if=confirmText :disabled="inputValidation ? !inputValidation(inputValue) : undefined" type="submit" >{{ confirmText }}</button>
             <button class="close-button" @click="closeModal">{{ closeText }}</button>
           </div>
         </form>
