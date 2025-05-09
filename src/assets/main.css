@@ -410,6 +410,7 @@ body {
 .intro h3 {
   font-size: 1.3rem;
   color: var(--color-heading);
+  margin-bottom: 1rem;
 }
 
 .expired-warning {
@@ -475,7 +476,7 @@ body {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
     justify-content: center;
     justify-items: center;
-    padding: 0 1rem;
+    padding: 1rem 1rem;
     gap: 1rem;
   }
   .page-wrapper {
