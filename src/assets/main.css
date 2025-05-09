@@ -64,10 +64,6 @@ main {
   padding-top: 1.5rem; /* defines space between header and .intro */
 }
 
-p {
-  text-align: center;
-}
-
 .grid-container {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -501,8 +497,12 @@ body {
 
 @media (max-width: 480px) {
 
-  main{
+  main {
     padding: 0;
+  }
+
+  p {
+    text-align: center;
   }
 
   .grid-container {
