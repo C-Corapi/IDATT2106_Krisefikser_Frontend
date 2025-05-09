@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue';
 import InputVisibility  from '@/components/common/InputVisibility.vue';
 import { Check, X } from 'lucide-vue-next';
-import DOMPurify from 'dompurify';
 
 const props = defineProps({
   modelValue: {
@@ -83,14 +82,8 @@ const inputType = ref(props.type);
 const updateValue = (event: Event) => {
 
   const target = event.target as HTMLInputElement;
-  const rawValue = target.value;
-  // Sanitize the input value
-  const sanitizedValue = DOMPurify.sanitize(rawValue);
-  // Emit the sanitized value
-  emit('update:modelValue', sanitizedValue);
+  emit('update:modelValue', target.value);
 };
-
-
 
 const updateType = (newType: string) => {
   console.log(newType)
