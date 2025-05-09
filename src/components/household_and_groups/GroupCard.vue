@@ -2,7 +2,7 @@
 import type { GroupDto } from '@/types/dto/GroupDto.ts'
 
 
-const props = defineProps({
+defineProps({
   title: {
     type: String,
     default: 'Beredskapsgrupper',
@@ -20,7 +20,7 @@ const props = defineProps({
 
 <template>
   <div class="list-container">
-    <h4 class="list-title">{{ title }}</h4>
+    <h2 class="list-title">{{ title }}</h2>
 
     <div class="card-list">
       <div

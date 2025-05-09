@@ -315,7 +315,6 @@ h2 {
   width: 100%;
   text-align: center;
   font-weight: bold;
-  color: var(--color-danger);
 }
 
 .privacy-agreement {

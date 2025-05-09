@@ -39,25 +39,27 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="page-wrapper">
-    <h1>Beredskapsgrupper</h1>
-    <div class="row">
-      <GroupCard
-        :title="'Grupper hussstanden din er medlem av'"
-        :groups="groups" />
-      <div class="column">
-        <div class="map-area">
-          <div v-if="isLoading" class="loading">Laster inn kart...</div>
-          <MiniMap v-else :markers="[address, meetingPoint]" :center="[address.latitude, address.longitude]" :zoom="15" />
+  <main>
+    <div class="page-wrapper">
+      <h1>Beredskapsgrupper</h1>
+      <div class="row">
+        <GroupCard
+          :title="'Grupper hussstanden din er medlem av'"
+          :groups="groups" />
+        <div class="column">
+          <div class="map-area">
+            <div v-if="isLoading" class="loading">Laster inn kart...</div>
+            <MiniMap v-else :markers="[address, meetingPoint]" :center="[address.latitude, address.longitude]" :zoom="15" />
+          </div>
+          <InformationCard
+            title="Flere beredskapsgrupper"
+            description="Opprett eller bli med i et annet beredskapsgruppe"
+            link="/house-groups"
+          />
         </div>
-        <InformationCard
-          title="Flere beredskapsgrupper"
-          description="Opprett eller bli med i et annet beredskapsgruppe"
-          link="/house-groups"
-        />
       </div>
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>
