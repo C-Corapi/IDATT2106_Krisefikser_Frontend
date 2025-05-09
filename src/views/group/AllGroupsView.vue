@@ -5,7 +5,6 @@ import InformationCard from '@/components/common/InformationCard.vue';
 import { getCurrentGroups } from '@/api/emergencyGroup'
 import { onMounted } from 'vue'
 import { ref } from 'vue'
-import MiniMap from '@/components/household_and_groups/MiniMap.vue'
 import type { MarkerDto } from '@/types/dto/MarkerDto.ts'
 import { getCurrentUserHousehold } from '@/api/household.ts'
 
@@ -34,6 +33,8 @@ onMounted(async () => {
     groups.value = await getCurrentGroups();
   } catch (error) {
     console.error('Error fetching groups:', error);
+  } finally {
+    isLoading.value = false;
   }
 })
 </script>
@@ -47,10 +48,6 @@ onMounted(async () => {
           :title="'Grupper hussstanden din er medlem av'"
           :groups="groups" />
         <div class="column">
-          <div class="map-area">
-            <div v-if="isLoading" class="loading">Laster inn kart...</div>
-            <MiniMap v-else :markers="[address, meetingPoint]" :center="[address.latitude, address.longitude]" :zoom="15" />
-          </div>
           <InformationCard
             title="Flere beredskapsgrupper"
             description="Opprett eller bli med i et annet beredskapsgruppe"
