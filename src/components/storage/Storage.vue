@@ -132,7 +132,7 @@ const checklistSections = [
     />
   </div>
   <div class="column" id="recommendations">
-    <h1 class="section-title">Anbefalinger fra DSB</h1>
+    <h1 class="intro">Anbefalinger fra DSB</h1>
     <div class="checklist">
       <div v-for="(section, index) in checklistSections" :key="index">
         <h2 class="list-title">{{ section.title }}</h2>

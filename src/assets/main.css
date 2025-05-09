@@ -28,6 +28,7 @@ a,
 h1 {
   color: var(--color-heading);
   font-size: clamp(1rem, 10vw, 2.5rem);
+  font-weight: bold;
   margin-bottom: 1rem;
   line-height: 1.2;
   white-space: normal;            /* allow wrapping */
@@ -74,7 +75,7 @@ p {
   gap: 1.5rem;
   justify-items: center;
   justify-content: center;
-  padding: 0 2rem;
+  margin: 1rem 2rem;
 }
 
 .page-wrapper {
@@ -262,7 +263,6 @@ body {
 .list-title {
   font-size: 2rem;
   text-align: center;
-  font-weight: bold;
   margin-bottom: 1rem;
   color: var(--color-heading, #333);
 }
