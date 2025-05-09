@@ -45,7 +45,7 @@ onMounted(async () => {
     <div class="page-wrapper">
       <div class="row">
         <GroupCard
-          :title="'Grupper hussstanden din er medlem av'"
+          :title="'Grupper husstanden din er medlem av'"
           :groups="groups" />
         <div class="column">
           <InformationCard
