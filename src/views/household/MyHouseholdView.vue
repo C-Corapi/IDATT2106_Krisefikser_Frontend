@@ -131,6 +131,7 @@
 
 </script>
 <template>
+  <main>
   <div class="intro">
       <h1>Husstand</h1>
       <h3>{{ householdName }}</h3>
@@ -185,4 +186,5 @@
         :invite-code="inviteCode"
         />
   </div>
+</main>
 </template>

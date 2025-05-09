@@ -41,8 +41,8 @@ onMounted(async () => {
 
 <template>
   <main>
+    <div class="intro"><h1>Beredskapsgrupper</h1></div>
     <div class="page-wrapper">
-      <h1>Beredskapsgrupper</h1>
       <div class="row">
         <GroupCard
           :title="'Grupper hussstanden din er medlem av'"

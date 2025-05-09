@@ -16,11 +16,6 @@ async function handleLogout(){
     </div>
     <div class="grid-container">
       <InformationCard
-        title="Din beredskap"
-        description="Få en oversikt over din husstands og dine gruppers beredskap"
-        link="/preparedness"
-      />
-      <InformationCard
         title="Husstand og grupper"
         description="Opprett eller bli med i husstand eller beredskapsgruppe"
         link="/house-groups"

@@ -168,6 +168,7 @@ const closeModal = () => {
 </script>
 
 <template>
+  <main>
   <div class="register-container">
     <h1>{{ title }}</h1>
     <p>{{ description }}</p>
@@ -232,6 +233,7 @@ const closeModal = () => {
       <button class="register" @click="routeToHouseInviteCode">{{ joinExistingButton }}</button>
     </div>
     </div>
+  </main>
 </template>
 
 <style scoped>

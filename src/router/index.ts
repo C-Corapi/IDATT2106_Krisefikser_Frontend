@@ -121,11 +121,6 @@ const router = createRouter({
       component: () => import('@/views/map/MapView.vue'),
     },
     {
-      path: '/preparedness',
-      name: 'preparedness',
-      component: () => import('@/views/storage/PrepView.vue'),
-    },
-    {
       path: '/privacy',
       name: 'privacy',
 
