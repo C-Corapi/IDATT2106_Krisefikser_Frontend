@@ -31,10 +31,10 @@ import InfoModal from '@/components/common/InfoModal.vue';
 // PROPS / EMITS
 // =============================
 const props = defineProps<{
-  selectedItem: Marker | Event | null;
+  itemToEdit: Marker | Event | null;
   createMarker: boolean;
   createEvent: boolean;
-  isEditing: boolean;
+  refreshItemToEdit: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -48,7 +48,8 @@ const emit = defineEmits<{
 // =============================
 const backup = ref<Marker | Event | null>(null);
 const localItem = ref<Marker | Event | null>(null);
-const isEditing = ref(props.isEditing);
+console.log('MapAdminItem props.isEditing:', props.refreshItemToEdit);
+const editMode = ref(false);
 const createMode = ref(false);
 const errorMessage = ref('');
 const isSubmitting = ref(false);
@@ -146,31 +147,27 @@ const confirmDelete = async () => {
 // =============================
 // WATCHERS
 // =============================
-
 watch(
-  () => props.selectedItem,
-  (val) => {
-    localItem.value = val ? JSON.parse(JSON.stringify(val)) : null;
-    backup.value = val ? JSON.parse(JSON.stringify(val)) : null;
-    validateAll();
+  () => [props.itemToEdit, props.refreshItemToEdit],
+  ([item, refreshItemToEdit]) => {
+    if (item !== null) {
+      // Enter edit mode when itemToEdit is provided
+      editMode.value = true;
+      createMode.value = false;
+      localItem.value = JSON.parse(JSON.stringify(item));
+      backup.value = JSON.parse(JSON.stringify(item));
+      validateAll();
+    } else if (refreshItemToEdit) {
+      // Handle refresh explicitly
+      localItem.value = null;
+      backup.value = null;
+      editMode.value = false;
+      createMode.value = false;
+    }
   },
   { immediate: true, deep: true }
 );
 
-watch(
-  () => [props.createMarker, props.createEvent],
-  ([createMarker, createEvent]) => {
-    if (createMarker) {
-      localItem.value = JSON.parse(JSON.stringify(createBlankMarker()));
-      createMode.value = true;
-    } else if (createEvent) {
-      localItem.value = JSON.parse(JSON.stringify(createBlankEvent()));
-      createMode.value = true;
-    }
-    validateAll();
-  },
-  { immediate: true }
-);
 
 watch(
   () => [
@@ -181,6 +178,25 @@ watch(
   },
   { deep: true }
 );
+
+watch(
+  () => [props.createMarker, props.createEvent],
+  ([createMarker, createEvent]) => {
+    if (createMarker) {
+      localItem.value = JSON.parse(JSON.stringify(createBlankMarker()));
+      backup.value = JSON.parse(JSON.stringify(createBlankMarker()));
+      createMode.value = true;
+    } else if (createEvent) {
+      localItem.value = JSON.parse(JSON.stringify(createBlankEvent()));
+      backup.value = JSON.parse(JSON.stringify(createBlankEvent()));
+      createMode.value = true;
+    }
+    validateAll();
+  },
+  { immediate: true }
+);
+
+
 
 // =============================
 // METHODS
@@ -227,6 +243,7 @@ function toggleCrisisLevel(level: keyof typeof CRISIS_LEVELS) {
     });
   }
 }
+
 
 function validateAll() {
   // Reset validation states
@@ -336,7 +353,7 @@ async function handleSave() {
     feedbackType.value = 'success'; // Set to success
     errorMessage.value = ''; // Clear error message
     showFeedbackModal.value = true; // Show the modal
-    isEditing.value = false; // Close the edit mode
+    editMode.value = false;
     createMode.value = false;
     localItem.value = null;
   } catch (error: any) {
@@ -385,7 +402,7 @@ function handleDelete() {
       }
     }
     localItem.value = null;
-    isEditing.value = false;
+    editMode.value = false;
     createMode.value = false;
     errorMessage.value = '';
     successMessage.value = 'Slettet';
@@ -407,7 +424,7 @@ function handleDelete() {
     :type="feedbackType"
     @close="showFeedbackModal = false"
   />
-  <div v-if="localItem || createMode || isEditing" class="container">
+  <div v-if="createMode || editMode" class="container">
     <!-- Admin buttons -->
     <div class="group admin">
       <div class="admin-btn-group">

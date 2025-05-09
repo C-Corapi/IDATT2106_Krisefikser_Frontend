@@ -47,7 +47,7 @@ watch(
 const handleSelectedItemUpdate = (item: Marker | Event) => {
   selectedItem.value = null;
   selectedItem.value = item; // Update selected item
-  console.log('isEditing', isEditing.value);
+  console.log('isEditing', refreshItemToEdit.value);
   console.log('handleSelectedItemUpdate:', item);
 };
 
@@ -114,16 +114,19 @@ const filteredEvents = computed(() =>
 
 const createMarker = ref(false); // Flag to show marker creation modal
 const createEvent = ref(false); // Flag to show event creation modal
-const isEditing = ref(false); // Flag to indicate if the item is being edited
+const refreshItemToEdit = ref(false); // Flag to refresh the item being edited
+const itemToEdit = ref<Marker | Event | null>(null); // Item to be edited
 
 function handleEditClick() {
-  isEditing.value = true; // Set editing state to true
+  refreshItemToEdit.value = true;
+  itemToEdit.value = selectedItem.value;
+  console.log('MAPVIEW isEditing:', refreshItemToEdit.value);
 }
 
 function handleEditFromSidebar(item: Marker | Event) {
-  selectedItem.value = item;
-  isEditing.value = true;
-  console.log('Edit item from sidebar:', item);
+  refreshItemToEdit.value = true;
+  itemToEdit.value = item;
+  console.log('MAPVIEW sideBar isEditing:', item);
 }
 
 // Event handlers for adding new items
@@ -149,7 +152,6 @@ function handleAddEvent() {
 
 function handleClose() {
   selectedItem.value = null; // Close the selected item
-  isEditing.value = false; // Reset editing state
 }
 
 onMounted(async () => {
@@ -222,7 +224,6 @@ onMounted(async () => {
           :center="mapCenterCoordinates"
           @edit="handleEditClick()"
           @update:selectedItem="handleSelectedItemUpdate"
-          @close="handleClose()"
         />
         <div v-if="selectedItem != null" class="item-detail">
           <MapItemDetail
@@ -251,8 +252,8 @@ onMounted(async () => {
       />
       <section class="admin-area" aria-label="Admin detailed item view">
       <AdminItem
-        :selectedItem="selectedItem"
-        :isEditing="isEditing"
+        :itemToEdit="itemToEdit"
+        :refreshItemToEdit="refreshItemToEdit"
         :createMarker="createMarker"
         :createEvent="createEvent"
         @close="(handleClose)"
