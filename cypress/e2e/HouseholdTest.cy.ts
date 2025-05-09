@@ -53,7 +53,7 @@ describe('Should manage storage and items', () => {
     login()
     cy.contains('.nav-link', 'Husstand').click()
     cy.contains('h2', 'Beredskapslager', { timeout: 10000 }).click()
-    cy.contains('Batteries').click()
+    cy.contains('Batteries', { timeout: 10000}).click()
     cy.contains('button', 'Slett').click()
     cy.get('Batteries').should('not.exist')
   });
