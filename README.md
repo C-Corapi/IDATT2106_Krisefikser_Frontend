@@ -16,7 +16,7 @@ Krisefikser is a web application developed by Team 8 as part of the Systemutvikl
 ### 1. Setup backend
 
 The frontend requires a running backend to work.
-See: [backend readme](../backend/README.md) for instructions.
+See: [backend readme](https://gitlab.stud.idi.ntnu.no/idatt2106_2025_08/backend) for instructions.
 
 ### 2. Prerequisites 
 To run the application, you need to have Node.js and npm installed on your machine. You can download them from [Node.js](https://nodejs.org/).
@@ -93,7 +93,7 @@ npm run test:e2e:dev
 
 ## Documentation
 - Javadoc can be accessed at gitlab pages [here](https://backend-830a89.pages.stud.idi.ntnu.no/javadocs/apidocs/index.html). 
-- Test coverage report can be accessed at gitlab pages [here](https://backend-830a89.pages.stud.idi.ntnu.no/jacoco/jacoco/index.html).
+- Frontend test coverage report can be accessed at gitlab pages [here](https://frontend-7928a9.pages.stud.idi.ntnu.no/coverage/index.html).
 - The API documentation is generated using Swagger and can be accessed at http://localhost:8080/swagger-ui/index.html when the application is running.
 
 
