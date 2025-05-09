@@ -173,61 +173,61 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="register-container">
-    <h1>{{ title }}</h1>
-    <h2>{{ description }}</h2>
+ <main>
+   <div class="register-container">
+     <h1>{{ title }}</h1>
+     <h2>{{ description }}</h2>
 
-    <!-- Error message display -->
-    <div v-if="errorMessage" class="error-message">
-      {{ errorMessage }}
-    </div>
-      <div class="grid-container">
-        <form @submit.prevent="handleSave">
-          <div class="list-container">
-          <h4 class="list-title">Husstands informasjon</h4>
+     <!-- Error message display -->
+     <div v-if="errorMessage" class="error-message">
+       {{ errorMessage }}
+     </div>
+     <div class="grid-container">
+       <form @submit.prevent="handleSave">
+         <div class="list-container">
+           <h3 class="list-title">Husstands informasjon</h3>
 
-          <FormInput
-            id="household-name"
-            :label="householddNameText"
-            :model-value="householdName"
-            :placeholder="householdNamePlaceholder"
-            :required="true"
-            :is-valid="isHouseholdNameValid"
-            @update:model-value="(value) => (householdName = value)"
-          />
+           <FormInput
+             id="household-name"
+             :label="householddNameText"
+             :model-value="householdName"
+             :placeholder="householdNamePlaceholder"
+             :required="true"
+             :is-valid="isHouseholdNameValid"
+             @update:model-value="(value) => (householdName = value)"
+           />
 
-          <FormInput
-            id="address"
-            :label="addressText"
-            :model-value="address"
-            :placeholder="addressPlaceholder"
-            :required="true"
-            :is-valid="isAddressValid"
-            @update:model-value="(value) => (address = value)"
-          />
+           <FormInput
+             id="address"
+             :label="addressText"
+             :model-value="address"
+             :placeholder="addressPlaceholder"
+             :required="true"
+             :is-valid="isAddressValid"
+             @update:model-value="(value) => (address = value)"
+           />
 
-          <FormInput
-            id="meeting-point"
-            :label="meetingPointText"
-            :model-value="meetingPoint"
-            :placeholder="meetingPointPlaceholder"
-            :required="true"
-            :is-valid="isMeetingPointValid"
-            @update:model-value="(value) => (meetingPoint = value)"
-          />
-          <div>
-            <button type="submit" :style="{ marginTop: '50px' }">{{ editButton }}</button>
-          </div>
-          </div>
-        </form>
-        <AllUsersList title="Medlemmer" :members="members" :is-members="true" :isEditable="true"/>
+           <FormInput
+             id="meeting-point"
+             :label="meetingPointText"
+             :model-value="meetingPoint"
+             :placeholder="meetingPointPlaceholder"
+             :required="true"
+             :is-valid="isMeetingPointValid"
+             @update:model-value="(value) => (meetingPoint = value)"
+           />
+           <div>
+             <button type="submit" :style="{ marginTop: '50px' }">{{ editButton }}</button>
+           </div>
+         </div>
+       </form>
+       <AllUsersList title="Medlemmer" :members="members" :is-members="true" :isEditable="true"/>
 
-        <AllUsersList title="Brukere" :users="users" :ownerId="ownerId" :isEditable="true"/>
-      </div>
-    <button class="button" @click="routeExitEdit">Avslutt redigering</button>
-
-
-    </div>
+       <AllUsersList title="Brukere" :users="users" :ownerId="ownerId" :isEditable="true"/>
+     </div>
+     <button class="button" @click="routeExitEdit">Avslutt redigering</button>
+   </div>
+ </main>
 </template>
 
 <style scoped>

@@ -114,16 +114,14 @@ import AlertModal from '@/components/common/AlertModal.vue';
     createHousehold(householdData)
       .then((response) => {
         console.log('household created successfully:', response);
-        // Handle success, e.g., navigate to another page or show a success message
       })
       .catch((error) => {
         console.error('Error creating household:', error);
-        // Handle error, e.g., show an error message
       });
     console.log('household data:', householdData);
 
     errorMessage.value = '';
-    router.push({ path: '/storage'});
+    router.push({ path: '/household'});
 
   } catch (error) {
     console.error('Error during registration:', error);
@@ -168,7 +166,7 @@ const closeModal = () => {
 </script>
 
 <template>
-  <main>
+<main>
   <div class="register-container">
     <h1>{{ title }}</h1>
     <p>{{ description }}</p>
@@ -187,38 +185,38 @@ const closeModal = () => {
     <form @submit.prevent="handleCreate">
       <div class="form-columns">
         <div class="column">
-          <h4>Husstands informasjon</h4>
+          <h2>Husstands informasjon</h2>
 
           <FormInput
-          id="household-name"
-          :label="householddNameText"
-          :model-value="householdName"
-          :placeholder="householdNamePlaceholder"
-          :required="true"
-          :is-valid="isHouseholdNameValid"
-          @update:model-value="(value) => (householdName = value)"
-        />
+            id="household-name"
+            :label="householddNameText"
+            :model-value="householdName"
+            :placeholder="householdNamePlaceholder"
+            :required="true"
+            :is-valid="isHouseholdNameValid"
+            @update:model-value="(value) => (householdName = value)"
+          />
 
-        <FormInput
-          id="address"
-          :label="addressText"
-          :model-value="address"
-          :placeholder="addressPlaceholder"
-          :required="true"
-          :is-valid="isAddressValid"
-          @update:model-value="(value) => (address = value)"
-        />
+          <FormInput
+            id="address"
+            :label="addressText"
+            :model-value="address"
+            :placeholder="addressPlaceholder"
+            :required="true"
+            :is-valid="isAddressValid"
+            @update:model-value="(value) => (address = value)"
+          />
 
-        <FormInput
-          id="meeting-point"
-          :label="meetingPointText"
-          :model-value="meetingPoint"
-          :placeholder="meetingPointPlaceholder"
-          :required="true"
-          :is-valid="isMeetingPointValid"
-          @update:model-value="(value) => (meetingPoint = value)"
-        />
-      </div>
+          <FormInput
+            id="meeting-point"
+            :label="meetingPointText"
+            :model-value="meetingPoint"
+            :placeholder="meetingPointPlaceholder"
+            :required="true"
+            :is-valid="isMeetingPointValid"
+            @update:model-value="(value) => (meetingPoint = value)"
+          />
+        </div>
       </div>
       <div>
         <button type="submit" :style="{ marginTop: '50px' }">{{ createButton }}</button>
@@ -232,8 +230,8 @@ const closeModal = () => {
       <h3>{{ joinExistingText }}</h3>
       <button class="register" @click="routeToHouseInviteCode">{{ joinExistingButton }}</button>
     </div>
-    </div>
-  </main>
+  </div>
+</main>
 </template>
 
 <style scoped>
@@ -269,14 +267,16 @@ label {
 
 /* Added error message styling */
 .error-message {
-  color: #ff4d4d;
-  background-color: rgba(255, 77, 77, 0.1);
-  border: 1px solid #ff4d4d;
   border-radius: 4px;
   padding: 10px 15px;
   margin: 10px 0;
   width: 80%;
   text-align: center;
   font-weight: 500;
+}
+
+h3 {
+  color: var( --color-text-in-button);
+  text-align: center;
 }
 </style>

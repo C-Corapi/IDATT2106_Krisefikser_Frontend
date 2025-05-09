@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import { SquarePen } from 'lucide-vue-next';
+import { SquarePen, ArrowUpCircle } from 'lucide-vue-next';
 
 defineProps({
   title: {
@@ -34,9 +34,10 @@ const emit = defineEmits(['remove', 'edit']);
       </div>
       <div class="buttons">
 
-      <SquarePen id="edit-button" v-if="isEditable" @click="emit('edit')" > Edit </SquarePen>
+      <SquarePen role="button" id="edit-button" v-if="isEditable" @click="emit('edit')"
+                 aria-label="Rediger"> Rediger </SquarePen>
       <button id="remove-button" v-if="isEditable" class="remove-button" @click="emit('remove')" aria-label="Remove member">
-          ✕
+          X
       </button>
     </div>
       </div>

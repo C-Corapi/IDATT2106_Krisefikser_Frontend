@@ -100,4 +100,36 @@ const emit = defineEmits<{
   width: 18px;
   height: 18px;
 }
+
+@media (max-width: 600px) {
+  .admin-header {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.5rem 1rem;
+    height: auto;
+  }
+
+  .admin-logo {
+    justify-content: center;
+  }
+
+  .admin-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+  }
+
+  .admin-btn {
+    width: 100%;
+    padding: 0.5rem;
+    font-size: 0.9rem;
+    justify-content: center;
+  }
+
+  .icon {
+    width: 16px;
+    height: 16px;
+  }
+}
 </style>

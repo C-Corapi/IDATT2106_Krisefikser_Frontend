@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from 'vue';
-import { Trash2, Check, RotateCcw as Restore } from 'lucide-vue-next';
-import '@vuepic/vue-datepicker/dist/main.css';
+import { ref, computed, watch, nextTick } from 'vue'
+import { Trash2, Check, RotateCcw as Restore } from 'lucide-vue-next'
+import '@vuepic/vue-datepicker/dist/main.css'
 
-import type { Marker, MarkerCategory } from '@/types/Marker';
-import { MARKER_CATEGORIES, createBlankMarker } from '@/types/Marker';
-import { createMarker, updateMarker, deleteMarker } from '@/api/mapMarker';
+import type { Marker, MarkerCategory } from '@/types/Marker'
+import { MARKER_CATEGORIES, createBlankMarker } from '@/types/Marker'
+import { createMarker, updateMarker, deleteMarker } from '@/api/mapMarker'
 
-import type { Event } from '@/types/Event';
-import { createBlankEvent, EVENT_CATEGORIES } from '@/types/Event';
-import { createEvent, updateEvent, deleteEvent } from '@/api/mapEvent';
-import { CRISIS_COLOR_LIST } from '@/util/useMapIcons';
-import { CRISIS_LEVELS } from '@/types/Event';
+import type { Event } from '@/types/Event'
+import { createBlankEvent, EVENT_CATEGORIES } from '@/types/Event'
+import { createEvent, updateEvent, deleteEvent } from '@/api/mapEvent'
+import { CRISIS_COLOR_LIST } from '@/util/useMapIcons'
+import { CRISIS_LEVELS } from '@/types/Event'
 
 import {
   validateText,
@@ -20,12 +20,12 @@ import {
   validateRadius,
   validateStartTime,
   validateEndTime,
-} from '@/util/mapValidation';
-import AlertModal from '@/components/common/AlertModal.vue';
-import FormInput from '@/components/common/FormInput.vue';
-import FormSelect from '@/components/common/FormSelect.vue';
-import FeedbackModal from '@/components/common/FeedbackModal.vue';
-import InfoModal from '@/components/common/InfoModal.vue';
+} from '@/util/mapValidation'
+import AlertModal from '@/components/common/AlertModal.vue'
+import FormInput from '@/components/common/FormInput.vue'
+import FormSelect from '@/components/common/FormSelect.vue'
+import FeedbackModal from '@/components/common/FeedbackModal.vue'
+import InfoModal from '@/components/common/InfoModal.vue'
 
 // =============================
 // PROPS / EMITS
@@ -38,10 +38,9 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: 'close'): void;
-  (e: 'update:selectedItem', item: Marker | Event): void;
-
-}>();
+  (e: 'close'): void
+  (e: 'update:selectedItem', item: Marker | Event): void
+}>()
 
 // =============================
 // STATE / REFS
@@ -63,24 +62,24 @@ const positionInfo = ref('Koordinatene må være i Norge \n'+
   'Longitude: 10.4 \n');
 
 // Validation states
-const isNameValid = ref(true); // For Marker only
-const isDescriptionValid = ref(true);
-const isLatValid = ref(true);
-const isLonValid = ref(true);
-const isRadiusValid = ref(true);
-const isStartTimeValid = ref(true);
-const isEndTimeValid = ref(true);
+const isNameValid = ref(true) // For Marker only
+const isDescriptionValid = ref(true)
+const isLatValid = ref(true)
+const isLonValid = ref(true)
+const isRadiusValid = ref(true)
+const isStartTimeValid = ref(true)
+const isEndTimeValid = ref(true)
 
 // Validation messages
-const nameError = ref('');
-const descriptionError = ref('');
-const latError = ref('');
-const lonError = ref('');
-const radiusError = ref('');
-const startTimeError = ref('');
-const endTimeError = ref('');
-const feedbackType = ref<'error' | 'success'>('error');
-const successMessage = ref('');
+const nameError = ref('')
+const descriptionError = ref('')
+const latError = ref('')
+const lonError = ref('')
+const radiusError = ref('')
+const startTimeError = ref('')
+const endTimeError = ref('')
+const feedbackType = ref<'error' | 'success'>('error')
+const successMessage = ref('')
 
 // =============================
 // COMPUTED
@@ -551,9 +550,11 @@ function handleDelete() {
           type="datetime-local"
           :model-value="formatDateInput((localItem as Event).startTime)"
           :is-valid="isStartTimeValid"
-          @update:model-value="(event) => {
-            (localItem as Event).startTime = event;
-          }"
+          @update:model-value="
+            (event) => {
+              ;(localItem as Event).startTime = event
+            }
+          "
         />
         <FormInput
           id="event-end-time"
@@ -561,9 +562,11 @@ function handleDelete() {
           type="datetime-local"
           :model-value="formatDateInput((localItem as Event).endTime)"
           :is-valid="isEndTimeValid"
-          @update:model-value="(event) => {
-            (localItem as Event).endTime = event;
-          }"
+          @update:model-value="
+            (event) => {
+              ;(localItem as Event).endTime = event
+            }
+          "
         />
       </div>
 
@@ -581,12 +584,11 @@ function handleDelete() {
 
       <!-- EVENT POSITION -->
       <div class="group">
-        <div class="group-title">Posisjon
-          <InfoModal
-          :text="positionInfo"
-          />
+        <div class="group-title">
+          Posisjon
+          <InfoModal :text="positionInfo" />
         </div>
-          <div class="group coordinates">
+        <div class="group coordinates">
           <FormInput
             id="event-latitude"
             label="Latitude"
@@ -744,4 +746,65 @@ function handleDelete() {
 }
 
 
+@media (max-width: 780px) {
+  .container {
+    width: 100% !important;
+    padding: 0.5rem !important;
+  }
+  .group,
+  .content-details {
+    width: 100% !important;
+    padding: 0 !important;
+  }
+  .group-title {
+    font-size: 1rem !important;
+  }
+  .admin-btn-group {
+    align-items: flex-start;
+    gap: 0.5rem;
+    flex-direction: row;
+    }
+  .admin-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0.25rem !important;
+  }
+  .group-title {
+    font-size: 0.9rem !important;
+    gap: 0.25rem;
+  }
+  .crisis-level-list {
+    flex-wrap: wrap;
+  }
+  .crisis-level {
+    font-size: 0.8rem;
+    padding: 0.2rem 0.4rem;
+  }
+  .group.coordinates {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  input,
+  select {
+    font-size: 0.85rem !important;
+  }
+
+  .group {
+    padding-right: 0 !important;
+  }
+
+
+
+
+  .admin-btn {
+    width: 28px !important;
+    height: 28px !important;
+  }
+}
 </style>
