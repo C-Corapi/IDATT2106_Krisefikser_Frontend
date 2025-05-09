@@ -1,61 +1,100 @@
-# Frontend
+# Krisefikser Frontend
+## Description
+Krisefikser is a web application developed by Team 8 as part of the Systemutvikling 2 class. It is designed for desktop and mobile that helps users prepare for crises, from natural disasters to nuclear fallout. It provides guidance on how to prepare for, handle, and recover from emergencies, and includes a map showing current events and key locations. Registered users can create a household, join emergency groups, and share locations with members to improve collective preparedness.
 
-This template should help get you started developing with Vue 3 in Vite.
+**Team 8:**
+- Charlotte Corapi
+- Edvard Berdal Eek 
+- Elise Gjestad
+- Hans Lawrence Pettersen 
+- Helene Kjerstad
+- Viktor Udnæs
+- Ylva Johanne Björnerstedt
 
-## Recommended IDE Setup
+## Setup Instructions
 
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+### 1. Setup backend
 
-## Type Support for `.vue` Imports in TS
+The frontend requires a running backend to work.
+See: [backend readme](../backend/README.md) for instructions.
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+### 2. Prerequisites 
+To run the application, you need to have Node.js and npm installed on your machine. You can download them from [Node.js](https://nodejs.org/).
 
-## Customize configuration
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+### 3. Clone repository
+#### SSH:
+    git clone git@gitlab.stud.idi.ntnu.no:idatt2106_2025_08/frontend.git
 
-## Project Setup
+#### HTTPS:
+    git clone https://gitlab.stud.idi.ntnu.no/idatt2106_2025_08/frontend.git
 
-```sh
+### 4. Run the application
+- Navigate to the correct directory:
+```bash
+cd frontend
+```
+
+- Install dependencies:
+```bash
 npm install
 ```
 
-### Compile and Hot-Reload for Development
-
-```sh
+- Run as developer on localhost:
+```bash
 npm run dev
 ```
 
-### Type-Check, Compile and Minify for Production
 
-```sh
-npm run build
-```
+The application is now available at [http://localhost:5173/](http://localhost:5173/)
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
+## Testing
+The project relies on Vite for unit tests, and Cypress for E2E testing. 
+### Unit testing
+- Run the unit tests using the command:
+```bash
 npm run test:unit
 ```
 
-### Run End-to-End Tests with [Cypress](https://www.cypress.io/)
-
-```sh
-npm run test:e2e:dev
+### E2E testing
+The E2E tests require that the backend is running, along with a localhost instance:
+- Launch a backend instance:
+```bash 
+mvn spring-boot:run
 ```
 
-This runs the end-to-end tests against the Vite development server.
-It is much faster than the production build.
+- Launch a localhost instance:
+```bash 
+npm run dev
+```
 
-But it's still recommended to test the production build with `test:e2e` before deploying (e.g. in CI environments):
-
-```sh
-npm run build
+- Run e2e tests using the command:
+```bash
 npm run test:e2e
 ```
 
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
+- Alternatively, the e2e tests can be run with Cypress UI:
+```bash
+npm run test:e2e:dev
 ```
+
+
+### Test users
+| Role   | Email                   | Password   |
+|--------|-------------------------|------------|
+| Admin  | greghouse@example.com   | Password1# |
+| User   | jameswilson@example.com | Password1# |
+| User   | ericforeman@example.com | Password1# |
+
+
+## Repositories
+- [Backend](https://gitlab.stud.idi.ntnu.no/idatt2106_2025_08/backend)
+- [Frontend](https://gitlab.stud.idi.ntnu.no/idatt2106_2025_08/frontend)
+
+## Documentation
+- Javadoc can be accessed at gitlab pages [here](https://backend-830a89.pages.stud.idi.ntnu.no/javadocs/apidocs/index.html). 
+- Test coverage report can be accessed at gitlab pages [here](https://backend-830a89.pages.stud.idi.ntnu.no/jacoco/jacoco/index.html).
+- The API documentation is generated using Swagger and can be accessed at http://localhost:8080/swagger-ui/index.html when the application is running.
+
+
+
