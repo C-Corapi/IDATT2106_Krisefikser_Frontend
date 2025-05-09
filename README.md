@@ -83,11 +83,14 @@ npm run test:e2e:dev
 
 
 ### Test users
-| Role   | Email                   | Password   |
-|--------|-------------------------|------------|
-| Admin  | greghouse@example.com   | Password1# |
-| User   | jameswilson@example.com | Password1# |
-| User   | ericforeman@example.com | Password1# |
+| Role  | Email                    | Password   | Owner of household |
+|-------|--------------------------|------------|--------------------|
+| Admin | greghouse@example.com    | Password1# | Yes                |
+| Admin | lisacuddy@example.com    | Password1# | No                 |
+| User  | jameswilson@example.com  | Password1# | No                 |
+| User  | ericforeman@example.com  | Password1# | Yes                |
+| User  | lawkutner@example.com    | Password1# | No                 |
+
 
 
 ## Repositories
