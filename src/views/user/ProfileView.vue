@@ -16,19 +16,19 @@ async function handleLogout(){
     </div>
     <div class="grid-container">
       <InformationCard
-        title="Din beredskap"
-        description="Få en oversikt over din husstands og dine gruppers beredskap"
-        link="/preparedness"
-      />
-      <InformationCard
-        title="Husstand og grupper"
-        description="Opprett eller bli med i husstand eller beredskapsgruppe"
-        link="/house-groups"
-      />
-      <InformationCard
         title="Rediger din profil"
         description="Endre navn, e-post eller passord for din profil"
         link="/edit-profile"
+      />
+      <InformationCard
+        title="Opprett eller bli med i ny husstand"
+        description="Oversikt over beredskapen til din husstand"
+        link="/create-household"
+      />
+      <InformationCard
+        title="Opprett eller bli med i ny beredskapsgruppe"
+        description="Venter på godkjenning av forespørsel om å bli med i beredskapsgruppe"
+        link="/create-group"
       />
       <InformationCard
         @click="handleLogout()"

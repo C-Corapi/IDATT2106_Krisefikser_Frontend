@@ -29,11 +29,4 @@ import InformationCard from '@/components/common/InformationCard.vue'
 </template>
 
 <style scoped>
-
-main {
-  display: flex;
-  flex-direction: column;
-  padding: 2rem;
-}
-
 </style>

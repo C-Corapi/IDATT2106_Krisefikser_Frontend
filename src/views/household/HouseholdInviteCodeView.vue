@@ -103,17 +103,6 @@ import { joinHousehold } from '@/api/household';
   height: 100%;
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin-top: 50px;
-  border-radius: 10px;
-  padding-left: 10px;
-  padding-right: 10px;
-  padding-bottom: 20px;
-}
 
 h3 {
   margin-top: 20px;

@@ -13,15 +13,16 @@ defineProps<{
 </script>
 
 <template>
-  <RouterLink v-if="link" :to="link" class="card-link" :aria-label="`Navigate to ${title}`">
-    <div :class="['card-container', { danger }]">
+  <div v-if="link" class="card-link" >
+    <RouterLink :to="link" :class="['card-container', { danger }]" :aria-label="`Navigate to ${title}`">
       <p class="card-title">{{ title }}</p>
       <p class="card-description">{{ description }}</p>
       <div v-if="component" class="card-component">
         <component :is="component" />
       </div>
+    </RouterLink>
     </div>
-  </RouterLink>
+
 
   <div v-else :class="['card-container', { danger }]" @click="$emit('click')" :aria-label="`${title}`"
        tabindex="0" @keydown.enter="$emit('click')" @keydown.space.prevent="$emit('click')">
@@ -57,7 +58,7 @@ defineProps<{
   box-shadow: 0 2px 4px var(--color-background-soft);
 }
 
-.danger {
+.card-container.danger {
   background-color: var(--color-danger);
   color: var(--color-danger-contrast);
   border: 1px solid var(--color-heading);
@@ -77,7 +78,6 @@ defineProps<{
 }
 .card-link {
   display: block;
-  width: 100%;
 }
 
 .card-description {
