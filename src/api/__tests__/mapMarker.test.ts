@@ -65,7 +65,7 @@ describe('Map Marker', () => {
   test('Get marker by household', async () => {
     await apiMapMarker.getMarkerByHousehold();
 
-    expect(apiClient.get).toHaveBeenCalledWith(`${BASE_HOUSEHOLD_URL}/get-location/`);
+    expect(apiClient.get).toHaveBeenCalledWith(`${BASE_HOUSEHOLD_URL}/get-location`);
     expect(apiClient.get).toHaveBeenCalledTimes(1);
   });
 
@@ -171,7 +171,7 @@ describe('Map Marker throws', () => {
     vi.spyOn(apiClient, 'get').mockRejectedValue(errorResponse);
 
     await expect(apiMapMarker.getMarkerByHousehold()).rejects.toThrow('Error fetching location marker by household');
-    expect(apiClient.get).toHaveBeenCalledWith(`${BASE_HOUSEHOLD_URL}/get-location/`);
+    expect(apiClient.get).toHaveBeenCalledWith(`${BASE_HOUSEHOLD_URL}/get-location`);
   });
 
   test('Get markers by emergencygroup', async () => {
