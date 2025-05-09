@@ -90,8 +90,4 @@ const formattedText = computed(() => props.text.replace(/\n/g, '<br>'))
   cursor: pointer;
 }
 
-.info-btn:hover {
-  background: rgb(0, 161, 0);
-}
-
 </style>

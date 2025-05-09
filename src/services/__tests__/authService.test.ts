@@ -11,6 +11,7 @@ vi.mock('@/api/email');
 vi.mock('@/api/householdLocations');
 vi.mock('@/services/jwtService');
 vi.mock('@/services/userService');
+vi.mock('@/services/locationService');
 
 describe('authService', () => {
   beforeEach(() => {
@@ -90,7 +91,7 @@ describe('authService', () => {
 
   test('authResetPassword calls requestResetPasswordLink and updates errorMessage and showModal', async () => {
     const requestResetPasswordLinkSpy = vi.spyOn(emailApi, 'requestResetPasswordLink').mockResolvedValue();
-    await authService.authResetPassword('test@example.com');
+    await authService.authResetPasswordRequest('test@example.com');
 
     expect(requestResetPasswordLinkSpy).toHaveBeenCalledWith('test@example.com');
   });

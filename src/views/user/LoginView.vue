@@ -148,7 +148,7 @@ const handleAdminVerification = async (code: string) => {
 
 const handleResetPassword = async (email: string) => {
   try {
-    await authService.authResetPassword(email);
+    await authService.authResetPasswordRequest(email);
     showModal.value = false;
   }
   catch (error) {
@@ -198,7 +198,7 @@ const handleResetPassword = async (email: string) => {
             </p>
           </div>
         </div>
-        <div>
+        <div class="button-container">
           <button type="submit" :style="{ marginTop: '50px' }">Logg inn</button>
         </div>
       </form>
@@ -234,6 +234,7 @@ const handleResetPassword = async (email: string) => {
   justify-content: flex-start;
   width: 100%;
   height: 100%;
+  padding: 0 2rem;
 }
 
 .card {
@@ -252,12 +253,6 @@ h3 {
   margin-top: 20px;
   font-size: 24px;
 }
-
-
-#phone_number {
-  width: 15vw;
-}
-
 
 input {
   width: 25vw;
@@ -296,4 +291,25 @@ h2 {
   color: var( --color-text-in-button);
 }
 
+.button-container {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  /* fluid side padding: 1rem at small sizes, up to 2rem at large sizes */
+  padding: 0 clamp(1rem, 5vw, 2rem);
+}
+
+/* keep the button full‐width of its container but never exceed 16rem */
+.button-container button {
+  width: 100%;
+  max-width: 16rem;
+  /* optional: animate the width change so it feels smooth */
+  transition: width 0.25s ease-in-out;
+}
+
+@media (max-width: 480px) {
+  .button-container button {
+    width: 100%;
+  }
+}
 </style>

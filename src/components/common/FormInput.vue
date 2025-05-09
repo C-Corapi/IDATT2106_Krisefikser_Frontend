@@ -171,11 +171,12 @@ const assignAutocomplete = computed(() => {
       <div v-if="type === 'number' && unit" class="unit-display">
         {{ unit }}
       </div>
+      <div v-if="isValid !== null" class="validation-icon">
+        <span v-if="isValid" class="valid-icon"><Check/></span>
+        <span v-else class="invalid-icon"><X/></span>
+      </div>
     </div>
-    <div v-if="isValid !== null" class="validation-icon">
-      <span v-if="isValid" class="valid-icon"><Check/></span>
-      <span v-else class="invalid-icon"><X/></span>
-    </div>
+
     <small v-if="helpText" class="help-text">{{ helpText }}</small>
 
     <ul
@@ -239,6 +240,12 @@ const assignAutocomplete = computed(() => {
   background-color: #f8fafc;
   color: #3d4852;
 }
+.input-container input[type="password"] {
+  /* original padding was 0.85rem top/bottom, 1.95rem right, 0.85rem left */
+  /* bump the right padding up so there's room for both icons */
+  padding: 0.85rem 4rem 0.85rem 0.85rem;
+}
+
 
 .input-container input:focus {
   border-color: #3490dc;
@@ -300,15 +307,31 @@ const assignAutocomplete = computed(() => {
   background-color: rgba(56, 193, 114, 0.05);
 }
 
+
 .validation-icon {
   position: absolute;
-  right: -10%;
-  bottom: 25%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  top: 50%;
   z-index: 2;
 }
 
-.valid-icon {
-  color: #38c172;
+.input-wrapper input[type="password"] ~ .validation-icon {
+  right: 2.5rem;  /* tweak this value until it sits nicely beside your eye-toggle */
+}
+
+.input-wrapper input#password[type="text"] ~ .validation-icon {
+  right: 2.5rem; /* tweak as needed */
+}
+
+.input-wrapper input[type="number"] ~ .validation-icon {
+  right: 3.5rem; /* tweak this value up/down until it sits just left of your unit-display */
+}
+
+.validation-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  display: block;
 }
 
 .invalid-icon {
