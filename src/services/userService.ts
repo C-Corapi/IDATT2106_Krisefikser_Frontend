@@ -58,7 +58,9 @@ const userService = {
 
   isUserInhousehold(): boolean {
     const userStore = useUserStore();
-    return (userStore.householdId !== undefined && userStore.householdId !== null && userStore.householdId !== -1);
+    const result = (userStore.householdId !== undefined && userStore.householdId !== null && userStore.householdId !== -1);
+    console.log('Is user in household:', result);
+    return result;
   }
 };
 

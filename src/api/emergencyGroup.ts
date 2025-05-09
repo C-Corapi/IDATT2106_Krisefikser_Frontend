@@ -37,7 +37,7 @@ export async function getCurrentGroups(): Promise<GroupDto[]> {
     console.log('Response from getCurrentGroups:', response.data);
     return response.data;
   } catch (error) {
-    console.error('Error fetching all groups:', error);
+    console.warn('Error fetching all groups:');
     throw new Error('Error fetching all groups');
   }
 };
