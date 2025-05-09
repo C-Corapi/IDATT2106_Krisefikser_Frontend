@@ -322,5 +322,9 @@ function formatDateTime(value: string | number | Date): string {
   box-shadow: 0 0 20px white;
 }
 
+.underline {
+  color: var( --color-text-in-button);
+}
+
 </style>
 
