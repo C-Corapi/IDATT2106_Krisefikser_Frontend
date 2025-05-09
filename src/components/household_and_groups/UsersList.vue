@@ -151,9 +151,12 @@ const setUserAsOwner = async (userId: number) => {
 };
 
 </script>
+
 <template>
   <ul class="entry-list" :id="id">
-  <h2 v-if="users.length > 0" class="list-subtitle">{{ listTitle }}</h2>
+    <li>
+      <h3 v-if="users.length > 0" class="list-subtitle">{{ listTitle }}</h3>
+    </li>
   <li
       v-for="(user, index) in users"
       class="entry"

@@ -131,11 +131,12 @@
 
 </script>
 <template>
-  <div class="intro">
+  <main>
+    <div class="intro">
       <h1>Husstand</h1>
-      <h3>{{ householdName }}</h3>
-  </div>
-  <AlertModal
+      <h2>{{ householdName }}</h2>
+    </div>
+    <AlertModal
       v-if="showModal"
       :title="alertTitle"
       :description="alertDescription"
@@ -146,43 +147,44 @@
       @confirm="handleConfirm"
     >
     </AlertModal>
-  <div class="grid-container">
-    <StorageList
-      :title="'Beredskapslager'"
-      :items="storageItems"
-      :category="'ALL'"
-      :is-clickable="true"
-    />
-    <AllUsersList :users="users" :members="members" :ownerId="ownerId" :isEditable="false"/>
-    <GroupCard
-      :title="'Beredskapsgrupper'"
-      :groups="groups" />
+    <div class="grid-container">
+      <StorageList
+        :title="'Beredskapslager'"
+        :items="storageItems"
+        :category="'ALL'"
+        :is-clickable="true"
+      />
+      <AllUsersList :users="users" :members="members" :ownerId="ownerId" :isEditable="false"/>
+      <GroupCard
+        :title="'Beredskapsgrupper'"
+        :groups="groups" />
 
 
-  </div>
+    </div>
 
-  <div class="grid-container">
-    <InformationCard
-      v-if="isOwner"
-      :title="'Administrer husstand'"
-      :description="'Her kan du se og redigere husstands informasjon.'"
-      :link="'/edit-household'"
+    <div class="grid-container">
+      <InformationCard
+        v-if="isOwner"
+        :title="'Administrer husstand'"
+        :description="'Her kan du se og redigere husstands informasjon.'"
+        :link="'/edit-household'"
       />
       <InformationCard
-      @click="handleLeaveHousehold()"
-      :title="'Forlat husstand'"
-      :description="'Trykk her for å forlate husstanden.'"
-      :danger="true"
+        @click="handleLeaveHousehold()"
+        :title="'Forlat husstand'"
+        :description="'Trykk her for å forlate husstanden.'"
+        :danger="true"
       />
-    <div v-if="isLoading" class="loading">Laster inn kart...</div>
-    <MiniMap v-else :markers="[address, meetingPoint]" :center="[address.latitude, address.longitude]" :zoom="15" />
+      <div v-if="isLoading" class="loading">Laster inn kart...</div>
+      <MiniMap v-else :markers="[address, meetingPoint]" :center="[address.latitude, address.longitude]" :zoom="15" />
 
-  </div>
+    </div>
 
-  <div class="grid-container">
-    <InviteCodeCard
+    <div class="grid-container">
+      <InviteCodeCard
         v-if="isOwner"
         :invite-code="inviteCode"
-        />
-  </div>
+      />
+    </div>
+  </main>
 </template>
