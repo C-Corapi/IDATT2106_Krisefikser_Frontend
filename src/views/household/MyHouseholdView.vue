@@ -2,7 +2,6 @@
   import { onMounted, ref, computed } from 'vue'
   import type { UserDTO } from '@/types/dto/UserDTO.ts';
   import { getCurrentUserHousehold, getHouseholdMembers, getHouseholdUsers, leaveHousehold } from '@/api/household';
-  import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts';
   import type { MemberDto } from '@/types/dto/MemberDto.ts';
   import AllUsersList from '@/components/household_and_groups/AllUsersList.vue';
   import StorageList from '@/components/storage/StorageList.vue';
@@ -17,7 +16,8 @@
   import GroupCard from '@/components/household_and_groups/GroupCard.vue'
   import type { GroupDto } from '@/types/dto/GroupDto.ts'
   import { getCurrentGroups } from '@/api/emergencyGroup'
-  import { getUserId } from '@/services/jwtService';
+  import { getUserId, isAuthenticated } from '@/services/jwtService';
+import userService from '@/services/userService';
 
 
   const householdId = ref();
@@ -79,52 +79,57 @@
     // Fetch initial data if needed
     // For example, you can fetch existing household data here
     console.log('Fetching initial data...');
-    getCurrentUserHousehold()
-      .then(async (householdResponse) => {
-        isLoading.value = true;
-        const household = householdResponse.data;
-        if (!household || householdResponse.status !== 200) {
-          console.log('User has no household. Redirecting to CreateHouseholdView...');
-          router.push('/create-household'); // Redirect to CreateHouseholdView
-          return;
-        }
-        else {
-          householdId.value = household.id;
-          console.log('household ID: ', household.id);
-
-          ownerId.value = household.adminId;
-          console.log('User is admin: ', isOwner.value);
-
-          householdName.value = household.name;
-          console.log('household name: ', household.name);
-
-          if(isOwner.value) {
-            inviteCode.value = household.inviteCode;
-            console.log('household invite code: ', household.inviteCode);
+    if(isAuthenticated.value && userService.isUserInhousehold()){
+      getCurrentUserHousehold()
+        .then(async (householdResponse) => {
+          isLoading.value = true;
+          const household = householdResponse.data;
+          if (!household || householdResponse.status !== 200) {
+            console.log('User has no household. Redirecting to CreateHouseholdView...');
+            router.push('/create-household'); // Redirect to CreateHouseholdView
+            return;
           }
+          else {
+            householdId.value = household.id;
+            console.log('household ID: ', household.id);
 
-          address.value = household.location;
-          console.log('household address: ', household.location);
+            ownerId.value = household.adminId;
+            console.log('User is admin: ', isOwner.value);
 
-          meetingPoint.value = household.meetingPoint;
-          console.log('household meeting point: ', household.meetingPoint);
-          isLoading.value = false;
+            householdName.value = household.name;
+            console.log('household name: ', household.name);
+
+            if(isOwner.value) {
+              inviteCode.value = household.inviteCode;
+              console.log('household invite code: ', household.inviteCode);
+            }
+
+            address.value = household.location;
+            console.log('household address: ', household.location);
+
+            meetingPoint.value = household.meetingPoint;
+            console.log('household meeting point: ', household.meetingPoint);
+            isLoading.value = false;
 
 
-          storageItems.value = await getAllItems();
-          members.value = await getHouseholdMembers(household.id);
-          users.value = await getHouseholdUsers(household.id);
-          groups.value = await getCurrentGroups();
+            storageItems.value = await getAllItems();
+            members.value = await getHouseholdMembers(household.id);
+            users.value = await getHouseholdUsers(household.id);
+            groups.value = await getCurrentGroups();
 
-        }
-      })
-      .catch((error) => {
-        console.error('Error fetching household data:', error);
-        if(error.response && error.response.status === 404) {
-          console.log('household not found. Redirecting to CreateHouseholdView...');
-          router.push('/create-household'); // Redirect to CreateHouseholdView
-        }
-      });
+          }
+        })
+        .catch((error) => {
+          console.error('Error fetching household data:', error);
+          if(error.response && error.response.status === 404) {
+            console.log('household not found. Redirecting to CreateHouseholdView...');
+            router.push('/create-household'); // Redirect to CreateHouseholdView
+          }
+        });
+      } else {
+        console.log('User is not authenticated or not in a household. Redirecting to CreateHouseholdView...');
+        router.push('/create-household'); // Redirect to CreateHouseholdView
+      }
 
   });
 

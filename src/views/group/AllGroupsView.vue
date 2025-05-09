@@ -7,6 +7,9 @@ import { onMounted } from 'vue'
 import { ref } from 'vue'
 import type { MarkerDto } from '@/types/dto/MarkerDto.ts'
 import { getCurrentUserHousehold } from '@/api/household.ts'
+import userService from '@/services/userService';
+import { isAuthenticated } from '@/services/jwtService';
+import router from '@/router';
 
 const address = ref<MarkerDto>(Object() as MarkerDto);
 const meetingPoint = ref<MarkerDto>(Object() as MarkerDto);
@@ -16,25 +19,30 @@ const isLoading = ref(true);
 
 onMounted(async () => {
   console.log('Fetching initial data...');
-  try {
-    getCurrentUserHousehold()
-      .then(async (householdResponse) => {
-        isLoading.value = true;
-        const household = householdResponse.data;
+  if(isAuthenticated.value && userService.isUserInhousehold()){
+    try {
+      getCurrentUserHousehold()
+        .then(async (householdResponse) => {
+          isLoading.value = true;
+          const household = householdResponse.data;
 
-        address.value = household.location;
-        console.log('household address: ', household.location);
+          address.value = household.location;
+          console.log('household address: ', household.location);
 
-        meetingPoint.value = household.meetingPoint;
-        console.log('household meeting point: ', household.meetingPoint);
-        isLoading.value = false;
-      })
+          meetingPoint.value = household.meetingPoint;
+          console.log('household meeting point: ', household.meetingPoint);
+          isLoading.value = false;
+        })
 
-    groups.value = await getCurrentGroups();
-  } catch (error) {
-    console.error('Error fetching groups:', error);
-  } finally {
-    isLoading.value = false;
+      groups.value = await getCurrentGroups();
+    } catch (error) {
+      router.push('/create-group'); // Redirect to CreateHouseholdView
+    } finally {
+      isLoading.value = false;
+    }
+  } else {
+    console.log('User is not authenticated or not in a household.');
+    router.push('/create-household'); // Redirect to CreateHouseholdView
   }
 })
 </script>

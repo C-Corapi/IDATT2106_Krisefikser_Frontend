@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import FormInput from '@/components/common/FormInput.vue'
 import type { GroupDto } from '@/types/dto/GroupDto.ts'
 import { createGroup } from '@/api/emergencyGroup'
-import { hasHousehold } from '@/api/household'
+import userService from '@/services/userService'
 
 const title = 'Opprett beredskapsgruppe'
 const description = 'Vennligst oppgi nødvendig informasjon for å opprette beredskapsgruppe.'
@@ -75,18 +75,12 @@ onMounted(() => {
   // Perform any necessary setup or data fetching here
   console.log('Component mounted')
   // Check if the user has a household
-  hasHousehold()
-    .then((response: boolean) => {
-      if (!response) {
-        console.log('User does not have a household')
-        router.push({ path: '/create-household' }) // Redirect to create household page
-      } else {
-        console.log('User has a household, proceeding...')
-      }
-    })
-    .catch((error) => {
-      console.error('Error checking household membership:', error)
-      });
+  if (!userService.isUserInhousehold()) {
+    console.log('User does not have a household')
+    router.push({ path: '/create-household' }) // Redirect to create household page
+  } else {
+    console.log('User has a household, proceeding...')
+  }
 })
 </script>
 
