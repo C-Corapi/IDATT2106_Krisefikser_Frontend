@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
 import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';
-import type { Item } from '@/types/Item.ts';
 import router from '@/router';
-import { Underline } from 'lucide-vue-next';
 
 
-const props = defineProps({
+defineProps({
   title: {
     type: String,
     default: '',
@@ -90,9 +87,9 @@ const routeToStorage = () => {
         >
           <span class="item-title">{{ item.name }}</span>
           <span class="item-amount">{{ item.amount }} {{ item.unit }}</span>
-          <span class="item-expiration" v-if="expiredWarning(item)">
-        {{ expiredWarning(item) }}
-      </span>
+          <span v-if="expiredWarning(item)" class="expired-warning">
+            {{ expiredWarning(item) }}
+          </span>
         </button>
       </li>
     </ul>
