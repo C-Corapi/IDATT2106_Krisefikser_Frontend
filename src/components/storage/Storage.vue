@@ -151,20 +151,16 @@ const checklistSections = [
 
 <style scoped>
 .page-wrapper {
-  display: flex;
-  gap: 2rem;
   margin: 1rem;
   flex-wrap: wrap;
 }
 
 .container {
-  display: flex;
   flex: 1 1 65%;
   flex-direction: row;
   align-items: flex-start;
   justify-content: flex-start;
   text-align: left;
-  margin: 1rem;
   gap: 1.5rem;
 }
 #recommendations {
