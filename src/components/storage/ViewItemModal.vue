@@ -128,7 +128,7 @@ watch(() => props.itemThumbnail,
   <div v-if="isOpen" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-header">
-        <button class="modal-button" @click="onClose">×</button>
+        <button class="modal-button" @click="onClose">Lukk</button>
       </div>
       <h2 class="modal-title">{{itemThumbnail.name}}</h2>
         <div v-for="item in items" :key="item.id" class="storage-item">

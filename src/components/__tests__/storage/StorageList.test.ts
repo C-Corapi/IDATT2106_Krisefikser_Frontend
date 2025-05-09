@@ -73,7 +73,7 @@ describe('StorageList.vue', () => {
       }
     })
 
-    await wrapper.findAll('.item')[0].trigger('click')
+    await wrapper.findAll('.item button')[0].trigger('click')
     expect(wrapper.emitted().openModal).toBeTruthy()
     expect(wrapper.emitted().openModal?.[0][0].name).toBe('Vannflaske')
   })

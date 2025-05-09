@@ -155,20 +155,6 @@ const inputClasses = computed(() => {
   background-color: rgba(56, 193, 114, 0.05);
 }
 
-.validation-icon {
-  position: absolute;
-  right: -10%;
-  bottom: 25%;
-  z-index: 2;
-}
-
-.valid-icon {
-  color: #38c172;
-}
-
-.invalid-icon {
-  color: #e3342f;
-}
 
 .help-text {
   color: #606f7b;

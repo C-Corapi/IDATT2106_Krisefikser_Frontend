@@ -135,7 +135,7 @@ const checklistSections = [
     <h1 class="section-title">Anbefalinger fra DSB</h1>
     <div class="checklist">
       <div v-for="(section, index) in checklistSections" :key="index">
-        <h3 class="list-title">{{ section.title }}</h3>
+        <h2 class="list-title">{{ section.title }}</h2>
         <ul class="checklist-items">
           <li v-for="(item, i) in section.items" :key="i" class="entry">
             <label :for="'item' + index + '-' + i">{{ item }}</label>
@@ -151,20 +151,16 @@ const checklistSections = [
 
 <style scoped>
 .page-wrapper {
-  display: flex;
-  gap: 2rem;
   margin: 1rem;
   flex-wrap: wrap;
 }
 
 .container {
-  display: flex;
   flex: 1 1 65%;
   flex-direction: row;
   align-items: flex-start;
   justify-content: flex-start;
   text-align: left;
-  margin: 1rem;
   gap: 1.5rem;
 }
 #recommendations {

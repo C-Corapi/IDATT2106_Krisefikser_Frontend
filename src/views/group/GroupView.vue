@@ -75,37 +75,39 @@ onMounted(async() => {
 </script>
 
 <template>
-  <div class="intro">
-    <h1>Beredskapsgruppe</h1>
-    <h3 class="list-title">{{ group?.name }}</h3>
-  </div>
-  <div class="grid-container">
-    <household-in-group
-      v-if="households.length > 0"
-      :listTitle="'Husstander i gruppen'"
-      :households="households"
-      :isEditable="false"></household-in-group>
-    <p v-else>Ingen husstander i denne gruppen.</p>
-  </div>
-  <div class="grid-container">
-    <button class="button" @click="routeBackToHousehold">
-      Tilbake til husstand
-    </button>
-    <button class="button" @click="routeToGroupStorage">
+  <main>
+    <div class="intro">
+      <h1>Beredskapsgruppe</h1>
+      <h2 class="list-title">{{ group?.name }}</h2>
+    </div>
+    <div class="grid-container">
+      <household-in-group
+        v-if="households.length > 0"
+        :listTitle="'Husstander i gruppen'"
+        :households="households"
+        :isEditable="false"></household-in-group>
+      <p v-else>Ingen husstander i denne gruppen.</p>
+    </div>
+    <div class="grid-container">
+      <button class="button" @click="routeBackToHousehold">
+        Tilbake til husstand
+      </button>
+      <button class="button" @click="routeToGroupStorage">
         Gå til gruppens beredskapslager
-    </button>
-    <button
-      v-if="isOwner"
-      class="button"
-      @click="leaveEmergencyGroup">
-     Forlat beredskapsgruppen
-    </button>
-  </div>
-  <div class="grid-container">
-    <InviteCodeCard
-      v-if="isOwner"
-      :invite-code="inviteCode"
-    />
-  </div>
+      </button>
+      <button
+        v-if="isOwner"
+        class="button"
+        @click="leaveEmergencyGroup">
+        Forlat beredskapsgruppen
+      </button>
+    </div>
+    <div class="grid-container">
+      <InviteCodeCard
+        v-if="isOwner"
+        :invite-code="inviteCode"
+      />
+    </div>
+  </main>
 </template>
 
