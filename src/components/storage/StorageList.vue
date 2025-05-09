@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
 import type { ItemThumbnail } from '@/types/ItemThumbnail.ts';
-import type { Item } from '@/types/Item.ts';
 import router from '@/router';
-import { Underline } from 'lucide-vue-next';
 
 
-const props = defineProps({
+defineProps({
   title: {
     type: String,
     default: '',
@@ -62,25 +59,38 @@ const routeToStorage = () => {
 
 <template>
   <div class="list-container" :class="{'clickable': isClickable}" @click="isClickable ? routeToStorage() : null">
-    <h1 class="section-title">{{ title }}</h1>
-    <h2 v-if="isClickable" class="underline" @click="routeToStorage()">
+    <h2 class="section-title">{{ title }}</h2>
+    <p
+      v-if="isClickable"
+      class="underline"
+      role="link"
+      tabindex="0"
+      @click="routeToStorage()"
+      @keydown.enter="routeToStorage()"
+      @keydown.space.prevent="routeToStorage()"
+    >
       Trykk for å se hele beredskapslageret
-    </h2>
+    </p>
     <button v-if=isAdmin class="button" @click="isAdmin ? openNewItemModal() : null">Legg til ny</button>
     <ul class="item-list">
       <li
         v-for="item in items"
-        class="item"
         :key="item.name"
-        @click="openModal(item)"
+        class="item"
       >
-        <div class="item-title">{{ item.name }}</div>
-        <div class="item-amount">{{ item.amount }} {{ item.unit }}</div>
-        <div class="item-expiration">
+        <button
+          class="item-button"
+          @click="openModal(item)"
+          @keydown.enter="openModal(item)"
+          @keydown.space.prevent="openModal(item)"
+          :aria-label="`${item.name}, ${item.amount} ${item.unit}${expiredWarning(item) ? ', ' + expiredWarning(item) : ''}`"
+        >
+          <span class="item-title">{{ item.name }}</span>
+          <span class="item-amount">{{ item.amount }} {{ item.unit }}</span>
           <span v-if="expiredWarning(item)" class="expired-warning">
             {{ expiredWarning(item) }}
           </span>
-        </div>
+        </button>
       </li>
     </ul>
   </div>
@@ -153,4 +163,14 @@ const routeToStorage = () => {
 .checklist input[type='checkbox'] {
   margin-right: 0.5rem;
 }
+
+.item-button {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
 </style>

@@ -33,7 +33,7 @@ describe('CreateItemModal', () => {
 
     const closeButton = wrapper.find('.modal-button');
     expect(closeButton.exists()).toBe(true);
-    expect(closeButton.text()).toBe('×');
+    expect(closeButton.text()).toBe('Lukk');
   });
 
   it('renders with correct input fields', () => {
