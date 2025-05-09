@@ -8,6 +8,9 @@ import type { HouseholdDto } from '@/types/dto/HouseholdDto.ts';
 import InviteCodeCard from '@/components/household_and_groups/InviteCodeCard.vue'
 import { getUserId } from '@/services/jwtService';
 import { useRouter } from 'vue-router'
+import AlertModal from '@/components/common/AlertModal.vue';
+import InformationCard from '@/components/common/InformationCard.vue';
+import MiniMap from '@/components/household_and_groups/MiniMap.vue';
 
 const route = useRoute()
 
@@ -24,20 +27,7 @@ const currentUser = ref<number>()
 
 
 const isOwner = ref(false)
-
-const routeToGroupStorage = () => {
-  router.push({
-    path: "/group/" + groupId + "/storage",
-  })
-  console.log('Navigating to group storage view')
-}
-
-const routeBackToHousehold = () => {
-  router.push({
-    path: '/household',
-  })
-  console.log('Navigating back to household view')
-}
+const showModal = ref(false)
 
 const leaveEmergencyGroup = () => {
   leaveGroup(groupId)
@@ -48,6 +38,15 @@ const leaveEmergencyGroup = () => {
     .catch((error) => {
       console.error('Error leaving the group:', error)
     })
+}
+
+const closeAlert = () => {
+  showModal.value = false
+}
+
+const handleConfirm = async () => {
+  leaveEmergencyGroup()
+  showModal.value = false
 }
 
 onMounted(async() => {
@@ -72,42 +71,66 @@ onMounted(async() => {
     isLoading.value = false
   }
 })
+
 </script>
 
 <template>
   <main>
-    <div class="intro">
-      <h1>Beredskapsgruppe</h1>
-      <h2 class="list-title">{{ group?.name }}</h2>
-    </div>
-    <div class="grid-container">
-      <household-in-group
-        v-if="households.length > 0"
-        :listTitle="'Husstander i gruppen'"
-        :households="households"
-        :isEditable="false"></household-in-group>
-      <p v-else>Ingen husstander i denne gruppen.</p>
-    </div>
-    <div class="grid-container">
-      <button class="button" @click="routeBackToHousehold">
-        Tilbake til husstand
-      </button>
-      <button class="button" @click="routeToGroupStorage">
-        Gå til gruppens beredskapslager
-      </button>
-      <button
-        v-if="isOwner"
-        class="button"
-        @click="leaveEmergencyGroup">
-        Forlat beredskapsgruppen
-      </button>
-    </div>
-    <div class="grid-container">
-      <InviteCodeCard
-        v-if="isOwner"
-        :invite-code="inviteCode"
+  <div class="intro">
+    <h1>Beredskapsgruppe</h1>
+    <h3 class="list-title">{{ group?.name }}</h3>
+  </div>
+  <AlertModal
+      v-if="showModal"
+      :title="'Vil du forlate beredskapsgruppen?'"
+      :description="'Dersom du forlater beredskapsgruppen, vil du miste tilgang til alle lagrede data og funksjoner knyttet til beredskapsgruppen.'"
+      :visible="showModal"
+      :close-text="'Avbryt'"
+      :confirm-text="'Bekreft'"
+      @close="closeAlert"
+      @confirm="handleConfirm"
+    >
+    </AlertModal>
+  <div class="grid-container">
+    <HouseholdInGroup
+      v-if="households.length > 0"
+      :listTitle="'Husstander i gruppen'"
+      :households="households"
+      :isEditable="false"></HouseholdInGroup>
+    <p v-else>Ingen husstander i denne gruppen.</p>
+    <div v-if="isLoading" class="loading">Laster inn kart...</div>
+
+    <MiniMap v-else
+      :markers="households.map(h => h.location)"
+      :center="[households[0]?.location.latitude, households[0]?.location.longitude]"
+      :zoom="15"
+    />
+  </div>
+  <div class="grid-container">
+    <InformationCard
+      :title="'Se din husstand'"
+      :description="'Trykk her for gå til oversikten over din egen husstand.'"
+      :link="'/household'"
       />
-    </div>
+    <InformationCard
+      :title="'Gå til gruppens beredskapslager'"
+      :description="'Trykk her for å gå til gruppens beredskapslager.'"
+      :link="'/group/' + groupId + '/storage'"
+    />
+    <InformationCard
+      @click="showModal = true"
+      v-if="isOwner"
+      :title="'Forlat beredskapsgruppe'"
+      :description="'Trykk her for å forlate beredskapsgruppen.'"
+      :danger="true"
+    />
+  </div>
+  <div class="grid-container">
+    <InviteCodeCard
+      v-if="isOwner"
+      :invite-code="inviteCode"
+    />
+  </div>
   </main>
 </template>
 

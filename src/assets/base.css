@@ -49,7 +49,8 @@
   --color-text-in-button: var(--color-accent-1);
 
   --color-danger: var(--color-red-dominant);
-  --color-danger-text: var(--color-accent-1);
+  --color-danger-text: var(--color-red-dominant);
+  --color-danger-contrast: var(--vt-c-white);
 
   --hover-brightness: var(--vt-c-white-hover-brightness);
 
@@ -71,7 +72,9 @@
     --color-text-in-button: var(--color-blue);
 
     --hover-brightness: var(--vt-c-black-hover-brightness);
-    --color-danger: var(--color-red-light);
+    --color-danger: var(--color-red-dominant);
+    --color-danger-text: var(--color-red-light);
+
   }
 }
 

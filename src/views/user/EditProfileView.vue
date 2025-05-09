@@ -129,7 +129,7 @@ onMounted(() => {
         <div class="button-group">
           <button type="submit" class="save-button">Lagre endringer</button>
           <button type="button" class="change-password-button" @click="openChangePasswordModal">Endre passord</button>
-          <button type="button" class="delete-button" @click="openAlertModal">Slett konto</button>
+          <button type="button" class="danger" @click="openAlertModal">Slett konto</button>
         </div>
 
         <ChangePasswordModal
@@ -186,11 +186,5 @@ onMounted(() => {
   align-items: center;
 }
 
-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-}
 </style>
 
