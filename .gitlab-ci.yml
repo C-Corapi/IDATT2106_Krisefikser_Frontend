@@ -63,7 +63,7 @@ e2e:
     - nohup npm run dev --silent > /dev/null 2>&1 &
     - FRONTEND_PID=$!
     - sleep 10
-    - npx cypress run --config baseUrl=http://localhost:5173 --browser chrome
+    - npx cypress run --config baseUrl=http://localhost:5173
     - kill $BACKEND_PID $FRONTEND_PID || true
   artifacts:
     when: always
