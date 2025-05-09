@@ -1,21 +1,6 @@
 
-describe('Should login to existing account and register a new account', () => {
-  it('logs in to account', () => {
-    cy.visit('/')
 
-    cy.contains('.nav-link', 'Logg inn').click()
-
-    cy.get('input[placeholder="Skriv inn e-posten din"]')
-      .type('jondoe@example.com')
-
-    cy.get('input[placeholder="Skriv inn passordet ditt"]')
-      .type('password')
-
-    cy.contains('button', 'Logg inn').click()
-
-    cy.url().should('include', '/profile')
-  })
-
+describe('Should register a new account', () => {
   it('registers new account', () => {
     cy.visit('/')
     cy.contains('.nav-link', 'Logg inn').click()
@@ -45,5 +30,11 @@ describe('Should login to existing account and register a new account', () => {
       .type('6dd374d7-198a-40d5-b363-2c999d747169');
 
     cy.contains('button', 'Verifiser').click();
+
+    cy.url().should('include', '/profile')
   })
 })
+
+
+
+

@@ -50,7 +50,7 @@
 
   const handleConfirm = async () => {
     showModal.value = false;
-    if(isOwner.value) {
+    if(isOwner.value && users.value.length > 1) {
       router.push('/edit-household');
       return;
     }
@@ -67,7 +67,7 @@
   };
 
   const handleLeaveHousehold = async () => {
-      if(isOwner.value) {
+      if(isOwner.value && users.value.length > 1) {
         alertTitle.value = 'Du kan ikke forlate husstand';
         alertDescription.value = 'Du er administrator av husstanden. Før du kan forlate husstanden må du overføre eierskap til en annen bruker. Dette gjøres i husstandens administrasjonsside.';
         confirmButtonText.value = 'Gå til administrasjonsside';
