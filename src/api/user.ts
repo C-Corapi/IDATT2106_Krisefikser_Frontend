@@ -5,7 +5,7 @@ import type { UpdatePasswordDTO } from '@/types/dto/UpdatePasswordDTO'
 // Get the current user by ID
 export const getCurrentUser = async (): Promise<UserDTO> => {
   try {
-    const response = await apiClient.get<UserDTO>(`/user/user-details/`);
+    const response = await apiClient.get<UserDTO>(`/user/user-details`);
     return response.data;
   } catch (error) {
     throw new Error('Error fetching user details: ' + error);
