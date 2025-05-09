@@ -30,6 +30,8 @@ describe('Should Navigate to map and contain markers', () => {
   it('should display users location', () => {
     login()
     cy.visit('/map')
+    cy.get('.leaflet-control-zoom-out').click()
+    cy.get('.leaflet-control-zoom-out').click()
     cy.contains('.leaflet-marker-icon', '👤')
       .click()
     cy.contains('Jon Doe')
