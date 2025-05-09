@@ -52,7 +52,7 @@ e2e:
     - sudo apt-get update -qq && sudo apt-get install -y -qq libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libgconf-2-4 libnss3 libxss1 libasound2 libxtst6 xauth xvfb
     - npx cypress install
   script:
-    - git clone --branch dev https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.stud.idi.ntnu.no/idatt2106_2025_08/backend.git
+    - git clone --branch https://${DEPLOY_TOKEN_USERNAME}:${DEPLOY_TOKEN_PASSWORD}@gitlab.stud.idi.ntnu.no/idatt2106_2025_08/backend.git
     - cd backend
     - mvn clean compile
     - SPRING_PROFILES_ACTIVE=e2e mvn spring-boot:run -Dspring-boot.run.arguments="--spring.config.location=classpath:/,src/test/resources/ --logging.level.root=ERROR --logging.level.org.springframework=ERROR" &
