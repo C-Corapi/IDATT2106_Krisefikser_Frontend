@@ -1,4 +1,6 @@
-# <img src="public/favicon.svg" alt="favicon" width="100"/> Krisefikser Frontend
+<img src="public/favicon.svg" alt="favicon" width="150"/>
+
+# Krisefikser Frontend  
 
 ## Description
 Krisefikser is a web application developed by Team 8 as part of the Systemutvikling 2 class. It is designed for desktop and mobile that helps users prepare for crises, from natural disasters to nuclear fallout. It provides guidance on how to prepare for, handle, and recover from emergencies, and includes a map showing current events and key locations. Registered users can create a household, join emergency groups, and share locations with members to improve collective preparedness.
