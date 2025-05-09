@@ -29,7 +29,7 @@ describe('CreateItemModal', () => {
 
     const confirmButton = wrapper.find('button[type="submit"]');
     expect(confirmButton.exists()).toBe(true);
-    expect(confirmButton.text()).toBe('Create');
+    expect(confirmButton.text()).toBe('Legg til');
 
     const closeButton = wrapper.find('.modal-button');
     expect(closeButton.exists()).toBe(true);

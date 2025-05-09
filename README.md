@@ -1,4 +1,7 @@
-# Krisefikser Frontend
+<img src="public/favicon.svg" alt="favicon" width="150"/>
+
+# Krisefikser Frontend  
+
 ## Description
 Krisefikser is a web application developed by Team 8 as part of the Systemutvikling 2 class. It is designed for desktop and mobile that helps users prepare for crises, from natural disasters to nuclear fallout. It provides guidance on how to prepare for, handle, and recover from emergencies, and includes a map showing current events and key locations. Registered users can create a household, join emergency groups, and share locations with members to improve collective preparedness.
 
@@ -80,11 +83,22 @@ npm run test:e2e:dev
 
 
 ### Test users
-| Role   | Email                   | Password   |
-|--------|-------------------------|------------|
-| Admin  | greghouse@example.com   | Password1# |
-| User   | jameswilson@example.com | Password1# |
-| User   | ericforeman@example.com | Password1# |
+The following test users are available for testing the application.
+
+The different roles given to the user give different access to the application.
+- The Admin role has access to edit the map, as well as the same features as the User role, based on the role of the user in the household.
+- The User role has access to the application, based on the role of the user in the household.
+
+An owner of a household has access to edit the household, add and remove members and other users, as well as edit the emergency storage of the household and create and edit emergency groups.
+
+| Role  | Email                    | Password   | Owner of household |
+|-------|--------------------------|------------|--------------------|
+| Admin | greghouse@example.com    | Password1# | Yes                |
+| Admin | lisacuddy@example.com    | Password1# | No                 |
+| User  | jameswilson@example.com  | Password1# | No                 |
+| User  | ericforeman@example.com  | Password1# | Yes                |
+| User  | lawkutner@example.com    | Password1# | No                 |
+
 
 
 ## Repositories

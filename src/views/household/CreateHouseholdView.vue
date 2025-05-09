@@ -175,8 +175,8 @@ const closeModal = () => {
 
     <AlertModal
       v-if="showModal"
-      title="Already in a Household"
-      description="You are already part of a household. To create a new one, you must leave your current household first."
+      title="Allerede medlem i en husstand"
+      description="For å lage en ny husstand, må du først forlate nåværende."
       :visible="showModal"
       @close="closeModal"
     >
