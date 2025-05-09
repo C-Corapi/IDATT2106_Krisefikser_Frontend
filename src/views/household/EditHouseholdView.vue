@@ -216,7 +216,7 @@ onMounted(() => {
              :is-valid="isMeetingPointValid"
              @update:model-value="(value) => (meetingPoint = value)"
            />
-           <div>
+           <div class="button-container">
              <button type="submit" :style="{ marginTop: '50px' }">{{ editButton }}</button>
            </div>
          </div>
