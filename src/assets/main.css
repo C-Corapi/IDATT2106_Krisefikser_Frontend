@@ -29,7 +29,6 @@ h1 {
   color: var(--color-heading);
   font-size: clamp(1rem, 10vw, 2.5rem);
   font-weight: bold;
-  margin-bottom: 1rem;
   line-height: 1.2;
   white-space: normal;            /* allow wrapping */
   overflow-wrap: break-word;
@@ -60,8 +59,9 @@ header{
 main {
   display: flex;
   flex-direction: column;
-  padding: 1rem;
-  padding-top: 1.5rem; /* defines space between header and .intro */
+  margin: 1rem;
+  gap: 1rem;
+  margin-top: 1.5rem; /* defines space between header and .intro */
 }
 
 .grid-container {
@@ -71,7 +71,9 @@ main {
   gap: 1.5rem;
   justify-items: center;
   justify-content: center;
-  margin: 1rem 2rem;
+  align-items: center;
+  align-content: center;
+  margin: 1rem;
 }
 
 .page-wrapper {
@@ -432,8 +434,11 @@ body {
 }
 
 .intro {
+  display: flex;
+  flex-direction: column;
   text-align: center;
   margin-top: 0rem;
+  gap: 1rem;
 }
 
 .intro h3 {
@@ -509,7 +514,6 @@ body {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
     justify-content: center;
     justify-items: center;
-    padding: 1rem 1rem;
     gap: 1rem;
   }
   .page-wrapper {

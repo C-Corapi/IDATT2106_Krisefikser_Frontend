@@ -27,7 +27,7 @@ defineProps({
       <RouterLink
         v-for="(group, index) in groups"
         :key="group.id ?? index"
-        class="card-container"
+        class="group-card-container"
         :to="{ name: 'group', params: { groupId: group.id } }"
       >
         <p class="card-info">
@@ -52,7 +52,7 @@ defineProps({
 }
 
 
-.card-container {
+.group-card-container {
   display: flex;
   width: 100%;
   max-width: 20rem;

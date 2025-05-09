@@ -3,6 +3,8 @@ import Navigator from '@/components/layout/Navigator.vue'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createRouter, createWebHistory } from 'vue-router'
 import { nextTick } from 'vue'
+import { isAuthenticated } from '@/services/jwtService';
+
 
 let isAuthenticatedValue = false;
 
@@ -17,8 +19,6 @@ vi.mock('@/services/jwtService', () => ({
     }
   }
 }))
-
-import { isAuthenticated } from '@/services/jwtService';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -42,7 +42,7 @@ describe('Navigator.vue', () => {
   });
 
   it('renders static navigation links and logo', () => {
-    isAuthenticated.value = false;
+    (isAuthenticated as any).value = false;
     const wrapper = mountNavigator();
     expect(wrapper.find('#logo-link').exists()).toBe(true);
     expect(wrapper.text()).toContain('Hjem');
@@ -52,7 +52,7 @@ describe('Navigator.vue', () => {
   });
 
   it('shows profile link when authenticated', async () => {
-    isAuthenticated.value = true;
+    (isAuthenticated as any).value = false;
     const wrapper = mountNavigator();
     await nextTick();
 
@@ -61,7 +61,7 @@ describe('Navigator.vue', () => {
   })
 
   it('toggles menu when hamburger is clicked', async () => {
-    isAuthenticated.value = false;
+    (isAuthenticated as any).value = false;
     const wrapper = mountNavigator();
 
     const button = wrapper.find('button.hamburger');

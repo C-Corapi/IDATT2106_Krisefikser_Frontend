@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.app.json",
-  "include": ["src/**/__tests__/**/*.ts", "env.d.ts", "src/util/__tests__"],
+  "include": ["src/**/__tests__/**/*.ts", "env.d.ts", "src/util/__tests__", "src/pinia.d.ts"],
   "exclude": [],
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.vitest.tsbuildinfo",
