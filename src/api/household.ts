@@ -77,7 +77,7 @@ export async function leaveHousehold(): Promise<string> {
     userDetails.householdId = undefined;
     console.log('UserDto updated:', userDetails);
     console.log('Updated user household ID:', userStore.householdId);
-    userService.updateUserDetails(userDetails);
+    await userService.updateUserDetails(userDetails);
     return response.data;
   } catch (error) {
     console.error('Error leaving household:', error);
