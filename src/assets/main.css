@@ -146,7 +146,7 @@ button:hover {
 
 button[type="submit"]:disabled, button[type="submit"]:disabled:hover {
   cursor: not-allowed;
-  filter: brightness(0.6);
+  filter: none;
 }
 
 a:hover {

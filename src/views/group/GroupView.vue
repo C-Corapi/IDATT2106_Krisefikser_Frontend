@@ -17,7 +17,7 @@ const route = useRoute()
 const groupId = Number(route.params.groupId)
 const group = ref<GroupDto>()
 const isLoading = ref(true)
-const error     = ref<string | null>(null);
+const error = ref<string | null>(null);
 const households = ref<HouseholdDto[]>([])
 const ownerIds = ref<number[]>([])
 const inviteCode = ref<string>('')
@@ -49,10 +49,7 @@ const handleConfirm = async () => {
   showModal.value = false
 }
 
-onMounted(async() => {
-  isLoading.value = true
-  error.value     = null
-
+async function loadView(){
   try {
     // fire both requests in parallel
     const [fetchedGroup, groupHouseholds] = await Promise.all([
@@ -67,9 +64,14 @@ onMounted(async() => {
     isOwner.value = ownerIds.value.includes(currentUser.value)
   } catch (err) {
     console.error('Error loading group data:', err)
-  } finally {
-    isLoading.value = false
   }
+}
+
+onMounted(async() => {
+  isLoading.value = true
+  error.value = null
+  await loadView();
+  isLoading.value = false
 })
 
 </script>
@@ -99,19 +101,14 @@ onMounted(async() => {
       :isEditable="false"></HouseholdInGroup>
     <p v-else>Ingen husstander i denne gruppen.</p>
     <div v-if="isLoading" class="loading">Laster inn kart...</div>
-
-    <MiniMap v-else
+    <MiniMap
+      v-else
       :markers="households.map(h => h.location)"
       :center="[households[0]?.location.latitude, households[0]?.location.longitude]"
       :zoom="15"
     />
   </div>
   <div class="grid-container">
-    <InformationCard
-      :title="'Se din husstand'"
-      :description="'Trykk her for gå til oversikten over din egen husstand.'"
-      :link="'/household'"
-      />
     <InformationCard
       :title="'Gå til gruppens beredskapslager'"
       :description="'Trykk her for å gå til gruppens beredskapslager.'"
