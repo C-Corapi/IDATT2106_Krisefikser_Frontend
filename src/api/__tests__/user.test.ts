@@ -24,13 +24,13 @@ describe('user api', () => {
 
   test('getCurrentUser', async () => {
     await getCurrentUser();
-    expect(apiClient.get).toHaveBeenCalledWith('/user/user-details/');
+    expect(apiClient.get).toHaveBeenCalledWith('/user/user-details');
     expect(apiClient.get).toHaveBeenCalledTimes(1);
   });
   test('getCurrentUser throws error', async () => {
     vi.mocked(apiClient.get).mockRejectedValue(new Error('error'));
     await expect(getCurrentUser()).rejects.toThrow('Error fetching user details: Error: error');
-    expect(apiClient.get).toHaveBeenCalledWith('/user/user-details/');
+    expect(apiClient.get).toHaveBeenCalledWith('/user/user-details');
     expect(apiClient.get).toHaveBeenCalledTimes(1);
   });
   test('updateUser', async () => {

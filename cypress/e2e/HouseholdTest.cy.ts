@@ -44,7 +44,7 @@ describe('Should manage storage and items', () => {
     cy.contains('jondoe@example.com')
     cy.contains(123455)
     cy.contains('🏠')
-    cy.contains('h1', 'Beredskapslager').click()
+    cy.contains('h2', 'Beredskapslager').click()
     cy.contains('Rice')
     submitNewItem()
   })
@@ -52,7 +52,7 @@ describe('Should manage storage and items', () => {
   it('should remove item from household storage', () => {
     login()
     cy.contains('.nav-link', 'Husstand').click()
-    cy.contains('h1', 'Beredskapslager', { timeout: 10000 }).click()
+    cy.contains('h2', 'Beredskapslager', { timeout: 10000 }).click()
     cy.contains('Batteries').click()
     cy.contains('button', 'Slett').click()
     cy.get('Batteries').should('not.exist')

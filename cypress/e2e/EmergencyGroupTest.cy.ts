@@ -33,7 +33,8 @@ describe('Should manage emergency groups', () => {
     login()
     cy.contains('.nav-link', 'Beredskapsgrupper').click();
     cy.contains('Jons test emergency group').click();
-    cy.contains('button', 'Forlat beredskapsgruppen').click();
+    cy.contains('Forlat beredskapsgruppe').click();
+    cy.contains('button', 'Bekreft').click();
     cy.contains('.nav-link', 'Beredskapsgrupper').click();
     cy.contains('Jons test emergency group').should('not.exist');
   })

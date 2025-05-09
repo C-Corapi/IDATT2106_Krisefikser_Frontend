@@ -53,7 +53,7 @@ export const getMarkersByCategory = async (category: string): Promise<Marker[]> 
 // Get homemarker (location) by household ID
 export const getMarkerByHousehold = async (): Promise<Marker> => {
   try {
-    const response: AxiosResponse<Marker> = await apiClient.get(`${BASE_HOUSEHOLD_URL}/get-location/`);
+    const response: AxiosResponse<Marker> = await apiClient.get(`${BASE_HOUSEHOLD_URL}/get-location`);
     return response.data;
   } catch (error) {
     throw new Error('Error fetching location marker by household');
