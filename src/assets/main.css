@@ -8,7 +8,6 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 20px;
   margin: 0 auto;
   font-weight: normal;
   width: 100%;
@@ -61,6 +60,7 @@ main {
   display: flex;
   flex-direction: column;
   padding: 1rem;
+  padding-top: 1.5rem; /* defines space between header and .intro */
 }
 
 p {
@@ -83,7 +83,6 @@ p {
   justify-content: center;
   align-items: center;
   gap: 1.2rem;
-  margin: 3rem auto;
 }
 
 /* Responsive adjustments */
@@ -405,12 +404,13 @@ body {
 
 .intro {
   text-align: center;
-  margin-top: 2rem;
+  margin-top: 0rem;
 }
 
 .intro h3 {
   font-size: 1.3rem;
   color: var(--color-heading);
+  margin-bottom: 1rem;
 }
 
 .expired-warning {
@@ -476,7 +476,7 @@ body {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
     justify-content: center;
     justify-items: center;
-    padding: 0 1rem;
+    padding: 1rem 1rem;
     gap: 1rem;
   }
   .page-wrapper {

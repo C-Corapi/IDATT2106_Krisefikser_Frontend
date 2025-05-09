@@ -66,8 +66,8 @@ const infoCard = {
 
 <template>
   <main>
+    <div class="intro"><h1>Under en krise</h1></div>
     <div class="page-wrapper">
-      <h1>Under en krise</h1>
       <InformationSection :sections="sections"
                        :listTitle="listTitle" :listSubtitle="listSubtitle" :listItems="listItems"
                        :infoCard="infoCard"/>
