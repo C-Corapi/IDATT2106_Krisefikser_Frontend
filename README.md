@@ -22,7 +22,8 @@ The frontend requires a running backend to work.
 See: [backend readme](https://gitlab.stud.idi.ntnu.no/idatt2106_2025_08/backend) for instructions.
 
 ### 2. Prerequisites 
-To run the application, you need to have Node.js and npm installed on your machine. You can download them from [Node.js](https://nodejs.org/).
+- To run the application, you need to have Node.js and npm installed on your machine. You can download them from [Node.js](https://nodejs.org/).
+- The application uses location services. These require browsing through using either [Google Chrome](https://www.google.com/chrome/) or [Firefox](https://www.mozilla.org/en-US/firefox/new/)
 
 
 ### 3. Clone repository
