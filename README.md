@@ -102,6 +102,7 @@ An owner of a household has access to edit the household, add and remove members
 | User  | lawkutner@example.com    | Password1# | No                 |
 
 For test admin accounts without real email addresses, a universal key can be used for two-factor authentication:
+
 **6dd374d7-198a-40d5-b363-2c999d747169**
 
 This key can also be used to register new users without requiring email verification.
