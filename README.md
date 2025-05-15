@@ -23,6 +23,7 @@ See: [backend readme](https://gitlab.stud.idi.ntnu.no/idatt2106_2025_08/backend)
 
 ### 2. Prerequisites 
 - To run the application, you need to have Node.js and npm installed on your machine. You can download them from [Node.js](https://nodejs.org/).
+- The application supports both dark and light mode, automatically adapting to the user's browser preferences.
 - The application uses location services. These require browsing through using either [Google Chrome](https://www.google.com/chrome/) or [Firefox](https://www.mozilla.org/en-US/firefox/new/)
 
 
