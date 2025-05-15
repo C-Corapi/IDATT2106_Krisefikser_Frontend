@@ -24,7 +24,7 @@ See: [backend readme](https://gitlab.stud.idi.ntnu.no/idatt2106_2025_08/backend)
 ### 2. Prerequisites 
 - To run the application, you need to have Node.js and npm installed on your machine. You can download them from [Node.js](https://nodejs.org/).
 - The application supports both dark and light mode, automatically adapting to the user's browser preferences.
-- The application uses location services. These require browsing through using either [Google Chrome](https://www.google.com/chrome/) or [Firefox](https://www.mozilla.org/en-US/firefox/new/)
+- The application uses location services. These require using either [Google Chrome](https://www.google.com/chrome/) or [Firefox](https://www.mozilla.org/en-US/firefox/new/)
 
 
 ### 3. Clone repository
@@ -101,9 +101,10 @@ An owner of a household has access to edit the household, add and remove members
 | User  | ericforeman@example.com  | Password1# | Yes                |
 | User  | lawkutner@example.com    | Password1# | No                 |
 
-When logging into an Admin user, an universal key is required: **6dd374d7-198a-40d5-b363-2c999d747169**
+For test admin accounts without real email addresses, a universal key can be used for two-factor authentication:
+**6dd374d7-198a-40d5-b363-2c999d747169**
 
-This key can also be used to register a new user without the need of a valid email address. 
+This key can also be used to register new users without requiring email verification.
 
 ## Repositories
 - [Backend](https://gitlab.stud.idi.ntnu.no/idatt2106_2025_08/backend)
